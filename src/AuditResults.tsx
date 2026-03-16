@@ -375,6 +375,117 @@ function HelpTooltip({ info }: { info?: TooltipInfo | null }) {
   );
 }
 
+type MetricAssessment = {
+  label: 'Good' | 'Needs Work' | 'Poor' | 'No Data';
+  note: string;
+  tone: 'good' | 'warn' | 'bad' | 'neutral';
+};
+
+function parseNumericValue(value: string | number) {
+  if (typeof value === 'number') return value;
+  const normalized = value.replace(/,/g, '');
+  const match = normalized.match(/-?\d+(\.\d+)?/);
+  return match ? parseFloat(match[0]) : null;
+}
+
+function parseDurationToMs(value: string | number) {
+  if (typeof value === 'number') return value;
+  const normalized = value.toLowerCase().replace(/,/g, '');
+  const amount = parseNumericValue(normalized);
+  if (amount === null) return null;
+  if (normalized.includes('ms')) return amount;
+  if (normalized.includes(' s') || normalized.endsWith('s')) return amount * 1000;
+  return amount;
+}
+
+function parseSizeToKiB(value: string | number) {
+  if (typeof value === 'number') return value / 1024;
+  const normalized = value.toLowerCase().replace(/,/g, '');
+  const amount = parseNumericValue(normalized);
+  if (amount === null) return null;
+  if (normalized.includes('gib') || normalized.includes(' gb')) return amount * 1024 * 1024;
+  if (normalized.includes('mib') || normalized.includes(' mb')) return amount * 1024;
+  if (normalized.includes('kib') || normalized.includes(' kb')) return amount;
+  if (normalized.includes('bytes') || normalized.endsWith('b')) return amount / 1024;
+  return amount;
+}
+
+function getMetricAssessment(label: string, value: string | number): MetricAssessment {
+  const scoreAssessment = (score: number) => {
+    if (score >= 90) return { label: 'Good', note: 'Good at 90 or above.', tone: 'good' } as const;
+    if (score >= 50) return { label: 'Needs Work', note: 'Needs work between 50 and 89.', tone: 'warn' } as const;
+    return { label: 'Poor', note: 'Poor below 50.', tone: 'bad' } as const;
+  };
+
+  const rangeAssessment = (current: number | null, goodMax: number, okMax: number, goodNote: string, okNote: string, poorNote: string) => {
+    if (current === null || Number.isNaN(current)) {
+      return { label: 'No Data', note: 'No threshold available for this value.', tone: 'neutral' } as const;
+    }
+    if (current <= goodMax) return { label: 'Good', note: goodNote, tone: 'good' } as const;
+    if (current <= okMax) return { label: 'Needs Work', note: okNote, tone: 'warn' } as const;
+    return { label: 'Poor', note: poorNote, tone: 'bad' } as const;
+  };
+
+  switch (label) {
+    case 'Performance':
+    case 'Accessibility':
+    case 'Best Practices':
+    case 'SEO': {
+      const score = parseNumericValue(value);
+      return score === null ? { label: 'No Data', note: 'No score returned.', tone: 'neutral' } : scoreAssessment(score);
+    }
+    case 'LCP':
+      return rangeAssessment(parseDurationToMs(value), 2500, 4000, 'Good under 2.5s.', 'Needs work from 2.5s to 4.0s.', 'Poor above 4.0s.');
+    case 'CLS':
+      return rangeAssessment(parseNumericValue(value), 0.1, 0.25, 'Good at 0.10 or lower.', 'Needs work from 0.10 to 0.25.', 'Poor above 0.25.');
+    case 'TBT':
+      return rangeAssessment(parseDurationToMs(value), 200, 600, 'Good under 200ms.', 'Needs work from 200ms to 600ms.', 'Poor above 600ms.');
+    case 'FCP':
+      return rangeAssessment(parseDurationToMs(value), 1800, 3000, 'Good under 1.8s.', 'Needs work from 1.8s to 3.0s.', 'Poor above 3.0s.');
+    case 'Speed Index':
+      return rangeAssessment(parseDurationToMs(value), 3400, 5800, 'Good under 3.4s.', 'Needs work from 3.4s to 5.8s.', 'Poor above 5.8s.');
+    case 'Interactive':
+      return rangeAssessment(parseDurationToMs(value), 3800, 7300, 'Good under 3.8s.', 'Needs work from 3.8s to 7.3s.', 'Poor above 7.3s.');
+    case 'Max Potential FID':
+      return rangeAssessment(parseDurationToMs(value), 200, 500, 'Good under 200ms.', 'Needs work from 200ms to 500ms.', 'Poor above 500ms.');
+    case 'Server Time':
+      return rangeAssessment(parseDurationToMs(value), 800, 1800, 'Good under 800ms.', 'Needs work from 800ms to 1.8s.', 'Poor above 1.8s.');
+    case 'Total Byte Weight':
+      return rangeAssessment(parseSizeToKiB(value), 1600, 3200, 'Good under 1.6 MiB.', 'Needs work from 1.6 MiB to 3.2 MiB.', 'Poor above 3.2 MiB.');
+    case 'DOM Size':
+      return rangeAssessment(parseNumericValue(value), 800, 1400, 'Good under 800 elements.', 'Needs work from 800 to 1,400 elements.', 'Poor above 1,400 elements.');
+    case 'Network Requests':
+      return rangeAssessment(parseNumericValue(value), 50, 100, 'Good under 50 requests.', 'Needs work from 50 to 100 requests.', 'Poor above 100 requests.');
+    default:
+      return { label: 'No Data', note: 'No threshold defined for this metric.', tone: 'neutral' };
+  }
+}
+
+function getMetricToneClasses(tone: MetricAssessment['tone']) {
+  switch (tone) {
+    case 'good':
+      return {
+        value: 'text-emerald-700',
+        chip: 'bg-emerald-100 text-emerald-700',
+      };
+    case 'warn':
+      return {
+        value: 'text-amber-700',
+        chip: 'bg-amber-100 text-amber-700',
+      };
+    case 'bad':
+      return {
+        value: 'text-red-700',
+        chip: 'bg-red-100 text-red-700',
+      };
+    default:
+      return {
+        value: 'text-gray-700',
+        chip: 'bg-gray-100 text-gray-600',
+      };
+  }
+}
+
 function MetricTile({
   label,
   value,
@@ -388,14 +499,23 @@ function MetricTile({
   valueClassName?: string;
   hint?: string;
 }) {
+  const assessment = getMetricAssessment(label, value);
+  const tone = getMetricToneClasses(assessment.tone);
+
   return (
     <div className="p-4 bg-gray-50 rounded-2xl">
-      <div className="mb-2 flex items-start justify-between gap-3">
-        <p className="text-[10px] text-gray-400 uppercase font-bold">{label}</p>
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[10px] text-gray-400 uppercase font-bold">{label}</p>
+          <span className={cn('mt-2 inline-flex rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wide', tone.chip)}>
+            {assessment.label}
+          </span>
+        </div>
         <HelpTooltip info={help} />
       </div>
-      <p className={valueClassName}>{value}</p>
-      {hint && <p className="mt-2 text-xs leading-relaxed text-gray-500">{hint}</p>}
+      <p className={cn(valueClassName, tone.value)}>{value}</p>
+      <p className="mt-2 text-xs leading-relaxed text-gray-500">{assessment.note}</p>
+      {hint && <p className="mt-1 text-xs leading-relaxed text-gray-500">{hint}</p>}
     </div>
   );
 }
@@ -738,6 +858,12 @@ export default function AuditResults({
                 {deviceTab} performance data unavailable: {activePageSpeedError}
               </div>
             )}
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-gray-500">
+              <span className="rounded-full bg-emerald-100 px-2 py-1 font-bold text-emerald-700">Good</span>
+              <span className="rounded-full bg-amber-100 px-2 py-1 font-bold text-amber-700">Needs Work</span>
+              <span className="rounded-full bg-red-100 px-2 py-1 font-bold text-red-700">Poor</span>
+              <span>Each metric card now shows its threshold guide.</span>
+            </div>
           </div>
         </div>
       </div>
@@ -770,12 +896,26 @@ export default function AuditResults({
               { label: 'SEO', value: activePageSpeed.seo },
             ].map((metric) => (
               <div key={metric.label} className="bg-white rounded-3xl shadow-xl border border-gray-100 p-6">
-                <div className="mb-3 flex items-start justify-between gap-3">
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{metric.label}</p>
-                  <HelpTooltip info={performanceCategoryHelp[metric.label]} />
-                </div>
-                <div className={cn('text-3xl font-black', getScoreColor(metric.value))}>{metric.value}</div>
-                <p className="text-xs text-gray-500 mt-2">{getScoreLabel(metric.value)}</p>
+                {(() => {
+                  const assessment = getMetricAssessment(metric.label, metric.value);
+                  const tone = getMetricToneClasses(assessment.tone);
+
+                  return (
+                    <>
+                      <div className="mb-3 flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{metric.label}</p>
+                          <span className={cn('mt-2 inline-flex rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wide', tone.chip)}>
+                            {assessment.label}
+                          </span>
+                        </div>
+                        <HelpTooltip info={performanceCategoryHelp[metric.label]} />
+                      </div>
+                      <div className={cn('text-3xl font-black', tone.value)}>{metric.value}</div>
+                      <p className="mt-2 text-xs text-gray-500">{assessment.note}</p>
+                    </>
+                  );
+                })()}
               </div>
             ))}
           </div>
