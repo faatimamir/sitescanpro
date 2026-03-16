@@ -383,7 +383,7 @@ export default function App() {
           </div>
           <p className="text-gray-500 text-sm mb-8">
             Deep technical website analysis simplified for everyone. <br />
-            No AI fluff, just the data you need to improve.
+           
           </p>
           <div className="flex items-center justify-center gap-6 text-gray-400 text-sm">
             <a href="#" className="hover:text-emerald-600 transition-colors">Privacy Policy</a>
