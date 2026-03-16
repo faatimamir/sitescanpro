@@ -16,6 +16,20 @@ export interface SiteData {
     canonical: string;
     lang: string;
     charset: string;
+    faviconUrl: string;
+  };
+  preview: {
+    screenshotUrl: string;
+  };
+  hosting: {
+    ip: string;
+    city: string;
+    region: string;
+    country: string;
+    countryCode: string;
+    org: string;
+    asn: string;
+    asDomain: string;
   };
   indexing: {
     metaRobots: string;

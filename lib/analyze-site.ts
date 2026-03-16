@@ -1,5 +1,6 @@
 import axios from 'axios';
 import * as cheerio from 'cheerio';
+import dns from 'node:dns/promises';
 import { GoogleGenAI, Type } from '@google/genai';
 import { XMLParser } from 'fast-xml-parser';
 import type { SiteData } from '../src/types.ts';
@@ -286,6 +287,92 @@ async function checkHostRedirectAlignment(currentUrl: string) {
   }
 }
 
+async function fetchSitePreview(url: string) {
+  try {
+    const response = await axios.get('https://api.microlink.io', {
+      timeout: 8000,
+      params: {
+        url,
+        screenshot: true,
+        filter: 'screenshot.url',
+      },
+    });
+
+    return {
+      screenshotUrl: response.data?.data?.screenshot?.url || '',
+    };
+  } catch {
+    return {
+      screenshotUrl: '',
+    };
+  }
+}
+
+async function fetchHostingInfo(hostname: string): Promise<SiteData['hosting']> {
+  let ip = '';
+
+  try {
+    const lookup = await dns.lookup(hostname);
+    ip = lookup.address;
+  } catch {
+    return {
+      ip: '',
+      city: '',
+      region: '',
+      country: '',
+      countryCode: '',
+      org: '',
+      asn: '',
+      asDomain: '',
+    };
+  }
+
+  if (!process.env.IPINFO_TOKEN) {
+    return {
+      ip,
+      city: '',
+      region: '',
+      country: '',
+      countryCode: '',
+      org: '',
+      asn: '',
+      asDomain: '',
+    };
+  }
+
+  try {
+    const response = await axios.get(`https://api.ipinfo.io/lite/${ip}`, {
+      timeout: 6000,
+      params: {
+        token: process.env.IPINFO_TOKEN,
+      },
+    });
+
+    const data = response.data || {};
+    return {
+      ip,
+      city: typeof data.city === 'string' ? data.city : '',
+      region: typeof data.region === 'string' ? data.region : '',
+      country: typeof data.country === 'string' ? data.country : '',
+      countryCode: typeof data.country_code === 'string' ? data.country_code : '',
+      org: typeof data.as_name === 'string' ? data.as_name : '',
+      asn: typeof data.asn === 'string' ? data.asn : '',
+      asDomain: typeof data.as_domain === 'string' ? data.as_domain : '',
+    };
+  } catch {
+    return {
+      ip,
+      city: '',
+      region: '',
+      country: '',
+      countryCode: '',
+      org: '',
+      asn: '',
+      asDomain: '',
+    };
+  }
+}
+
 async function maybeGenerateSeoSuggestions(title: string, metaDescription: string, h1s: string[], bodyText: string) {
   if (!process.env.GEMINI_API_KEY) {
     return { suggestedTitle: '', suggestedDescription: '' };
@@ -477,6 +564,11 @@ export async function analyzeSite(url: string): Promise<SiteData> {
 
   const canonicalRaw = $('link[rel="canonical"]').attr('href') || '';
   const canonical = canonicalRaw ? toAbsoluteUrl(canonicalRaw, finalUrl) || canonicalRaw : '';
+  const faviconHref =
+    $('link[rel="icon"]').first().attr('href') ||
+    $('link[rel="shortcut icon"]').first().attr('href') ||
+    '/favicon.ico';
+  const faviconUrl = toAbsoluteUrl(faviconHref, finalUrl) || `${finalOrigin}/favicon.ico`;
   const lang = $('html').attr('lang') || 'Not specified';
   const charset =
     $('meta[charset]').attr('charset') ||
@@ -496,9 +588,11 @@ export async function analyzeSite(url: string): Promise<SiteData> {
     .get()
     .filter((item) => item.lang && item.href);
   const { schemaTypes, schemaCount } = extractSchemaTypes($);
-  const [httpToHttpsRedirect, hostRedirectAligned] = await Promise.all([
+  const [httpToHttpsRedirect, hostRedirectAligned, preview, hosting] = await Promise.all([
     checkHttpToHttpsRedirect(finalUrl),
     checkHostRedirectAlignment(finalUrl),
+    fetchSitePreview(finalUrl),
+    fetchHostingInfo(new URL(finalUrl).hostname),
   ]);
 
   const robotsInfo = {
@@ -777,7 +871,10 @@ export async function analyzeSite(url: string): Promise<SiteData> {
       canonical,
       lang,
       charset,
+      faviconUrl,
     },
+    preview,
+    hosting,
     indexing: {
       metaRobots,
       xRobotsTag,

@@ -1060,6 +1060,73 @@ export default function AuditResults({
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <SectionCard title="Site Preview" icon={Image}>
+          <div className="overflow-hidden rounded-2xl border border-gray-100 bg-gray-50">
+            {siteData.preview.screenshotUrl ? (
+              <img
+                src={siteData.preview.screenshotUrl}
+                alt={`${hostnameLabel} preview`}
+                className="h-64 w-full object-cover object-top"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <div className="flex h-64 items-center justify-center text-sm text-gray-400">
+                Screenshot unavailable for this scan.
+              </div>
+            )}
+          </div>
+
+          <div className="mt-4 flex items-start gap-4 rounded-2xl bg-gray-50 p-4">
+            <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border border-gray-200 bg-white">
+              {siteData.social.faviconUrl ? (
+                <img src={siteData.social.faviconUrl} alt={`${hostnameLabel} favicon`} className="h-7 w-7 object-contain" referrerPolicy="no-referrer" />
+              ) : (
+                <Globe className="h-5 w-5 text-gray-400" />
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-bold uppercase text-gray-400">Brand URL</p>
+              <p className="mt-1 break-all text-sm font-semibold text-gray-800">{siteData.social.canonical || siteData.url}</p>
+              <p className="mt-2 text-sm leading-relaxed text-gray-500">{siteData.title || 'No page title was returned for this URL.'}</p>
+            </div>
+          </div>
+        </SectionCard>
+
+        <SectionCard title="Hosting & IP" icon={Globe}>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">IP Address</p>
+              <p className="text-sm font-semibold text-gray-800">{siteData.hosting.ip || 'Unavailable'}</p>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Country</p>
+              <p className="text-sm font-semibold text-gray-800">
+                {siteData.hosting.country || siteData.hosting.countryCode || 'Unavailable'}
+              </p>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Network / Provider</p>
+              <p className="text-sm font-semibold text-gray-800 break-words">{siteData.hosting.org || 'Unavailable'}</p>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">ASN</p>
+              <p className="text-sm font-semibold text-gray-800">{siteData.hosting.asn || 'Unavailable'}</p>
+            </div>
+          </div>
+
+          <div className="mt-4 p-4 bg-gray-50 rounded-2xl">
+            <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Network Domain</p>
+            <p className="text-sm font-semibold text-gray-800 break-words">{siteData.hosting.asDomain || 'Unavailable'}</p>
+            {!siteData.hosting.org && (
+              <p className="mt-3 text-xs leading-relaxed text-gray-500">
+                Add `IPINFO_TOKEN` in `.env` if you want provider and location details to be richer.
+              </p>
+            )}
+          </div>
+        </SectionCard>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <SectionCard title="Priority Actions" icon={AlertCircle}>
           <div className="space-y-3">
             {priorityActions.length > 0 ? (
