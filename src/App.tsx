@@ -6,32 +6,32 @@ import type { SiteData, TabType } from './types.ts';
 export type { SiteData, TabType } from './types.ts';
 
 const keywordPills = [
-  'Technical SEO Audit',
-  'Website Performance Checker',
-  'Broken Link Review',
-  'Metadata & Indexing',
+  'Website audit for small sites',
+  'Beginner-friendly SEO checks',
+  'Broken link review',
+  'Simple speed and indexing report',
 ];
 
 const auditAreas = [
   {
-    title: 'Technical SEO Audit',
+    title: 'Technical SEO basics',
     description:
-      'Check canonicals, robots, sitemap, indexing signals, schema coverage, and crawlability in one place.',
+      'Check canonicals, robots, sitemap, indexing signals, schema coverage, and crawlability without needing enterprise SEO software.',
   },
   {
-    title: 'Performance & Core Web Vitals',
+    title: 'Performance and Core Web Vitals',
     description:
-      'Review load speed, Core Web Vitals, server response time, requests, page weight, and improvement opportunities.',
+      'Review load speed, Core Web Vitals, server response time, requests, page weight, and the biggest performance fixes first.',
   },
   {
-    title: 'Metadata & Content Quality',
+    title: 'Metadata and content quality',
     description:
-      'Audit titles, descriptions, headings, social tags, language setup, image alt text, and on-page structure.',
+      'Audit titles, descriptions, headings, social tags, language setup, image alt text, and on-page structure in plain English.',
   },
   {
-    title: 'Link Health & Trust Signals',
+    title: 'Link health and trust signals',
     description:
-      'Spot broken links, redirects, security header gaps, HTTPS issues, and other website health problems quickly.',
+      'Spot broken links, redirects, security header gaps, HTTPS issues, and other website health problems that make small sites look unfinished.',
   },
 ];
 
@@ -59,7 +59,7 @@ const faqItems = [
   {
     question: 'Who is this website audit tool for?',
     answer:
-      'It is useful for marketers, founders, SEO specialists, and developers who want a quick technical website health report without digging through multiple tools.',
+      'It is useful for marketers, founders, SEO specialists, developers, and small teams who want a quick website health report without digging through multiple tools.',
   },
   {
     question: 'Can SiteScanPro help with traffic growth?',
@@ -75,32 +75,37 @@ const faqItems = [
 
 const landingPages = [
   {
-    title: 'Website Audit Tool',
+    title: 'Website Audit Tool for Small Sites',
     href: '/website-audit-tool/',
-    description: 'A broad landing page for website health, technical SEO, metadata, broken links, and performance checks.',
+    description: 'A simpler landing page for website health, technical SEO, metadata, broken links, and performance checks on small websites.',
   },
   {
-    title: 'Technical SEO Checker',
+    title: 'Technical SEO Checker for Small Websites',
     href: '/technical-seo-checker/',
-    description: 'Focused on crawlability, indexability, canonicals, sitemap, schema, and on-page technical SEO basics.',
+    description: 'Focused on crawlability, indexability, canonicals, sitemap, schema, and on-page technical SEO basics for smaller teams.',
   },
   {
-    title: 'Broken Link Checker',
+    title: 'Broken Link Checker for Website Owners',
     href: '/broken-link-checker/',
-    description: 'Focused on internal links, external links, redirects, restricted responses, and link trust issues.',
+    description: 'Focused on internal links, external links, redirects, restricted responses, and link trust issues in plain English.',
   },
   {
-    title: 'Website Performance Audit',
+    title: 'Website Performance Audit for Small Teams',
     href: '/website-performance-audit/',
-    description: 'Focused on speed, Core Web Vitals, resource weight, server response, and performance opportunities.',
+    description: 'Focused on speed, Core Web Vitals, resource weight, server response, and performance opportunities without overwhelming dashboards.',
   },
 ];
 
 const resourcePages = [
   {
-    title: 'Technical SEO Checklist for Small Sites',
+    title: 'Technical SEO Checklist for Small Websites',
     href: '/resources/technical-seo-checklist/',
     description: 'A practical checklist for canonicals, robots, sitemap, metadata, indexing, and structured data basics.',
+  },
+  {
+    title: 'How to Get a Website Indexed on Google',
+    href: '/resources/get-indexed-on-google/',
+    description: 'A simple guide for getting a new site discovered, crawled, and indexed more reliably.',
   },
   {
     title: 'How to Find and Fix Broken Links',
@@ -108,9 +113,19 @@ const resourcePages = [
     description: 'A plain-English guide to prioritizing broken links, redirects, and restricted social URLs.',
   },
   {
+    title: 'Why Sitemap.xml Matters for Small Websites',
+    href: '/resources/why-sitemap-matters/',
+    description: 'A beginner-friendly guide to sitemap basics, discovery, and common submission mistakes.',
+  },
+  {
     title: 'How to Improve Core Web Vitals',
     href: '/resources/improve-core-web-vitals/',
     description: 'A simple guide to LCP, CLS, blocking time, page weight, and where performance wins usually come from.',
+  },
+  {
+    title: 'How to Fix a Slow Website',
+    href: '/resources/how-to-fix-slow-website/',
+    description: 'Practical steps for finding heavy pages, reducing requests, and improving page speed without guesswork.',
   },
   {
     title: 'SEO Resources Hub',
@@ -259,7 +274,7 @@ export default function App() {
         <div className="text-center mb-12">
           <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-4xl md:text-6xl font-bold mb-6 tracking-tight">
             Website Audit Tool <br />
-            <span className="text-emerald-600">for Technical SEO &amp; Performance</span>
+            <span className="text-emerald-600">for Small Websites, SEO &amp; Performance</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -267,7 +282,8 @@ export default function App() {
             transition={{ delay: 0.1 }}
             className="text-gray-500 text-lg max-w-2xl mx-auto mb-10"
           >
-            Scan any public URL to review technical SEO, page speed, indexing signals, metadata, broken links, and website health in plain English.
+            Scan any public URL to review technical SEO, page speed, indexing signals, metadata, broken links, and website health in plain English. It is built
+            to be useful for smaller sites, lean teams, and people who need clear next steps.
           </motion.p>
 
           <motion.form
@@ -373,10 +389,10 @@ export default function App() {
             <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
               <div className="max-w-3xl">
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">What SiteScanPro checks</p>
-                <h2 className="text-3xl font-bold tracking-tight text-gray-900">A simple website audit tool for SEO, speed, and technical health</h2>
+                <h2 className="text-3xl font-bold tracking-tight text-gray-900">A simple website audit tool for small websites, SEO basics, and technical health</h2>
                 <p className="mt-4 text-base leading-7 text-gray-600">
                   SiteScanPro helps you review the technical basics that influence discoverability, performance, and user experience. It is designed to make
-                  complex audit data understandable in one report.
+                  complex audit data understandable in one report so a small team can actually act on it.
                 </p>
               </div>
               <div className="mt-8 grid gap-4 md:grid-cols-2">
@@ -392,7 +408,7 @@ export default function App() {
             <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
               <div className="max-w-3xl">
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Who it helps</p>
-                <h2 className="text-3xl font-bold tracking-tight text-gray-900">Built for teams that need a fast technical SEO checker</h2>
+                <h2 className="text-3xl font-bold tracking-tight text-gray-900">Built for teams that need a beginner-friendly technical SEO checker</h2>
               </div>
               <div className="mt-8 grid gap-4 md:grid-cols-3">
                 {audienceCards.map((card) => (
@@ -407,9 +423,10 @@ export default function App() {
             <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
               <div className="max-w-3xl">
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Explore pages</p>
-                <h2 className="text-3xl font-bold tracking-tight text-gray-900">Landing pages built for search intent</h2>
+                <h2 className="text-3xl font-bold tracking-tight text-gray-900">Landing pages built for more specific search intent</h2>
                 <p className="mt-4 text-base leading-7 text-gray-600">
-                  These pages target more specific searches so SiteScanPro can grow beyond one homepage and one tool screen.
+                  These pages target more specific searches so SiteScanPro can grow beyond one homepage and one tool screen, especially for smaller-site and
+                  beginner-friendly queries.
                 </p>
               </div>
               <div className="mt-8 grid gap-4 md:grid-cols-2">
@@ -426,9 +443,10 @@ export default function App() {
             <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
               <div className="max-w-3xl">
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Learn SEO basics</p>
-                <h2 className="text-3xl font-bold tracking-tight text-gray-900">Helpful pages that support long-term traffic</h2>
+                <h2 className="text-3xl font-bold tracking-tight text-gray-900">Helpful pages that can rank for easier, longer-tail searches</h2>
                 <p className="mt-4 text-base leading-7 text-gray-600">
-                  Tool pages help with search intent, but helpful articles give Google more context and give people more reasons to discover your site.
+                  Tool pages help with search intent, but helpful articles give Google more context and give people more reasons to discover your site. These
+                  guides focus on practical questions site owners actually search.
                 </p>
               </div>
               <div className="mt-8 grid gap-4 md:grid-cols-2">

@@ -36,12 +36,27 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://sitescanpro-six.vercel.app/resources/get-indexed-on-google/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://sitescanpro-six.vercel.app/resources/fix-broken-links/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://sitescanpro-six.vercel.app/resources/why-sitemap-matters/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://sitescanpro-six.vercel.app/resources/improve-core-web-vitals/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sitescanpro-six.vercel.app/resources/how-to-fix-slow-website/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
