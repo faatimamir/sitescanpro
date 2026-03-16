@@ -690,6 +690,7 @@ export async function analyzeSite(url: string): Promise<SiteData> {
   const sampledImageHeaders = await Promise.all(
     absoluteImageUrls.slice(0, 5).map((url) => fetchHeadersOnly(url, true))
   );
+  const sampledImagesChecked = sampledImageHeaders.filter(Boolean).length;
   const sampledImagesWithCaching = sampledImageHeaders.filter((result) => {
     if (!result) return false;
     return hasReusableCaching(
@@ -845,7 +846,7 @@ export async function analyzeSite(url: string): Promise<SiteData> {
       unminifiedJsAssets,
       minifiedCssAssets,
       unminifiedCssAssets,
-      sampledImagesChecked: sampledImageHeaders.length,
+      sampledImagesChecked,
       sampledImagesWithCaching,
     },
   };
