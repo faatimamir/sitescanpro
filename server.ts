@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 import { createServer as createViteServer } from "vite";
 import path from "path";
@@ -220,77 +221,118 @@ async function startServer() {
       const pageSpeedKey = process.env.PAGESPEED_API_KEY;
       let pageSpeedData = {
         mobile: null as any,
-        desktop: null as any
+        desktop: null as any,
+        errors: {
+          mobile: null as string | null,
+          desktop: null as string | null,
+        }
       };
 
       if (pageSpeedKey) {
-        try {
-          const categoriesParam = "&category=performance&category=accessibility&category=best-practices&category=seo";
-          const [mobileRes, desktopRes] = await Promise.all([
-            axios.get(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&strategy=mobile&key=${pageSpeedKey}${categoriesParam}`, { timeout: 60000 }),
-            axios.get(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&strategy=desktop&key=${pageSpeedKey}${categoriesParam}`, { timeout: 60000 })
-          ]);
+        const categoriesParam = "&category=performance&category=accessibility&category=best-practices&category=seo";
+        const pageSpeedTimeoutMs = 90000;
+        const pageSpeedBaseUrl = "https://www.googleapis.com/pagespeedonline/v5/runPagespeed";
 
-          const getScores = (res: any) => {
-            const lighthouse = res.data?.lighthouseResult;
-            if (!lighthouse) return null;
+        const getPageSpeedErrorMessage = (error: any) => {
+          if (error?.code === 'ECONNABORTED') {
+            return `Timed out after ${Math.round(pageSpeedTimeoutMs / 1000)}s`;
+          }
+          return error?.response?.data?.error?.message || error?.message || "Unknown PageSpeed error";
+        };
 
-            const categories = lighthouse.categories || {};
-            const audits = lighthouse.audits || {};
-            
-            // Extract Vitals
-            const vitals = {
-              lcp: audits['largest-contentful-paint']?.displayValue || "N/A",
-              cls: audits['cumulative-layout-shift']?.displayValue || "N/A",
-              tbt: audits['total-blocking-time']?.displayValue || "N/A",
-              fcp: audits['first-contentful-paint']?.displayValue || "N/A",
-              speedIndex: audits['speed-index']?.displayValue || "N/A",
-            };
+        const fetchPageSpeed = async (strategy: 'mobile' | 'desktop') => {
+          try {
+            const response = await axios.get(
+              `${pageSpeedBaseUrl}?url=${encodeURIComponent(url)}&strategy=${strategy}&key=${pageSpeedKey}${categoriesParam}`,
+              { timeout: pageSpeedTimeoutMs }
+            );
+            return response;
+          } catch (error: any) {
+            const message = getPageSpeedErrorMessage(error);
+            pageSpeedData.errors[strategy] = message;
+            console.error(`PageSpeed ${strategy} Error:`, message);
+            return null;
+          }
+        };
 
-            // Extract Opportunities
-            const opportunities = Object.values(audits)
-              .filter((audit: any) => audit && audit.details && audit.details.type === 'opportunity' && audit.score !== null && audit.score < 0.9)
-              .map((audit: any) => ({
-                title: audit.title,
-                description: audit.description,
-                score: audit.score,
-                displayValue: audit.displayValue
-              }))
-              .slice(0, 5);
+        const getScores = (res: any) => {
+          const lighthouse = res.data?.lighthouseResult;
+          if (!lighthouse) return null;
 
-            // Extract Diagnostics
-            const diagnostics = Object.values(audits)
-              .filter((audit: any) => audit && audit.score === null && audit.displayValue && !audit.details?.type)
-              .map((audit: any) => ({
-                title: audit.title,
-                description: audit.description,
-                displayValue: audit.displayValue
-              }))
-              .slice(0, 5);
-
-            // Extract Resource Summary
-            const resourceSummary = audits['resource-summary']?.details?.items?.map((item: any) => ({
-              label: item.label,
-              requestCount: item.requestCount,
-              size: item.transferSize
-            })) || [];
-
-            return {
-              performance: Math.round((categories.performance?.score || 0) * 100),
-              accessibility: Math.round((categories.accessibility?.score || 0) * 100),
-              bestPractices: Math.round((categories['best-practices']?.score || 0) * 100),
-              seo: Math.round((categories.seo?.score || 0) * 100),
-              vitals,
-              opportunities,
-              diagnostics,
-              resourceSummary
-            };
+          const categories = lighthouse.categories || {};
+          const audits = lighthouse.audits || {};
+          
+          // Extract Vitals
+          const vitals = {
+            lcp: audits['largest-contentful-paint']?.displayValue || "N/A",
+            cls: audits['cumulative-layout-shift']?.displayValue || "N/A",
+            tbt: audits['total-blocking-time']?.displayValue || "N/A",
+            fcp: audits['first-contentful-paint']?.displayValue || "N/A",
+            speedIndex: audits['speed-index']?.displayValue || "N/A",
           };
 
+          const metrics = {
+            interactive: audits['interactive']?.displayValue || "N/A",
+            maxPotentialFid: audits['max-potential-fid']?.displayValue || "N/A",
+            totalByteWeight: audits['total-byte-weight']?.displayValue || "N/A",
+            domSize: audits['dom-size']?.displayValue || "N/A",
+            networkRequests: audits['network-requests']?.details?.items
+              ? `${audits['network-requests'].details.items.length} requests`
+              : (audits['network-requests']?.displayValue || "N/A"),
+            serverResponseTime: audits['server-response-time']?.displayValue || "N/A",
+          };
+
+          // Extract Opportunities
+          const opportunities = Object.values(audits)
+            .filter((audit: any) => audit && audit.details && audit.details.type === 'opportunity' && audit.score !== null && audit.score < 0.9)
+            .map((audit: any) => ({
+              title: audit.title,
+              description: audit.description,
+              score: audit.score,
+              displayValue: audit.displayValue
+            }))
+            .slice(0, 5);
+
+          // Extract Diagnostics
+          const diagnostics = Object.values(audits)
+            .filter((audit: any) => audit && audit.score === null && audit.displayValue && !audit.details?.type)
+            .map((audit: any) => ({
+              title: audit.title,
+              description: audit.description,
+              displayValue: audit.displayValue
+            }))
+            .slice(0, 5);
+
+          // Extract Resource Summary
+          const resourceSummary = audits['resource-summary']?.details?.items?.map((item: any) => ({
+            label: item.label,
+            requestCount: item.requestCount,
+            size: item.transferSize
+          })) || [];
+
+          return {
+            performance: Math.round((categories.performance?.score || 0) * 100),
+            accessibility: Math.round((categories.accessibility?.score || 0) * 100),
+            bestPractices: Math.round((categories['best-practices']?.score || 0) * 100),
+            seo: Math.round((categories.seo?.score || 0) * 100),
+            vitals,
+            metrics,
+            opportunities,
+            diagnostics,
+            resourceSummary
+          };
+        };
+
+        const [mobileRes, desktopRes] = await Promise.all([
+          fetchPageSpeed('mobile'),
+          fetchPageSpeed('desktop')
+        ]);
+
+        if (mobileRes) {
           pageSpeedData.mobile = getScores(mobileRes);
+        }
+        if (desktopRes) {
           pageSpeedData.desktop = getScores(desktopRes);
-        } catch (e: any) {
-          console.error("PageSpeed API Error:", e.message);
         }
       }
 
