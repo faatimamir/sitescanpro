@@ -20,7 +20,7 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
-    const { analyzeSite } = await import('../lib/analyze-site.ts');
+    const { analyzeSite } = await import('../lib/analyze-site.js');
     const data = await analyzeSite(url);
     return res.status(200).json(data);
   } catch (error) {

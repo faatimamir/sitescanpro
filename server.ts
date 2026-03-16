@@ -2,7 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import path from 'path';
-import { analyzeSite } from './lib/analyze-site.ts';
+import { analyzeSite } from './lib/analyze-site.js';
 
 function getErrorMessage(error: unknown) {
   if (error instanceof Error) return error.message;
