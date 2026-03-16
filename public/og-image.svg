@@ -1,0 +1,20 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="630" rx="32" fill="#F8FAFC"/>
+  <rect x="56" y="56" width="1088" height="518" rx="28" fill="url(#paint0_linear)"/>
+  <rect x="108" y="116" width="68" height="68" rx="18" fill="#10B981"/>
+  <path d="M128 150.5L142 164.5L160 136.5" stroke="white" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="196" y="162" fill="#0F172A" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700">SiteScanPro</text>
+  <text x="108" y="276" fill="#111827" font-family="Arial, Helvetica, sans-serif" font-size="76" font-weight="800">Website Audit Tool</text>
+  <text x="108" y="364" fill="#059669" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="800">Technical SEO &amp; Performance</text>
+  <text x="108" y="438" fill="#475569" font-family="Arial, Helvetica, sans-serif" font-size="30">
+    Technical SEO, speed, indexing, metadata, broken links, and website health in one report.
+  </text>
+  <rect x="108" y="490" width="270" height="54" rx="18" fill="#ECFDF5"/>
+  <text x="138" y="526" fill="#047857" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700">Scan any public URL</text>
+  <defs>
+    <linearGradient id="paint0_linear" x1="80" y1="88" x2="1120" y2="542" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#ECFDF5"/>
+    </linearGradient>
+  </defs>
+</svg>

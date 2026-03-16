@@ -5,6 +5,97 @@ import AuditResults from './AuditResults.tsx';
 import type { SiteData, TabType } from './types.ts';
 export type { SiteData, TabType } from './types.ts';
 
+const keywordPills = [
+  'Technical SEO Audit',
+  'Website Performance Checker',
+  'Broken Link Review',
+  'Metadata & Indexing',
+];
+
+const auditAreas = [
+  {
+    title: 'Technical SEO Audit',
+    description:
+      'Check canonicals, robots, sitemap, indexing signals, schema coverage, and crawlability in one place.',
+  },
+  {
+    title: 'Performance & Core Web Vitals',
+    description:
+      'Review load speed, Core Web Vitals, server response time, requests, page weight, and improvement opportunities.',
+  },
+  {
+    title: 'Metadata & Content Quality',
+    description:
+      'Audit titles, descriptions, headings, social tags, language setup, image alt text, and on-page structure.',
+  },
+  {
+    title: 'Link Health & Trust Signals',
+    description:
+      'Spot broken links, redirects, security header gaps, HTTPS issues, and other website health problems quickly.',
+  },
+];
+
+const audienceCards = [
+  {
+    title: 'For marketers',
+    description: 'Understand what blocks rankings, weakens sharing, or hurts crawlability without digging through technical jargon.',
+  },
+  {
+    title: 'For founders',
+    description: 'See what is healthy, what needs work, and what should be fixed first before you spend time or budget.',
+  },
+  {
+    title: 'For developers',
+    description: 'Get a focused report for performance, delivery, security headers, and front-end resource quality.',
+  },
+];
+
+const faqItems = [
+  {
+    question: 'What does SiteScanPro check?',
+    answer:
+      'SiteScanPro scans technical SEO, indexing signals, performance, metadata, headings, link health, social share setup, and several on-page technical issues.',
+  },
+  {
+    question: 'Who is this website audit tool for?',
+    answer:
+      'It is useful for marketers, founders, SEO specialists, and developers who want a quick technical website health report without digging through multiple tools.',
+  },
+  {
+    question: 'Can SiteScanPro help with traffic growth?',
+    answer:
+      'It helps by revealing issues that can block indexing, weaken titles and descriptions, slow pages down, or damage user experience. Fixing those basics supports stronger organic visibility.',
+  },
+  {
+    question: 'Does SiteScanPro only test speed?',
+    answer:
+      'No. It also reviews crawlability, metadata, security basics, share previews, link quality, and overall technical website health.',
+  },
+];
+
+const landingPages = [
+  {
+    title: 'Website Audit Tool',
+    href: '/website-audit-tool/',
+    description: 'A broad landing page for website health, technical SEO, metadata, broken links, and performance checks.',
+  },
+  {
+    title: 'Technical SEO Checker',
+    href: '/technical-seo-checker/',
+    description: 'Focused on crawlability, indexability, canonicals, sitemap, schema, and on-page technical SEO basics.',
+  },
+  {
+    title: 'Broken Link Checker',
+    href: '/broken-link-checker/',
+    description: 'Focused on internal links, external links, redirects, restricted responses, and link trust issues.',
+  },
+  {
+    title: 'Website Performance Audit',
+    href: '/website-performance-audit/',
+    description: 'Focused on speed, Core Web Vitals, resource weight, server response, and performance opportunities.',
+  },
+];
+
 export default function App() {
   const [url, setUrl] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -144,8 +235,8 @@ export default function App() {
       <main className="max-w-5xl mx-auto px-4 py-12">
         <div className="text-center mb-12">
           <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-4xl md:text-6xl font-bold mb-6 tracking-tight">
-            Deep Website <br />
-            <span className="text-emerald-600">Technical Audit</span>
+            Website Audit Tool <br />
+            <span className="text-emerald-600">for Technical SEO &amp; Performance</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -153,7 +244,7 @@ export default function App() {
             transition={{ delay: 0.1 }}
             className="text-gray-500 text-lg max-w-2xl mx-auto mb-10"
           >
-            Get a detailed breakdown of your website&apos;s speed, structure, and technical health in plain English.
+            Scan any public URL to review technical SEO, page speed, indexing signals, metadata, broken links, and website health in plain English.
           </motion.p>
 
           <motion.form
@@ -203,6 +294,16 @@ export default function App() {
               <p className="text-sm font-medium">{error}</p>
             </motion.div>
           )}
+
+          {!siteData && !isAnalyzing && (
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              {keywordPills.map((pill) => (
+                <span key={pill} className="rounded-full border border-emerald-100 bg-white px-4 py-2 text-sm font-semibold text-gray-600 shadow-sm">
+                  {pill}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
         <AnimatePresence>
@@ -243,6 +344,78 @@ export default function App() {
             getScoreLabel={getScoreLabel}
           />
         )}
+
+        {!siteData && !isAnalyzing && (
+          <div className="space-y-8">
+            <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
+              <div className="max-w-3xl">
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">What SiteScanPro checks</p>
+                <h2 className="text-3xl font-bold tracking-tight text-gray-900">A simple website audit tool for SEO, speed, and technical health</h2>
+                <p className="mt-4 text-base leading-7 text-gray-600">
+                  SiteScanPro helps you review the technical basics that influence discoverability, performance, and user experience. It is designed to make
+                  complex audit data understandable in one report.
+                </p>
+              </div>
+              <div className="mt-8 grid gap-4 md:grid-cols-2">
+                {auditAreas.map((area) => (
+                  <article key={area.title} className="rounded-2xl border border-gray-100 bg-gray-50 p-6">
+                    <h3 className="text-xl font-bold text-gray-900">{area.title}</h3>
+                    <p className="mt-3 text-sm leading-7 text-gray-600">{area.description}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
+              <div className="max-w-3xl">
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Who it helps</p>
+                <h2 className="text-3xl font-bold tracking-tight text-gray-900">Built for teams that need a fast technical SEO checker</h2>
+              </div>
+              <div className="mt-8 grid gap-4 md:grid-cols-3">
+                {audienceCards.map((card) => (
+                  <article key={card.title} className="rounded-2xl border border-gray-100 bg-gray-50 p-6">
+                    <h3 className="text-lg font-bold text-gray-900">{card.title}</h3>
+                    <p className="mt-3 text-sm leading-7 text-gray-600">{card.description}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
+              <div className="max-w-3xl">
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Explore pages</p>
+                <h2 className="text-3xl font-bold tracking-tight text-gray-900">Landing pages built for search intent</h2>
+                <p className="mt-4 text-base leading-7 text-gray-600">
+                  These pages target more specific searches so SiteScanPro can grow beyond one homepage and one tool screen.
+                </p>
+              </div>
+              <div className="mt-8 grid gap-4 md:grid-cols-2">
+                {landingPages.map((page) => (
+                  <a key={page.href} href={page.href} className="rounded-2xl border border-gray-100 bg-gray-50 p-6 transition hover:border-emerald-200 hover:bg-emerald-50">
+                    <h3 className="text-xl font-bold text-gray-900">{page.title}</h3>
+                    <p className="mt-3 text-sm leading-7 text-gray-600">{page.description}</p>
+                    <span className="mt-4 inline-flex text-sm font-bold text-emerald-700">Open page</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+
+            <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl" id="faq">
+              <div className="max-w-3xl">
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">FAQ</p>
+                <h2 className="text-3xl font-bold tracking-tight text-gray-900">Common questions about SiteScanPro</h2>
+              </div>
+              <div className="mt-8 grid gap-4">
+                {faqItems.map((item) => (
+                  <article key={item.question} className="rounded-2xl border border-gray-100 bg-gray-50 p-6">
+                    <h3 className="text-lg font-bold text-gray-900">{item.question}</h3>
+                    <p className="mt-3 text-sm leading-7 text-gray-600">{item.answer}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          </div>
+        )}
       </main>
 
       <footer className="bg-white border-t border-gray-200 py-12 mt-20">
@@ -254,13 +427,14 @@ export default function App() {
             <span className="font-bold text-gray-900 tracking-tight">SiteScan Pro</span>
           </div>
           <p className="text-gray-500 text-sm mb-8">
-            Deep technical website analysis simplified for everyone. <br />
-           
+            Website audit, technical SEO, metadata, and performance checks in one simple report.
           </p>
           <div className="flex items-center justify-center gap-6 text-gray-400 text-sm">
-            <a href="#" className="hover:text-emerald-600 transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-emerald-600 transition-colors">Terms of Service</a>
-            <a href="#" className="hover:text-emerald-600 transition-colors">Contact Us</a>
+            <a href="/website-audit-tool/" className="hover:text-emerald-600 transition-colors">Audit Tool</a>
+            <a href="/technical-seo-checker/" className="hover:text-emerald-600 transition-colors">Technical SEO</a>
+            <a href="/sitemap.xml" className="hover:text-emerald-600 transition-colors">Sitemap</a>
+            <a href="/robots.txt" className="hover:text-emerald-600 transition-colors">Robots</a>
+            <a href="#faq" className="hover:text-emerald-600 transition-colors">FAQ</a>
           </div>
           <div className="mt-12 pt-8 border-t border-gray-100 text-gray-300 text-xs">
             Copyright 2026 SiteScan Pro. All rights reserved.
