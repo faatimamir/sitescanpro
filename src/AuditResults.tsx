@@ -1,4 +1,4 @@
-import type React from 'react';
+import React from 'react';
 import { motion } from 'motion/react';
 import {
   AlertCircle,
@@ -37,9 +37,64 @@ function formatBytes(bytes: number, decimals = 2) {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
 }
 
+function getHostnameLabel(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}
+
+function getReadableUrl(url: string) {
+  try {
+    const parsed = new URL(url);
+    return `${parsed.hostname}${parsed.pathname}${parsed.search}` || parsed.hostname;
+  } catch {
+    return url;
+  }
+}
+
+function getSocialStatusMeta(status: number | string) {
+  if (typeof status === 'number') {
+    if (status >= 200 && status < 300) {
+      return {
+        label: `${status} OK`,
+        tone: 'bg-emerald-100 text-emerald-700',
+        icon: CheckCircle2,
+        note: 'The profile responded normally to the audit request.',
+      };
+    }
+    if (status >= 300 && status < 400) {
+      return {
+        label: `${status} Redirect`,
+        tone: 'bg-blue-100 text-blue-700',
+        icon: ChevronRight,
+        note: 'The profile redirects, which is usually normal for social platforms.',
+      };
+    }
+    if ([401, 403, 429, 999].includes(status)) {
+      return {
+        label: `${status} Restricted`,
+        tone: 'bg-amber-100 text-amber-700',
+        icon: AlertCircle,
+        note: 'This platform likely blocked the automated check or requires a logged-in browser.',
+      };
+    }
+  }
+
+  return {
+    label: status === 'Error' ? 'Request Failed' : String(status),
+    tone: 'bg-red-100 text-red-700',
+    icon: AlertCircle,
+    note: 'The audit request could not confirm this profile URL automatically.',
+  };
+}
+
 type DeviceTab = 'desktop' | 'mobile';
 type SocialTab = 'og' | 'twitter';
 type PageSpeedReport = NonNullable<SiteData['pageSpeed']['desktop']>;
+type FindingsFilter = 'all' | 'issues' | 'critical' | 'good';
+type FindingSeverity = 'critical' | 'recommended' | 'good';
 
 type Props = {
   siteData: SiteData;
@@ -618,7 +673,12 @@ function buildPriorityActions(data: SiteData, activePageSpeed: PageSpeedReport |
     actions.push(`SEO: add alt text to ${data.stats.imagesWithoutAlt} image${data.stats.imagesWithoutAlt === 1 ? '' : 's'}.`);
   }
   if (data.linkHealth.internalBroken > 0 || data.linkHealth.externalBroken > 0) {
-    actions.push(`Technical: fix ${data.linkHealth.internalBroken + data.linkHealth.externalBroken} broken checked link${data.linkHealth.internalBroken + data.linkHealth.externalBroken === 1 ? '' : 's'}.`);
+    const brokenExample = data.linkHealth.samples.find((item) => !(typeof item.status === 'number' && item.status >= 200 && item.status < 400));
+    actions.push(
+      brokenExample
+        ? `Technical: fix ${data.linkHealth.internalBroken + data.linkHealth.externalBroken} broken checked link${data.linkHealth.internalBroken + data.linkHealth.externalBroken === 1 ? '' : 's'}, starting with ${getReadableUrl(brokenExample.url)}.`
+        : `Technical: fix ${data.linkHealth.internalBroken + data.linkHealth.externalBroken} broken checked link${data.linkHealth.internalBroken + data.linkHealth.externalBroken === 1 ? '' : 's'}.`
+    );
   }
 
   return actions.slice(0, 5);
@@ -720,7 +780,12 @@ function buildAuditReview(data: SiteData, activePageSpeed: PageSpeedReport | nul
   }
 
   if (data.linkHealth.internalBroken + data.linkHealth.externalBroken > 0) {
-    critical.push(`${data.linkHealth.internalBroken + data.linkHealth.externalBroken} checked links are broken.`);
+    const brokenExample = data.linkHealth.samples.find((item) => !(typeof item.status === 'number' && item.status >= 200 && item.status < 400));
+    critical.push(
+      brokenExample
+        ? `${data.linkHealth.internalBroken + data.linkHealth.externalBroken} checked links are broken. Example: ${getReadableUrl(brokenExample.url)}`
+        : `${data.linkHealth.internalBroken + data.linkHealth.externalBroken} checked links are broken.`
+    );
   } else if (data.linkHealth.samples.length > 0) {
     good.push('Checked links look healthy.');
   }
@@ -855,6 +920,36 @@ function FindingBucket({
   );
 }
 
+function FocusFilter({
+  label,
+  value,
+  active,
+  count,
+  onClick,
+}: {
+  label: string;
+  value: FindingsFilter;
+  active: boolean;
+  count: number;
+  onClick: (value: FindingsFilter) => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => onClick(value)}
+      className={cn(
+        'inline-flex items-center gap-2 rounded-2xl border px-4 py-2 text-sm font-bold transition-all',
+        active ? 'border-emerald-200 bg-emerald-50 text-emerald-700 shadow-sm' : 'border-gray-200 bg-white text-gray-500 hover:border-gray-300 hover:text-gray-700'
+      )}
+    >
+      <span>{label}</span>
+      <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-black', active ? 'bg-white text-emerald-700' : 'bg-gray-100 text-gray-500')}>
+        {count}
+      </span>
+    </button>
+  );
+}
+
 export default function AuditResults({
   siteData,
   activeTab,
@@ -868,6 +963,7 @@ export default function AuditResults({
   getScoreColor,
   getScoreLabel,
 }: Props) {
+  const [findingsFilter, setFindingsFilter] = React.useState<FindingsFilter>('all');
   const desktopScore = calculateScore(siteData);
   const mobileScore = calculateMobileScore(siteData);
   const activePageSpeed = deviceTab === 'desktop' ? siteData.pageSpeed.desktop : siteData.pageSpeed.mobile;
@@ -880,6 +976,21 @@ export default function AuditResults({
   const quickWins = buildQuickWins(siteData);
   const auditReview = buildAuditReview(siteData, activePageSpeed);
   const socialPreview = getSocialPreviewContent(siteData, socialTab);
+  const hostnameLabel = getHostnameLabel(siteData.url);
+  const brokenLinkSamples = siteData.linkHealth.samples.filter(
+    (item) => !(typeof item.status === 'number' && item.status >= 200 && item.status < 400)
+  );
+  const findings = [
+    ...auditReview.critical.map((text, index) => ({ id: `critical-${index}`, severity: 'critical' as FindingSeverity, text })),
+    ...auditReview.recommended.map((text, index) => ({ id: `recommended-${index}`, severity: 'recommended' as FindingSeverity, text })),
+    ...auditReview.good.map((text, index) => ({ id: `good-${index}`, severity: 'good' as FindingSeverity, text })),
+  ];
+  const filteredFindings =
+    findingsFilter === 'all'
+      ? findings
+      : findings.filter((item) =>
+          findingsFilter === 'issues' ? item.severity !== 'good' : findingsFilter === 'critical' ? item.severity === 'critical' : item.severity === 'good'
+        );
 
   const renderOverview = () => (
     <div className="space-y-6">
@@ -1001,26 +1112,65 @@ export default function AuditResults({
         </SectionCard>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <FindingBucket
-          title="Critical Issues"
-          items={auditReview.critical}
-          emptyText="No critical rule-based issues stood out in this scan."
-          tone="critical"
-        />
-        <FindingBucket
-          title="Recommended Next"
-          items={auditReview.recommended}
-          emptyText="Nothing major is waiting in the recommended bucket."
-          tone="recommended"
-        />
-        <FindingBucket
-          title="Already Healthy"
-          items={auditReview.good}
-          emptyText="The scan did not surface any strong healthy signals yet."
-          tone="good"
-        />
-      </div>
+      {findingsFilter === 'all' ? (
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <FindingBucket
+            title="Critical Issues"
+            items={auditReview.critical}
+            emptyText="No critical rule-based issues stood out in this scan."
+            tone="critical"
+          />
+          <FindingBucket
+            title="Recommended Next"
+            items={auditReview.recommended}
+            emptyText="Nothing major is waiting in the recommended bucket."
+            tone="recommended"
+          />
+          <FindingBucket
+            title="Already Healthy"
+            items={auditReview.good}
+            emptyText="The scan did not surface any strong healthy signals yet."
+            tone="good"
+          />
+        </div>
+      ) : (
+        <SectionCard
+          title={findingsFilter === 'issues' ? 'Needs Attention' : findingsFilter === 'critical' ? 'Critical Issues Only' : 'Healthy Signals Only'}
+          icon={findingsFilter === 'good' ? CheckCircle2 : AlertCircle}
+          aside={<span className="text-sm font-black text-gray-400">{filteredFindings.length} items</span>}
+        >
+          <div className="space-y-3">
+            {filteredFindings.length > 0 ? (
+              filteredFindings.map((item) => (
+                <div
+                  key={item.id}
+                  className={cn(
+                    'flex items-start gap-3 rounded-2xl border p-4',
+                    item.severity === 'critical'
+                      ? 'border-red-100 bg-red-50'
+                      : item.severity === 'recommended'
+                        ? 'border-blue-100 bg-blue-50'
+                        : 'border-emerald-100 bg-emerald-50'
+                  )}
+                >
+                  {item.severity === 'critical' ? (
+                    <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-600" />
+                  ) : item.severity === 'recommended' ? (
+                    <ChevronRight className="mt-0.5 h-4 w-4 flex-shrink-0 text-blue-600" />
+                  ) : (
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600" />
+                  )}
+                  <p className="text-sm leading-relaxed text-gray-700">{item.text}</p>
+                </div>
+              ))
+            ) : (
+              <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50 p-4 text-sm text-gray-500">
+                No findings matched this filter for the current scan.
+              </div>
+            )}
+          </div>
+        </SectionCard>
+      )}
     </div>
   );
   const renderPerformance = () => (
@@ -1611,6 +1761,32 @@ export default function AuditResults({
                 )}
               </div>
             </div>
+
+            <div className="mt-4 p-4 bg-gray-50 rounded-2xl">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-[10px] text-gray-400 uppercase font-bold">Broken Checked Links</p>
+                <span className="text-[9px] text-gray-400">{brokenLinkSamples.length} broken</span>
+              </div>
+              <div className="space-y-2">
+                {brokenLinkSamples.length > 0 ? (
+                  brokenLinkSamples.map((link) => (
+                    <div key={`broken-${link.type}-${link.url}`} className="bg-white p-3 rounded-xl border border-red-100">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className={cn('rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide', link.type === 'internal' ? 'bg-blue-100 text-blue-700' : 'bg-violet-100 text-violet-700')}>
+                          {link.type}
+                        </span>
+                        <span className="rounded-full bg-red-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-red-700">
+                          {link.status === 'Error' ? 'Failed' : link.status}
+                        </span>
+                      </div>
+                      <p className="mt-2 break-all text-xs text-gray-600">{link.url}</p>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-sm text-gray-500">No broken checked links were detected.</p>
+                )}
+              </div>
+            </div>
           </SectionCard>
         </div>
       </div>
@@ -1898,8 +2074,10 @@ export default function AuditResults({
             {siteData.socialLinks.length > 0 ? (
               siteData.socialLinks.map((link, index) => {
                 const platform = socialPlatformLetters[link.platform];
+                const statusMeta = getSocialStatusMeta(link.status);
+                const StatusIcon = statusMeta.icon;
                 return (
-                  <div key={`${link.url}-${index}`} className="bg-gray-50 p-4 rounded-2xl border border-gray-100 flex items-center justify-between gap-3">
+                  <div key={`${link.url}-${index}`} className="bg-gray-50 p-4 rounded-2xl border border-gray-100 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3 overflow-hidden">
                       <div className="w-8 h-8 rounded-lg bg-white border border-gray-100 flex items-center justify-center flex-shrink-0">
                         {platform ? <span className={cn('font-bold text-xs', platform.tone)}>{platform.label}</span> : <Globe className="w-4 h-4 text-gray-400" />}
@@ -1910,14 +2088,15 @@ export default function AuditResults({
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className={cn('text-[10px] font-bold px-2 py-1 rounded-md flex items-center gap-1', link.status === 200 ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700')}>
-                        {link.status === 200 ? <CheckCircle2 className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
-                        {link.status === 200 ? '200 OK' : link.status === 'Error' ? 'Failed' : link.status}
+                      <div className={cn('text-[10px] font-bold px-2 py-1 rounded-md flex items-center gap-1', statusMeta.tone)}>
+                        <StatusIcon className="w-3 h-3" />
+                        {statusMeta.label}
                       </div>
                       <a href={link.url} target="_blank" rel="noopener noreferrer" className="p-1.5 rounded-lg hover:bg-white text-gray-400 hover:text-emerald-600 transition-colors">
                         <ExternalLink className="w-3 h-3" />
                       </a>
                     </div>
+                    <p className="hidden basis-full text-[11px] leading-relaxed text-gray-500 md:block">{statusMeta.note}</p>
                   </div>
                 );
               })
@@ -2007,7 +2186,129 @@ export default function AuditResults({
 
   return (
     <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
-      <div className="flex flex-wrap justify-center gap-2 mb-8 sticky top-4 z-50">
+      <div className="rounded-[2rem] border border-gray-100 bg-white p-6 shadow-xl">
+        <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-emerald-700">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Website Report
+            </div>
+            <h2 className="mt-4 text-3xl font-black tracking-tight text-gray-900">{hostnameLabel}</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-500">
+              Plain-English website health summary. Use the tabs for detail and the filter below if you want to focus only on failures.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <span className="rounded-xl bg-gray-50 px-3 py-2 text-xs font-bold text-gray-600">{siteData.checks.cms}</span>
+              <span className="rounded-xl bg-gray-50 px-3 py-2 text-xs font-bold text-gray-600">{siteData.social.lang}</span>
+              <span className="rounded-xl bg-gray-50 px-3 py-2 text-xs font-bold text-gray-600">{formatBytes(siteData.stats.pageSize)}</span>
+              <span className="rounded-xl bg-gray-50 px-3 py-2 text-xs font-bold text-gray-600">{siteData.stats.responseTime}ms response</span>
+            </div>
+          </div>
+
+          <div className="xl:max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Focus Mode</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <FocusFilter label="Everything" value="all" active={findingsFilter === 'all'} count={findings.length} onClick={setFindingsFilter} />
+              <FocusFilter
+                label="Needs Attention"
+                value="issues"
+                active={findingsFilter === 'issues'}
+                count={auditReview.critical.length + auditReview.recommended.length}
+                onClick={setFindingsFilter}
+              />
+              <FocusFilter label="Critical" value="critical" active={findingsFilter === 'critical'} count={auditReview.critical.length} onClick={setFindingsFilter} />
+              <FocusFilter label="Healthy" value="good" active={findingsFilter === 'good'} count={auditReview.good.length} onClick={setFindingsFilter} />
+            </div>
+            <p className="mt-3 text-sm text-gray-500">
+              {findingsFilter === 'all'
+                ? 'Showing the full report.'
+                : findingsFilter === 'issues'
+                  ? 'Showing only checks that still need work.'
+                  : findingsFilter === 'critical'
+                    ? 'Showing only the highest-risk issues.'
+                    : 'Showing only the healthy signals from this scan.'}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {findingsFilter !== 'all' && (
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+          <div className="rounded-[2rem] border border-gray-100 bg-white p-6 shadow-xl">
+            <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-lg font-black text-gray-900">
+                  {findingsFilter === 'issues' ? 'Needs Attention' : findingsFilter === 'critical' ? 'Critical Issues' : 'Healthy Signals'}
+                </p>
+                <p className="text-sm text-gray-500">A simple filtered view so users can quickly review the most relevant results.</p>
+              </div>
+              <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-black uppercase tracking-widest text-gray-500">{filteredFindings.length} items</span>
+            </div>
+            <div className="grid gap-3">
+              {filteredFindings.slice(0, 8).map((item) => (
+                <div
+                  key={item.id}
+                  className={cn(
+                    'flex items-start gap-3 rounded-2xl border p-4',
+                    item.severity === 'critical'
+                      ? 'border-red-100 bg-red-50'
+                      : item.severity === 'recommended'
+                        ? 'border-blue-100 bg-blue-50'
+                        : 'border-emerald-100 bg-emerald-50'
+                  )}
+                >
+                  {item.severity === 'critical' ? (
+                    <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-600" />
+                  ) : item.severity === 'recommended' ? (
+                    <ChevronRight className="mt-0.5 h-4 w-4 flex-shrink-0 text-blue-600" />
+                  ) : (
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600" />
+                  )}
+                  <p className="text-sm leading-relaxed text-gray-700">{item.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {(findingsFilter === 'issues' || findingsFilter === 'critical') && (
+            <div className="rounded-[2rem] border border-gray-100 bg-white p-6 shadow-xl">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-lg font-black text-gray-900">Broken Link Details</p>
+                  <p className="text-sm text-gray-500">Exact checked links that failed during the audit.</p>
+                </div>
+                <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-black uppercase tracking-widest text-red-600">
+                  {brokenLinkSamples.length}
+                </span>
+              </div>
+
+              {brokenLinkSamples.length > 0 ? (
+                <div className="space-y-3">
+                  {brokenLinkSamples.map((item) => (
+                    <div key={`${item.type}-${item.url}`} className="rounded-2xl border border-red-100 bg-red-50 p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className={cn('rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wide', item.type === 'internal' ? 'bg-blue-100 text-blue-700' : 'bg-violet-100 text-violet-700')}>
+                          {item.type}
+                        </span>
+                        <span className="rounded-full bg-red-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-red-700">
+                          {item.status === 'Error' ? 'Failed' : item.status}
+                        </span>
+                      </div>
+                      <p className="mt-3 break-all text-sm font-medium text-gray-800">{item.url}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50 p-4 text-sm text-gray-500">
+                  No broken checked links were found in this scan.
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="sticky top-4 z-50 flex flex-wrap justify-center gap-2">
         {tabs.map((tab) => (
           <button
             key={tab.id}
