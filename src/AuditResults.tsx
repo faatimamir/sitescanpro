@@ -184,7 +184,7 @@ const webVitalHelp: Record<string, TooltipInfo> = {
   LCP: {
     title: 'Largest Contentful Paint',
     why: 'LCP measures when the main visible content finishes loading.',
-    risk: 'Slow LCP makes pages feel sluggish and is a core Google ranking and UX signal.',
+    risk: 'Slow LCP makes pages feel sluggish and is a strong signal that the first impression feels slow.',
     action: 'Optimize images, fonts, render-blocking resources, and server speed.',
     impact: 'Critical',
   },
@@ -254,7 +254,7 @@ const extraMetricHelp: Record<string, TooltipInfo> = {
     action: 'Combine, defer, or remove unnecessary assets.',
     impact: 'Medium',
   },
-  'PSI Server Time': {
+  'Server Time': {
     title: 'Server Response Time',
     why: 'This shows how long the backend took to start returning the document.',
     risk: 'Slow server response delays everything else on the page.',
@@ -323,6 +323,81 @@ const opportunityHelp = [
 
 function getOpportunityReason(title: string) {
   return opportunityHelp.find((item) => item.match.test(title))?.why || 'This issue affects speed, responsiveness, or how quickly the page becomes usable.';
+}
+
+function cleanRecommendationText(text: string) {
+  return text
+    .replace(/\s*\[Learn how[^\]]*\]\((https?:\/\/[^\s)]+)\)/gi, '')
+    .replace(/\s*\(https?:\/\/[^\s)]+\)/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function getStatusTooltip(label: string, ok: boolean): TooltipInfo | null {
+  const help = statusHelp[label];
+  if (!help) return null;
+
+  return {
+    title: label,
+    why: help.why,
+    risk: ok ? help.passing || help.why : help.failing,
+    action: ok ? undefined : help.action,
+    impact: help.impact,
+  };
+}
+
+function HelpTooltip({ info }: { info?: TooltipInfo | null }) {
+  if (!info) return null;
+
+  return (
+    <div className="group relative flex-shrink-0">
+      <button
+        type="button"
+        className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-400 transition-colors hover:border-emerald-200 hover:text-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+        aria-label={`More info about ${info.title}`}
+      >
+        <Info className="w-3 h-3" />
+      </button>
+      <div className="absolute right-0 top-full z-30 mt-2 hidden w-72 rounded-2xl border border-gray-200 bg-white p-4 text-left shadow-2xl group-hover:block group-focus-within:block">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm font-bold text-gray-900">{info.title}</p>
+          {info.impact && (
+            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+              {info.impact}
+            </span>
+          )}
+        </div>
+        <p className="mt-3 text-xs leading-relaxed text-gray-600">{info.why}</p>
+        <p className="mt-2 text-xs leading-relaxed text-gray-700">{info.risk}</p>
+        {info.action && <p className="mt-2 text-xs font-medium leading-relaxed text-emerald-700">Next step: {info.action}</p>}
+      </div>
+    </div>
+  );
+}
+
+function MetricTile({
+  label,
+  value,
+  help,
+  valueClassName = 'text-lg font-bold text-gray-800',
+  hint,
+}: {
+  label: string;
+  value: string | number;
+  help?: TooltipInfo | null;
+  valueClassName?: string;
+  hint?: string;
+}) {
+  return (
+    <div className="p-4 bg-gray-50 rounded-2xl">
+      <div className="mb-2 flex items-start justify-between gap-3">
+        <p className="text-[10px] text-gray-400 uppercase font-bold">{label}</p>
+        <HelpTooltip info={help} />
+      </div>
+      <p className={valueClassName}>{value}</p>
+      {hint && <p className="mt-2 text-xs leading-relaxed text-gray-500">{hint}</p>}
+    </div>
+  );
 }
 
 function deriveSeoScore(data: SiteData) {
@@ -397,7 +472,7 @@ function buildPriorityActions(data: SiteData, activePageSpeed: PageSpeedReport |
 function buildQuickWins(data: SiteData) {
   const items: string[] = [];
   if (data.pageSpeed.desktop?.performance && data.pageSpeed.desktop.performance >= 90) {
-    items.push('Strong desktop PageSpeed score.');
+    items.push('Strong desktop performance score.');
   }
   if (data.stats.imagesWithoutAlt === 0) {
     items.push('All images already have alt text.');
@@ -443,7 +518,10 @@ function StatusPill({ label, ok }: { label: string; ok: boolean }) {
       )}
     >
       <span>{label}</span>
-      {ok ? <CheckCircle2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+      <div className="flex items-center gap-2">
+        <HelpTooltip info={getStatusTooltip(label, ok)} />
+        {ok ? <CheckCircle2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+      </div>
     </div>
   );
 }
@@ -509,7 +587,7 @@ export default function AuditResults({
             </div>
             <h2 className="text-3xl font-bold text-gray-900 break-words">{siteData.title || siteData.url}</h2>
             <p className="text-gray-500 mt-3 max-w-2xl leading-relaxed">
-              Overview now stays high-level. Use the dedicated tabs for deeper PageSpeed, SEO, technical, and social details.
+              Overview stays high-level. Use the dedicated tabs for deeper performance, SEO, technical, and social details.
             </p>
           </div>
 
@@ -628,8 +706,8 @@ export default function AuditResults({
                 <h2 className="text-2xl font-bold text-gray-900">Real-World Performance</h2>
                 <p className="text-sm text-gray-500 mt-1">
                   {activePageSpeed
-                    ? 'This tab now focuses on Lighthouse details from Google PageSpeed Insights.'
-                    : 'No PageSpeed payload was returned, so you are seeing crawl-based fallback metrics.'}
+                    ? 'This tab focuses on detailed speed, stability, and responsiveness signals.'
+                    : 'No detailed performance report was returned, so you are seeing crawl-based fallback metrics.'}
                 </p>
               </div>
               <div className="flex bg-gray-100 p-1 rounded-xl">
@@ -651,13 +729,13 @@ export default function AuditResults({
             </div>
             <p className="text-gray-500 max-w-2xl">
               {activePageSpeed
-                ? 'You now get the category scores, core metrics, extra Lighthouse audits, opportunities, diagnostics, and resource summary for the selected device.'
-                : 'Add a valid `PAGESPEED_API_KEY` to populate the deeper Lighthouse sections below.'}
+                ? 'You now get category scores, core metrics, deeper diagnostics, opportunities, and a resource summary for the selected device.'
+                : 'Add your performance API key in `.env` to populate the deeper performance sections below.'}
             </p>
             {activePageSpeedError && (
               <div className="mt-4 inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-100 text-amber-800 text-sm">
                 <AlertCircle className="w-4 h-4" />
-                {deviceTab} PageSpeed data unavailable: {activePageSpeedError}
+                {deviceTab} performance data unavailable: {activePageSpeedError}
               </div>
             )}
           </div>
@@ -692,7 +770,10 @@ export default function AuditResults({
               { label: 'SEO', value: activePageSpeed.seo },
             ].map((metric) => (
               <div key={metric.label} className="bg-white rounded-3xl shadow-xl border border-gray-100 p-6">
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">{metric.label}</p>
+                <div className="mb-3 flex items-start justify-between gap-3">
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{metric.label}</p>
+                  <HelpTooltip info={performanceCategoryHelp[metric.label]} />
+                </div>
                 <div className={cn('text-3xl font-black', getScoreColor(metric.value))}>{metric.value}</div>
                 <p className="text-xs text-gray-500 mt-2">{getScoreLabel(metric.value)}</p>
               </div>
@@ -709,15 +790,12 @@ export default function AuditResults({
                   { label: 'FCP', value: activePageSpeed.vitals.fcp },
                   { label: 'Speed Index', value: activePageSpeed.vitals.speedIndex },
                 ].map((metric) => (
-                  <div key={metric.label} className="p-4 bg-gray-50 rounded-2xl">
-                    <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">{metric.label}</p>
-                    <p className="text-lg font-bold text-gray-800">{metric.value}</p>
-                  </div>
+                  <MetricTile key={metric.label} label={metric.label} value={metric.value} help={webVitalHelp[metric.label]} />
                 ))}
               </div>
             </SectionCard>
 
-            <SectionCard title="Additional Lighthouse Metrics" icon={TrendingUp}>
+            <SectionCard title="Detailed Metrics" icon={TrendingUp}>
               <div className="grid grid-cols-2 gap-4">
                 {[
                   { label: 'Interactive', value: activePageSpeed.metrics.interactive },
@@ -725,12 +803,9 @@ export default function AuditResults({
                   { label: 'Total Byte Weight', value: activePageSpeed.metrics.totalByteWeight },
                   { label: 'DOM Size', value: activePageSpeed.metrics.domSize },
                   { label: 'Network Requests', value: activePageSpeed.metrics.networkRequests },
-                  { label: 'PSI Server Time', value: activePageSpeed.metrics.serverResponseTime },
+                  { label: 'Server Time', value: activePageSpeed.metrics.serverResponseTime },
                 ].map((metric) => (
-                  <div key={metric.label} className="p-4 bg-gray-50 rounded-2xl">
-                    <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">{metric.label}</p>
-                    <p className="text-base font-bold text-gray-800">{metric.value}</p>
-                  </div>
+                  <MetricTile key={metric.label} label={metric.label} value={metric.value} help={extraMetricHelp[metric.label]} valueClassName="text-base font-bold text-gray-800" />
                 ))}
               </div>
             </SectionCard>
@@ -742,12 +817,26 @@ export default function AuditResults({
                 {activePageSpeed.opportunities.length > 0 ? (
                   activePageSpeed.opportunities.map((item) => (
                     <div key={item.title} className="p-4 bg-gray-50 rounded-2xl border border-gray-100">
-                      <div className="flex items-start justify-between gap-4">
-                        <div>
-                          <p className="text-sm font-bold text-gray-800">{item.title}</p>
-                          <p className="text-xs text-gray-500 mt-1 leading-relaxed">{item.description}</p>
+                      <div className="flex flex-wrap items-start gap-3">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start gap-2">
+                            <p className="text-sm font-bold text-gray-800">{item.title}</p>
+                            <HelpTooltip
+                              info={{
+                                title: item.title,
+                                why: getOpportunityReason(item.title),
+                                risk: 'This is highlighted because it is likely slowing load speed, responsiveness, or visual stability.',
+                                action: 'Prioritize the items with the biggest estimated savings first.',
+                                impact: 'High',
+                              }}
+                            />
+                          </div>
+                          <p className="mt-1 break-words text-xs leading-relaxed text-gray-500">{cleanRecommendationText(item.description)}</p>
+                          <p className="mt-3 text-xs leading-relaxed text-amber-800">
+                            <span className="font-bold">Why it matters:</span> {getOpportunityReason(item.title)}
+                          </p>
                         </div>
-                        <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-1 rounded-full whitespace-nowrap">
+                        <span className="max-w-full flex-shrink-0 rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-700">
                           {item.displayValue || 'Review'}
                         </span>
                       </div>
@@ -766,8 +855,18 @@ export default function AuditResults({
                 {activePageSpeed.diagnostics.length > 0 ? (
                   activePageSpeed.diagnostics.map((item) => (
                     <div key={item.title} className="p-4 bg-gray-50 rounded-2xl border border-gray-100">
-                      <p className="text-sm font-bold text-gray-800">{item.title}</p>
-                      <p className="text-xs text-gray-500 mt-1 leading-relaxed">{item.description}</p>
+                      <div className="flex items-start gap-2">
+                        <p className="text-sm font-bold text-gray-800">{item.title}</p>
+                        <HelpTooltip
+                          info={{
+                            title: item.title,
+                            why: cleanRecommendationText(item.description),
+                            risk: 'This diagnostic adds context about what may be dragging down the user experience.',
+                            impact: 'Medium',
+                          }}
+                        />
+                      </div>
+                      <p className="mt-1 break-words text-xs leading-relaxed text-gray-500">{cleanRecommendationText(item.description)}</p>
                       <p className="text-[10px] font-semibold text-gray-600 mt-2">{item.displayValue}</p>
                     </div>
                   ))
@@ -801,9 +900,9 @@ export default function AuditResults({
           </SectionCard>
         </>
       ) : (
-        <SectionCard title="PageSpeed Details Unavailable" icon={AlertCircle}>
+        <SectionCard title="Detailed Performance Data Unavailable" icon={AlertCircle}>
           <p className="text-gray-500 leading-relaxed">
-            The deeper Lighthouse sections are empty because PageSpeed did not return a payload for this scan. Once `PAGESPEED_API_KEY` is configured, this tab will populate with category scores, vitals, opportunities, diagnostics, and resource summary.
+            The deeper performance sections are empty because no detailed report was returned for this scan. Once your performance API key is configured in `.env`, this tab will populate with category scores, vitals, opportunities, diagnostics, and resource summary.
           </p>
         </SectionCard>
       )}
@@ -1079,7 +1178,10 @@ export default function AuditResults({
           ].map((header) => (
             <div key={header.label} className={cn('p-4 rounded-2xl border', header.ok ? 'bg-emerald-50 border-emerald-100' : 'bg-red-50 border-red-100')}>
               <div className="flex items-center justify-between gap-4">
-                <p className="text-sm font-bold text-gray-900">{header.label}</p>
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-bold text-gray-900">{header.label}</p>
+                  <HelpTooltip info={securityHeaderHelp[header.label]} />
+                </div>
                 {header.ok ? <CheckCircle2 className="w-4 h-4 text-emerald-600" /> : <AlertCircle className="w-4 h-4 text-red-600" />}
               </div>
               <p className="text-xs text-gray-600 mt-2 leading-relaxed">{header.desc}</p>
