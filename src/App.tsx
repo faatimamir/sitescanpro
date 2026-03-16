@@ -54,6 +54,20 @@ export default function App() {
     return 'Poor';
   };
 
+  const getFriendlyApiError = (status: number, bodyText: string, parsedBody?: { error?: string } | null) => {
+    if (parsedBody?.error) return parsedBody.error;
+
+    if (status === 404 && bodyText.includes('NOT_FOUND')) {
+      return 'The deployed API route was not found on Vercel. Redeploy the latest code from the project root and make sure the deployment includes both /api and vercel.json, not just the dist folder.';
+    }
+
+    if (status >= 500) {
+      return 'The deployed API returned a server error. Check the Vercel function logs and your environment variables.';
+    }
+
+    return bodyText.slice(0, 180) || 'The API returned an unexpected response.';
+  };
+
   const analyzeWebsite = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!url) return;
@@ -75,16 +89,27 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: formattedUrl }),
       });
+      const responseText = await fetchResponse.text();
+      let parsedBody: SiteData | { error?: string } | null = null;
+
+      try {
+        parsedBody = responseText ? JSON.parse(responseText) : null;
+      } catch {
+        parsedBody = null;
+      }
 
       if (!fetchResponse.ok) {
-        const errData = await fetchResponse.json();
-        throw new Error(errData.error || 'Failed to fetch website');
+        throw new Error(getFriendlyApiError(fetchResponse.status, responseText, parsedBody as { error?: string } | null));
+      }
+
+      if (!parsedBody) {
+        throw new Error(getFriendlyApiError(fetchResponse.status, responseText));
       }
 
       setProgress(50);
       setStatus('Extracting page details...');
 
-      const data: SiteData = await fetchResponse.json();
+      const data = parsedBody as SiteData;
 
       setProgress(100);
       setStatus('Analysis complete!');
