@@ -58,6 +58,11 @@ export interface SiteData {
     isHttps: boolean;
     compression: string;
     server: string;
+    cacheControl: string;
+    expiresHeader: string;
+    etag: string;
+    httpToHttpsRedirect: boolean | null;
+    hostRedirectAligned: boolean | null;
     securityHeaders: {
       hsts: boolean;
       csp: boolean;
@@ -192,6 +197,13 @@ export interface SiteData {
     sampleLinks: string[];
     scriptCount: number;
     styleCount: number;
+    externalScriptCount: number;
+    minifiedJsAssets: number;
+    unminifiedJsAssets: number;
+    minifiedCssAssets: number;
+    unminifiedCssAssets: number;
+    sampledImagesChecked: number;
+    sampledImagesWithCaching: number;
   };
 }
 

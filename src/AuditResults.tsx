@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import type { SiteData, TabType } from './App.tsx';
+import type { SiteData, TabType } from './types.ts';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -531,6 +531,9 @@ function deriveSeoScore(data: SiteData) {
   if (!data.checks.hasRobots) score -= 10;
   if (!data.checks.hasSitemap) score -= 10;
   if (data.stats.imagesWithoutAlt > 0) score -= 15;
+  if (!data.indexing.isIndexable) score -= 25;
+  if (data.indexing.canonicalStatus === 'missing' || data.indexing.canonicalStatus === 'invalid') score -= 10;
+  if (data.indexing.schemaCount === 0) score -= 5;
   return Math.max(0, score);
 }
 
@@ -546,6 +549,11 @@ function deriveTechnicalScore(data: SiteData) {
   if (!data.checks.securityHeaders.xFrameOptions) score -= 10;
   if (!data.checks.securityHeaders.xContentTypeOptions) score -= 5;
   if (!data.checks.hasFavicon) score -= 5;
+  if (data.checks.httpToHttpsRedirect === false) score -= 10;
+  if (data.checks.hostRedirectAligned === false) score -= 8;
+  if (!data.checks.cacheControl && !data.checks.expiresHeader && !data.checks.etag) score -= 8;
+  if (data.stats.unminifiedJsAssets > 0) score -= 6;
+  if (data.stats.unminifiedCssAssets > 0) score -= 6;
   return Math.max(0, score);
 }
 
@@ -567,6 +575,12 @@ function buildPriorityActions(data: SiteData, activePageSpeed: PageSpeedReport |
   if (activePageSpeed?.opportunities?.length) {
     actions.push(`Performance: ${activePageSpeed.opportunities[0].title}`);
   }
+  if (!data.indexing.isIndexable) {
+    actions.push('SEO: this page is marked as noindex, so search engines may skip it.');
+  }
+  if (!data.sitemap.detected) {
+    actions.push('SEO: publish a sitemap so important URLs are easier to discover.');
+  }
   if (!data.metaDescription) {
     actions.push('SEO: add a meta description so search results have clearer copy.');
   }
@@ -576,14 +590,35 @@ function buildPriorityActions(data: SiteData, activePageSpeed: PageSpeedReport |
   if (!data.checks.isHttps) {
     actions.push('Technical: enable HTTPS so the site is secure and trusted.');
   }
+  if (data.checks.httpToHttpsRedirect === false) {
+    actions.push('Technical: redirect HTTP visitors to HTTPS automatically so the secure version is always used.');
+  }
+  if (data.checks.hostRedirectAligned === false) {
+    actions.push('Technical: align the www and non-www versions so they resolve to one preferred host.');
+  }
   if (!data.checks.securityHeaders.csp) {
     actions.push('Technical: add a Content-Security-Policy header.');
+  }
+  if (!data.checks.cacheControl && !data.checks.expiresHeader && !data.checks.etag) {
+    actions.push('Technical: add caching headers so browsers can reuse files instead of downloading them again.');
+  }
+  if (data.stats.unminifiedJsAssets > 0) {
+    actions.push(`Performance: review ${data.stats.unminifiedJsAssets} JavaScript asset${data.stats.unminifiedJsAssets === 1 ? '' : 's'} that do not look production-minified.`);
+  }
+  if (data.stats.unminifiedCssAssets > 0) {
+    actions.push(`Performance: review ${data.stats.unminifiedCssAssets} stylesheet${data.stats.unminifiedCssAssets === 1 ? '' : 's'} that do not look production-minified.`);
+  }
+  if (data.stats.sampledImagesChecked > 0 && data.stats.sampledImagesWithCaching < data.stats.sampledImagesChecked) {
+    actions.push('Performance: some sampled images do not appear to use reusable caching headers.');
   }
   if (!data.social.ogImage) {
     actions.push('Social: set an Open Graph image so shared links look complete.');
   }
   if (data.stats.imagesWithoutAlt > 0) {
     actions.push(`SEO: add alt text to ${data.stats.imagesWithoutAlt} image${data.stats.imagesWithoutAlt === 1 ? '' : 's'}.`);
+  }
+  if (data.linkHealth.internalBroken > 0 || data.linkHealth.externalBroken > 0) {
+    actions.push(`Technical: fix ${data.linkHealth.internalBroken + data.linkHealth.externalBroken} broken checked link${data.linkHealth.internalBroken + data.linkHealth.externalBroken === 1 ? '' : 's'}.`);
   }
 
   return actions.slice(0, 5);
@@ -600,13 +635,111 @@ function buildQuickWins(data: SiteData) {
   if (data.checks.isHttps) {
     items.push('HTTPS is enabled.');
   }
+  if (data.checks.httpToHttpsRedirect === true) {
+    items.push('HTTP requests appear to redirect to HTTPS.');
+  }
+  if (data.checks.hostRedirectAligned === true) {
+    items.push('www and non-www hosts appear to resolve to one preferred version.');
+  }
   if (data.socialLinks.length > 0) {
     items.push(`Detected ${data.socialLinks.length} live social profile link${data.socialLinks.length === 1 ? '' : 's'}.`);
   }
   if (data.checks.hasRobots) {
     items.push('robots.txt is present.');
   }
+  if (data.checks.cacheControl || data.checks.expiresHeader || data.checks.etag) {
+    items.push('Caching headers were detected on the page response.');
+  }
+  if (data.sitemap.detected) {
+    items.push(`Sitemap detected (${data.sitemap.type}).`);
+  }
+  if (data.indexing.schemaCount > 0) {
+    items.push(`Structured data found: ${data.indexing.schemaCount} schema block${data.indexing.schemaCount === 1 ? '' : 's'}.`);
+  }
+  if (data.stats.sampledImagesChecked > 0 && data.stats.sampledImagesChecked === data.stats.sampledImagesWithCaching) {
+    items.push('Sampled image assets appear to use browser caching.');
+  }
   return items.slice(0, 4);
+}
+
+function buildAuditReview(data: SiteData, activePageSpeed: PageSpeedReport | null) {
+  const critical: string[] = [];
+  const recommended: string[] = [];
+  const good: string[] = [];
+
+  if (!data.checks.isHttps) critical.push('HTTPS is not fully enabled.');
+  else good.push('HTTPS is enabled.');
+
+  if (data.checks.httpToHttpsRedirect === false) critical.push('HTTP does not appear to redirect cleanly to HTTPS.');
+  else if (data.checks.httpToHttpsRedirect === true) good.push('HTTP requests appear to redirect to HTTPS.');
+
+  if (data.checks.hostRedirectAligned === false) recommended.push('www and non-www versions do not appear to resolve to one preferred host.');
+  else if (data.checks.hostRedirectAligned === true) good.push('www and non-www host versions appear aligned.');
+
+  if (!data.indexing.isIndexable) critical.push('This page is marked as noindex.');
+  else good.push('No noindex signal was detected.');
+
+  if (!data.metaDescription) recommended.push('Meta description is missing.');
+  else good.push('Meta description is present.');
+
+  if (!data.checks.hasRobots) recommended.push('robots.txt is missing.');
+  else good.push('robots.txt is present.');
+
+  if (!data.checks.hasSitemap) recommended.push('sitemap.xml is missing.');
+  else good.push('Sitemap was detected.');
+
+  if (data.indexing.canonicalStatus === 'missing') recommended.push('Canonical URL is missing.');
+  else if (data.indexing.canonicalStatus === 'invalid') critical.push('Canonical URL appears invalid.');
+  else if (data.indexing.canonicalStatus === 'self') good.push('Canonical points to this page.');
+
+  if (data.headings.h1s.length !== 1) recommended.push('The page should use exactly one H1.');
+  else good.push('Single H1 detected.');
+
+  if (data.stats.imagesWithoutAlt > 0) recommended.push(`${data.stats.imagesWithoutAlt} images are missing alt text.`);
+  else good.push('All images include alt text.');
+
+  if (data.indexing.schemaCount === 0) recommended.push('No structured data blocks were detected.');
+  else good.push(`Structured data detected (${data.indexing.schemaCount}).`);
+
+  if (!data.checks.cacheControl && !data.checks.expiresHeader && !data.checks.etag) {
+    recommended.push('Caching headers are missing on the page response.');
+  } else {
+    good.push('Caching headers were detected.');
+  }
+
+  if (data.stats.unminifiedJsAssets > 0) recommended.push(`${data.stats.unminifiedJsAssets} JavaScript asset${data.stats.unminifiedJsAssets === 1 ? '' : 's'} do not look minified.`);
+  else if (data.stats.scriptCount > 0) good.push('JavaScript asset names look production-ready.');
+
+  if (data.stats.unminifiedCssAssets > 0) recommended.push(`${data.stats.unminifiedCssAssets} stylesheet${data.stats.unminifiedCssAssets === 1 ? '' : 's'} do not look minified.`);
+  else if (data.stats.styleCount > 0) good.push('Stylesheet asset names look production-ready.');
+
+  if (data.stats.sampledImagesChecked > 0 && data.stats.sampledImagesWithCaching < data.stats.sampledImagesChecked) {
+    recommended.push(`${data.stats.sampledImagesChecked - data.stats.sampledImagesWithCaching} sampled image asset${data.stats.sampledImagesChecked - data.stats.sampledImagesWithCaching === 1 ? '' : 's'} may be missing reusable caching headers.`);
+  } else if (data.stats.sampledImagesChecked > 0) {
+    good.push('Sampled image assets appear cache-friendly.');
+  }
+
+  if (data.linkHealth.internalBroken + data.linkHealth.externalBroken > 0) {
+    critical.push(`${data.linkHealth.internalBroken + data.linkHealth.externalBroken} checked links are broken.`);
+  } else if (data.linkHealth.samples.length > 0) {
+    good.push('Checked links look healthy.');
+  }
+
+  if (!data.social.ogImage) recommended.push('Open Graph image is missing.');
+  else good.push('Open Graph image detected.');
+
+  if (activePageSpeed?.performance !== undefined) {
+    if (activePageSpeed.performance < 50) critical.push('Performance score is poor.');
+    else if (activePageSpeed.performance < 90) recommended.push('Performance still has room to improve.');
+    else good.push('Performance score is strong.');
+  }
+
+  return {
+    total: critical.length + recommended.length + good.length,
+    critical,
+    recommended,
+    good,
+  };
 }
 
 function getSocialPreviewContent(siteData: SiteData, socialTab: SocialTab) {
@@ -671,6 +804,57 @@ function SectionCard({
   );
 }
 
+function FindingBucket({
+  title,
+  items,
+  emptyText,
+  tone,
+}: {
+  title: string;
+  items: string[];
+  emptyText: string;
+  tone: 'critical' | 'recommended' | 'good';
+}) {
+  const styles = {
+    critical: {
+      shell: 'border-red-100 bg-red-50/60',
+      chip: 'bg-red-100 text-red-700',
+      icon: <AlertCircle className="h-4 w-4 text-red-600" />,
+    },
+    recommended: {
+      shell: 'border-blue-100 bg-blue-50/60',
+      chip: 'bg-blue-100 text-blue-700',
+      icon: <ChevronRight className="h-4 w-4 text-blue-600" />,
+    },
+    good: {
+      shell: 'border-emerald-100 bg-emerald-50/60',
+      chip: 'bg-emerald-100 text-emerald-700',
+      icon: <CheckCircle2 className="h-4 w-4 text-emerald-600" />,
+    },
+  }[tone];
+
+  return (
+    <div className={cn('rounded-3xl border p-6', styles.shell)}>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h4 className="text-sm font-black text-gray-900">{title}</h4>
+        <span className={cn('rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-widest', styles.chip)}>{items.length}</span>
+      </div>
+      <div className="space-y-3">
+        {items.length > 0 ? (
+          items.slice(0, 6).map((item) => (
+            <div key={item} className="flex items-start gap-3 rounded-2xl bg-white/80 p-3">
+              {styles.icon}
+              <p className="text-sm leading-relaxed text-gray-700">{item}</p>
+            </div>
+          ))
+        ) : (
+          <div className="rounded-2xl bg-white/80 p-4 text-sm text-gray-500">{emptyText}</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function AuditResults({
   siteData,
   activeTab,
@@ -694,6 +878,7 @@ export default function AuditResults({
   const socialScore = deriveSocialScore(siteData);
   const priorityActions = buildPriorityActions(siteData, activePageSpeed);
   const quickWins = buildQuickWins(siteData);
+  const auditReview = buildAuditReview(siteData, activePageSpeed);
   const socialPreview = getSocialPreviewContent(siteData, socialTab);
 
   const renderOverview = () => (
@@ -714,6 +899,13 @@ export default function AuditResults({
           <div className="flex flex-wrap gap-2">
             <span className="px-3 py-2 rounded-xl bg-gray-50 text-xs font-bold text-gray-600">{siteData.checks.cms}</span>
             <span className="px-3 py-2 rounded-xl bg-gray-50 text-xs font-bold text-gray-600">{siteData.social.lang}</span>
+            <span className={cn('px-3 py-2 rounded-xl text-xs font-bold', siteData.indexing.isIndexable ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700')}>
+              {siteData.indexing.isIndexable ? 'Indexable' : 'Noindex'}
+            </span>
+            <span className="px-3 py-2 rounded-xl bg-gray-50 text-xs font-bold text-gray-600">
+              {siteData.sitemap.detected ? `Sitemap: ${siteData.sitemap.type}` : 'No sitemap'}
+            </span>
+            <span className="px-3 py-2 rounded-xl bg-gray-50 text-xs font-bold text-gray-600">{siteData.indexing.schemaCount} schema blocks</span>
             <span className="px-3 py-2 rounded-xl bg-gray-50 text-xs font-bold text-gray-600">{siteData.socialLinks.length} social links</span>
             <span className="px-3 py-2 rounded-xl bg-gray-50 text-xs font-bold text-gray-600">{formatBytes(siteData.stats.pageSize)}</span>
           </div>
@@ -736,6 +928,22 @@ export default function AuditResults({
             <div className={cn('text-3xl font-black mb-1', getScoreColor(card.value))}>{card.value}</div>
             <p className="text-sm font-bold text-gray-800">{card.label}</p>
             <p className="text-xs text-gray-500 mt-2">{card.hint}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {[
+          { label: 'All Checks', value: auditReview.total, tone: 'text-gray-800 border-slate-400' },
+          { label: 'Critical Issues', value: auditReview.critical.length, tone: 'text-red-700 border-red-500' },
+          { label: 'Recommended', value: auditReview.recommended.length, tone: 'text-blue-700 border-blue-500' },
+          { label: 'Good Results', value: auditReview.good.length, tone: 'text-emerald-700 border-emerald-500' },
+        ].map((item) => (
+          <div key={item.label} className="bg-white rounded-3xl shadow-xl border border-gray-100 p-6">
+            <div className={cn('border-l-4 pl-4', item.tone)}>
+              <p className={cn('text-4xl font-black', item.tone.split(' ')[0])}>{item.value}</p>
+              <p className="mt-2 text-sm font-bold text-gray-800">{item.label}</p>
+            </div>
           </div>
         ))}
       </div>
@@ -791,6 +999,27 @@ export default function AuditResults({
             )}
           </div>
         </SectionCard>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <FindingBucket
+          title="Critical Issues"
+          items={auditReview.critical}
+          emptyText="No critical rule-based issues stood out in this scan."
+          tone="critical"
+        />
+        <FindingBucket
+          title="Recommended Next"
+          items={auditReview.recommended}
+          emptyText="Nothing major is waiting in the recommended bucket."
+          tone="recommended"
+        />
+        <FindingBucket
+          title="Already Healthy"
+          items={auditReview.good}
+          emptyText="The scan did not surface any strong healthy signals yet."
+          tone="good"
+        />
       </div>
     </div>
   );
@@ -1048,118 +1277,255 @@ export default function AuditResults({
       )}
     </div>
   );
-  const renderSeo = () => (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <SectionCard
-          title="Metadata"
-          icon={Search}
-          aside={<span className={cn('text-sm font-black', getScoreColor(seoScore))}>{seoScore}/100</span>}
-        >
-          <div className="space-y-4">
-            <div className="p-4 bg-gray-50 rounded-2xl">
-              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Title</p>
-              <p className="text-sm font-semibold text-gray-800 break-words">{siteData.title || 'No title found.'}</p>
-              <p className="text-[11px] text-gray-500 mt-2">{siteData.seoQuality.titleLength} characters. Ideal range: 30 to 60.</p>
-              {!siteData.seoQuality.isTitleOptimal && siteData.seoQuality.suggestedTitle && (
-                <div className="mt-3 p-3 bg-indigo-50 rounded-xl border border-indigo-100">
-                  <p className="text-[9px] font-bold text-indigo-700 uppercase mb-1">AI Suggestion</p>
-                  <p className="text-xs text-indigo-900">"{siteData.seoQuality.suggestedTitle}"</p>
-                </div>
-              )}
-            </div>
-            <div className="p-4 bg-gray-50 rounded-2xl">
-              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Meta Description</p>
-              <p className="text-sm text-gray-700 leading-relaxed">{siteData.metaDescription || 'No meta description found.'}</p>
-              <p className="text-[11px] text-gray-500 mt-2">{siteData.seoQuality.descriptionLength} characters. Ideal range: 120 to 160.</p>
-              {!siteData.seoQuality.isDescriptionOptimal && siteData.seoQuality.suggestedDescription && (
-                <div className="mt-3 p-3 bg-indigo-50 rounded-xl border border-indigo-100">
-                  <p className="text-[9px] font-bold text-indigo-700 uppercase mb-1">AI Suggestion</p>
-                  <p className="text-xs text-indigo-900">"{siteData.seoQuality.suggestedDescription}"</p>
-                </div>
-              )}
-            </div>
-            <div className="grid sm:grid-cols-2 gap-3">
-              <StatusPill label="robots.txt" ok={siteData.checks.hasRobots} />
-              <StatusPill label="sitemap.xml" ok={siteData.checks.hasSitemap} />
-              <StatusPill label="Single H1" ok={siteData.headings.h1s.length === 1} />
-              <StatusPill label="Image Alt Text" ok={siteData.stats.imagesWithoutAlt === 0} />
-            </div>
-          </div>
-        </SectionCard>
+  const renderSeo = () => {
+    const canonicalStatusMeta: Record<SiteData['indexing']['canonicalStatus'], { label: string; tone: string }> = {
+      self: { label: 'Self canonical', tone: 'bg-emerald-100 text-emerald-700' },
+      different: { label: 'Points elsewhere', tone: 'bg-amber-100 text-amber-700' },
+      'cross-domain': { label: 'Cross-domain', tone: 'bg-orange-100 text-orange-700' },
+      missing: { label: 'Missing', tone: 'bg-red-100 text-red-700' },
+      invalid: { label: 'Invalid', tone: 'bg-red-100 text-red-700' },
+    };
+    const internalHealthTone =
+      siteData.linkHealth.internalBroken > 0
+        ? 'text-red-700'
+        : siteData.linkHealth.internalRedirects > 0
+          ? 'text-amber-700'
+          : 'text-emerald-700';
+    const externalHealthTone =
+      siteData.linkHealth.externalBroken > 0
+        ? 'text-red-700'
+        : siteData.linkHealth.externalRedirects > 0
+          ? 'text-amber-700'
+          : 'text-emerald-700';
 
-        <SectionCard title="Content Structure" icon={FileText}>
-          <div className="space-y-4">
-            <div className="p-4 bg-gray-50 rounded-2xl">
-              <div className="flex justify-between items-center gap-3 mb-2">
-                <p className="font-bold text-gray-800">Main Heading (H1)</p>
-                <span className={cn('text-xs font-bold px-2 py-1 rounded-md', siteData.headings.h1s.length === 1 ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700')}>
-                  {siteData.headings.h1s.length} found
+    return (
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <SectionCard
+            title="Metadata"
+            icon={Search}
+            aside={<span className={cn('text-sm font-black', getScoreColor(seoScore))}>{seoScore}/100</span>}
+          >
+            <div className="space-y-4">
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Title</p>
+                <p className="text-sm font-semibold text-gray-800 break-words">{siteData.title || 'No title found.'}</p>
+                <p className="text-[11px] text-gray-500 mt-2">{siteData.seoQuality.titleLength} characters. Ideal range: 30 to 60.</p>
+                {!siteData.seoQuality.isTitleOptimal && siteData.seoQuality.suggestedTitle && (
+                  <div className="mt-3 p-3 bg-indigo-50 rounded-xl border border-indigo-100">
+                    <p className="text-[9px] font-bold text-indigo-700 uppercase mb-1">AI Suggestion</p>
+                    <p className="text-xs text-indigo-900">"{siteData.seoQuality.suggestedTitle}"</p>
+                  </div>
+                )}
+              </div>
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Meta Description</p>
+                <p className="text-sm text-gray-700 leading-relaxed">{siteData.metaDescription || 'No meta description found.'}</p>
+                <p className="text-[11px] text-gray-500 mt-2">{siteData.seoQuality.descriptionLength} characters. Ideal range: 120 to 160.</p>
+                {!siteData.seoQuality.isDescriptionOptimal && siteData.seoQuality.suggestedDescription && (
+                  <div className="mt-3 p-3 bg-indigo-50 rounded-xl border border-indigo-100">
+                    <p className="text-[9px] font-bold text-indigo-700 uppercase mb-1">AI Suggestion</p>
+                    <p className="text-xs text-indigo-900">"{siteData.seoQuality.suggestedDescription}"</p>
+                  </div>
+                )}
+              </div>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <StatusPill label="robots.txt" ok={siteData.checks.hasRobots} />
+                <StatusPill label="sitemap.xml" ok={siteData.checks.hasSitemap} />
+                <StatusPill label="Single H1" ok={siteData.headings.h1s.length === 1} />
+                <StatusPill label="Image Alt Text" ok={siteData.stats.imagesWithoutAlt === 0} />
+              </div>
+            </div>
+          </SectionCard>
+
+          <SectionCard title="Content Structure" icon={FileText}>
+            <div className="space-y-4">
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <div className="flex justify-between items-center gap-3 mb-2">
+                  <p className="font-bold text-gray-800">Main Heading (H1)</p>
+                  <span className={cn('text-xs font-bold px-2 py-1 rounded-md', siteData.headings.h1s.length === 1 ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700')}>
+                    {siteData.headings.h1s.length} found
+                  </span>
+                </div>
+                <p className="text-sm text-gray-600">{siteData.headings.h1s[0] || 'No H1 tag found.'}</p>
+              </div>
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <div className="flex justify-between items-center gap-3 mb-3">
+                  <p className="font-bold text-gray-800">Sub-headings (H2)</p>
+                  <span className="text-xs font-bold px-2 py-1 rounded-md bg-blue-100 text-blue-700">{siteData.headings.h2s.length} found</span>
+                </div>
+                <div className="space-y-2 max-h-48 overflow-y-auto pr-2">
+                  {siteData.headings.h2s.length > 0 ? (
+                    siteData.headings.h2s.map((heading, index) => (
+                      <div key={`${heading}-${index}`} className="bg-white p-2 rounded-xl border border-gray-100 text-xs text-gray-600">
+                        - {heading}
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-sm text-gray-500">No H2 headings detected.</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </SectionCard>
+        </div>
+
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <SectionCard title="Crawlability & Indexing" icon={Globe}>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Canonical URL</p>
+                <p className="text-sm text-gray-700 break-all">{siteData.social.canonical || 'Not set'}</p>
+              </div>
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Canonical Status</p>
+                <span className={cn('inline-flex rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wide', canonicalStatusMeta[siteData.indexing.canonicalStatus].tone)}>
+                  {canonicalStatusMeta[siteData.indexing.canonicalStatus].label}
                 </span>
               </div>
-              <p className="text-sm text-gray-600">{siteData.headings.h1s[0] || 'No H1 tag found.'}</p>
-            </div>
-            <div className="p-4 bg-gray-50 rounded-2xl">
-              <div className="flex justify-between items-center gap-3 mb-3">
-                <p className="font-bold text-gray-800">Sub-headings (H2)</p>
-                <span className="text-xs font-bold px-2 py-1 rounded-md bg-blue-100 text-blue-700">{siteData.headings.h2s.length} found</span>
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Indexing State</p>
+                <span className={cn('inline-flex rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wide', siteData.indexing.isIndexable ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700')}>
+                  {siteData.indexing.isIndexable ? 'Indexable' : 'Noindex detected'}
+                </span>
               </div>
-              <div className="space-y-2 max-h-48 overflow-y-auto pr-2">
-                {siteData.headings.h2s.length > 0 ? (
-                  siteData.headings.h2s.map((heading, index) => (
-                    <div key={`${heading}-${index}`} className="bg-white p-2 rounded-xl border border-gray-100 text-xs text-gray-600">
-                      - {heading}
-                    </div>
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Hreflang Tags</p>
+                <p className="text-sm text-gray-700">{siteData.indexing.hreflang.length} found</p>
+              </div>
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Meta Robots</p>
+                <p className="text-sm text-gray-700 break-words">{siteData.indexing.metaRobots || 'Not set'}</p>
+              </div>
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">X-Robots-Tag</p>
+                <p className="text-sm text-gray-700 break-words">{siteData.indexing.xRobotsTag || 'Not set'}</p>
+              </div>
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Language</p>
+                <p className="text-sm text-gray-700">{siteData.social.lang}</p>
+              </div>
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Charset</p>
+                <p className="text-sm text-gray-700 break-words">{siteData.social.charset}</p>
+              </div>
+            </div>
+
+            {siteData.checks.robotsContent && (
+              <div className="mt-4 p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">robots.txt snippet</p>
+                <pre className="text-[11px] leading-relaxed text-gray-600 whitespace-pre-wrap break-words">
+                  {siteData.checks.robotsContent.split('\n').slice(0, 6).join('\n')}
+                </pre>
+              </div>
+            )}
+          </SectionCard>
+
+          <SectionCard title="Sitemap & Structured Data" icon={Layout}>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Sitemap Status</p>
+                <span className={cn('inline-flex rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wide', siteData.sitemap.detected ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700')}>
+                  {siteData.sitemap.detected ? 'Detected' : 'Missing'}
+                </span>
+              </div>
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Sitemap Type</p>
+                <p className="text-sm text-gray-700">{siteData.sitemap.type}</p>
+              </div>
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">URLs Found</p>
+                <p className="text-sm text-gray-700">{siteData.sitemap.urlCount}</p>
+              </div>
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Nested Sitemaps</p>
+                <p className="text-sm text-gray-700">{siteData.sitemap.nestedSitemaps}</p>
+              </div>
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Schema Blocks</p>
+                <p className="text-sm text-gray-700">{siteData.indexing.schemaCount}</p>
+              </div>
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Manifest</p>
+                <p className="text-sm text-gray-700">{siteData.indexing.hasManifest ? 'Detected' : 'Missing'}</p>
+              </div>
+            </div>
+
+            <div className="mt-4 p-4 bg-gray-50 rounded-2xl">
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <p className="text-[10px] text-gray-400 uppercase font-bold">Schema Types</p>
+                <span className="text-[9px] text-gray-400">{siteData.indexing.schemaCount} total</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {siteData.indexing.schemaTypes.length > 0 ? (
+                  siteData.indexing.schemaTypes.map((type) => (
+                    <span key={type} className="bg-white px-3 py-1.5 rounded-xl border border-gray-100 text-xs font-bold text-gray-700 shadow-sm">
+                      {type}
+                    </span>
                   ))
                 ) : (
-                  <p className="text-sm text-gray-500">No H2 headings detected.</p>
+                  <p className="text-sm text-gray-500">No structured data types detected.</p>
                 )}
               </div>
             </div>
-          </div>
-        </SectionCard>
-      </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <SectionCard title="Crawlability & Locale" icon={Globe}>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div className="p-4 bg-gray-50 rounded-2xl">
-              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Canonical URL</p>
-              <p className="text-sm text-gray-700 break-all">{siteData.social.canonical || 'Not set'}</p>
-            </div>
-            <div className="p-4 bg-gray-50 rounded-2xl">
-              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Language</p>
-              <p className="text-sm text-gray-700">{siteData.social.lang}</p>
-            </div>
-            <div className="p-4 bg-gray-50 rounded-2xl">
-              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Charset</p>
-              <p className="text-sm text-gray-700 break-words">{siteData.social.charset}</p>
-            </div>
-            <div className="p-4 bg-gray-50 rounded-2xl">
-              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Robots Status</p>
-              <p className="text-sm text-gray-700">
-                {siteData.checks.hasRobots
-                  ? siteData.checks.robotsValid
-                    ? 'robots.txt found and looks valid'
-                    : 'robots.txt found but may need review'
-                  : 'robots.txt not found'}
-              </p>
-            </div>
-          </div>
+            {(siteData.sitemap.url || siteData.indexing.manifestUrl) && (
+              <div className="mt-4 grid sm:grid-cols-2 gap-4">
+                <div className="p-4 bg-gray-50 rounded-2xl">
+                  <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Sitemap URL</p>
+                  <p className="text-sm text-gray-700 break-all">{siteData.sitemap.url || 'Not found'}</p>
+                </div>
+                <div className="p-4 bg-gray-50 rounded-2xl">
+                  <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Manifest URL</p>
+                  <p className="text-sm text-gray-700 break-all">{siteData.indexing.manifestUrl || 'Not found'}</p>
+                </div>
+              </div>
+            )}
 
-          {siteData.checks.robotsContent && (
+            {siteData.sitemap.sampleUrls.length > 0 && (
+              <div className="mt-4 p-4 bg-gray-50 rounded-2xl">
+                <div className="flex items-center justify-between gap-3 mb-3">
+                  <p className="text-[10px] text-gray-400 uppercase font-bold">Sitemap Samples</p>
+                  <span className="text-[9px] text-gray-400">{siteData.sitemap.source}</span>
+                </div>
+                <div className="space-y-2">
+                  {siteData.sitemap.sampleUrls.map((entry) => (
+                    <div key={entry} className="bg-white p-2.5 rounded-xl border border-gray-100 text-[11px] text-gray-500 truncate">
+                      {entry}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </SectionCard>
+        </div>
+
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <SectionCard title="Content & Link Signals" icon={BarChart3}>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Reading Time</p>
+                <p className="text-2xl font-bold text-gray-900">{siteData.stats.readingTimeMinutes || 0} min</p>
+              </div>
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Text / HTML Ratio</p>
+                <p className="text-2xl font-bold text-gray-900">{siteData.stats.textHtmlRatio}%</p>
+              </div>
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Links</p>
+                <p className="text-2xl font-bold text-gray-900">{siteData.stats.linkCount}</p>
+                <p className="text-sm text-gray-500 mt-1">{siteData.stats.internalLinks} internal / {siteData.stats.externalLinks} external</p>
+              </div>
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Images</p>
+                <p className="text-2xl font-bold text-gray-900">{siteData.stats.imageCount}</p>
+                <p className={cn('text-sm mt-1 font-semibold', siteData.stats.imagesWithoutAlt > 0 ? 'text-amber-700' : 'text-emerald-700')}>
+                  {siteData.stats.imagesWithoutAlt > 0 ? `${siteData.stats.imagesWithoutAlt} missing alt tags` : 'All images have alt text'}
+                </p>
+              </div>
+            </div>
+
             <div className="mt-4 p-4 bg-gray-50 rounded-2xl">
-              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">robots.txt snippet</p>
-              <pre className="text-[11px] leading-relaxed text-gray-600 whitespace-pre-wrap break-words">
-                {siteData.checks.robotsContent.split('\n').slice(0, 6).join('\n')}
-              </pre>
-            </div>
-          )}
-        </SectionCard>
-
-        <SectionCard title="Keywords & Links" icon={BarChart3}>
-          <div className="space-y-4">
-            <div className="p-4 bg-gray-50 rounded-2xl">
               <div className="flex items-center justify-between mb-3">
                 <p className="text-[10px] text-gray-400 uppercase font-bold">Top Keywords</p>
                 <span className="text-[9px] text-gray-400">By Frequency</span>
@@ -1179,51 +1545,77 @@ export default function AuditResults({
               </div>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="p-4 bg-gray-50 rounded-2xl">
-                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Links</p>
-                <p className="text-2xl font-bold text-gray-900">{siteData.stats.linkCount}</p>
-                <p className="text-sm text-gray-500 mt-1">{siteData.stats.internalLinks} internal / {siteData.stats.externalLinks} external</p>
-              </div>
-              <div className="p-4 bg-gray-50 rounded-2xl">
-                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Images</p>
-                <p className="text-2xl font-bold text-gray-900">{siteData.stats.imageCount}</p>
-                <p className={cn('text-sm mt-1 font-semibold', siteData.stats.imagesWithoutAlt > 0 ? 'text-amber-700' : 'text-emerald-700')}>
-                  {siteData.stats.imagesWithoutAlt > 0 ? `${siteData.stats.imagesWithoutAlt} missing alt tags` : 'All images have alt text'}
-                </p>
-              </div>
-            </div>
-
-            <div className="p-4 bg-gray-50 rounded-2xl">
+            <div className="mt-4 p-4 bg-gray-50 rounded-2xl">
               <div className="flex items-center justify-between mb-3">
-                <p className="text-[10px] text-gray-400 uppercase font-bold">Sample External Links</p>
-                <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                  {siteData.stats.externalLinks} total
-                </span>
+                <p className="text-[10px] text-gray-400 uppercase font-bold">Top External Domains</p>
+                <span className="text-[9px] text-gray-400">{siteData.stats.distinctExternalDomains} distinct</span>
               </div>
-              <div className="space-y-2">
-                {siteData.stats.sampleLinks.length > 0 ? (
-                  siteData.stats.sampleLinks.slice(0, 6).map((link) => (
-                    <div key={link} className="bg-white p-2.5 rounded-xl border border-gray-100 text-[11px] text-gray-500 truncate flex items-center gap-3 group">
-                      <div className="w-5 h-5 rounded-lg bg-gray-50 flex items-center justify-center">
-                        <ExternalLink className="w-3 h-3 text-gray-300" />
-                      </div>
-                      <span className="truncate flex-1">{link}</span>
-                      <a href={link} target="_blank" rel="noopener noreferrer">
-                        <ChevronRight className="w-3 h-3 text-emerald-500" />
-                      </a>
+              <div className="flex flex-wrap gap-2">
+                {siteData.stats.externalDomains.length > 0 ? (
+                  siteData.stats.externalDomains.map((domain) => (
+                    <div key={domain.domain} className="bg-white px-3 py-1.5 rounded-xl border border-gray-100 flex items-center gap-2 shadow-sm">
+                      <span className="text-xs font-bold text-gray-700">{domain.domain}</span>
+                      <span className="text-[10px] font-mono text-gray-500">{domain.count}</span>
                     </div>
                   ))
                 ) : (
-                  <p className="text-sm text-gray-500">No external links detected.</p>
+                  <p className="text-sm text-gray-500">No external domains detected.</p>
                 )}
               </div>
             </div>
-          </div>
-        </SectionCard>
+          </SectionCard>
+
+          <SectionCard title="Link Health" icon={ExternalLink}>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Internal Checks</p>
+                <p className={cn('text-2xl font-bold', internalHealthTone)}>{siteData.linkHealth.internalOk}/{siteData.linkHealth.internalChecked} ok</p>
+                <p className="text-sm text-gray-500 mt-1">{siteData.linkHealth.internalRedirects} redirects / {siteData.linkHealth.internalBroken} broken</p>
+              </div>
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">External Checks</p>
+                <p className={cn('text-2xl font-bold', externalHealthTone)}>{siteData.linkHealth.externalOk}/{siteData.linkHealth.externalChecked} ok</p>
+                <p className="text-sm text-gray-500 mt-1">{siteData.linkHealth.externalRedirects} redirects / {siteData.linkHealth.externalBroken} broken</p>
+              </div>
+            </div>
+
+            <div className="mt-4 p-4 bg-gray-50 rounded-2xl">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-[10px] text-gray-400 uppercase font-bold">Checked Link Samples</p>
+                <span className="text-[9px] text-gray-400">{siteData.linkHealth.samples.length} checked</span>
+              </div>
+              <div className="space-y-2">
+                {siteData.linkHealth.samples.length > 0 ? (
+                  siteData.linkHealth.samples.map((link) => (
+                    <div key={`${link.type}-${link.url}`} className="bg-white p-2.5 rounded-xl border border-gray-100 text-[11px] text-gray-500 flex items-center gap-3">
+                      <span className={cn('rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide', link.type === 'internal' ? 'bg-blue-100 text-blue-700' : 'bg-violet-100 text-violet-700')}>
+                        {link.type}
+                      </span>
+                      <span className="truncate flex-1">{link.url}</span>
+                      <span
+                        className={cn(
+                          'rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide',
+                          typeof link.status === 'number' && link.status >= 200 && link.status < 300
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : typeof link.status === 'number' && link.status >= 300 && link.status < 400
+                              ? 'bg-amber-100 text-amber-700'
+                              : 'bg-red-100 text-red-700'
+                        )}
+                      >
+                        {link.status}
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-sm text-gray-500">No links were checked for this page.</p>
+                )}
+              </div>
+            </div>
+          </SectionCard>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   const renderTechnical = () => (
     <div className="space-y-6">
@@ -1253,7 +1645,7 @@ export default function AuditResults({
         </SectionCard>
 
         <SectionCard title="Platform & Footprint" icon={Cpu}>
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
             <div className="p-4 bg-gray-50 rounded-2xl">
               <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">CMS / Platform</p>
               <p className="text-sm font-semibold text-gray-800">{siteData.checks.cms}</p>
@@ -1267,8 +1659,34 @@ export default function AuditResults({
               <p className="text-sm font-semibold text-gray-800">{siteData.stats.styleCount}</p>
             </div>
             <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">External Scripts</p>
+              <p className={cn('text-sm font-semibold', siteData.stats.externalScriptCount > 5 ? 'text-amber-700' : 'text-gray-800')}>
+                {siteData.stats.externalScriptCount}
+              </p>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl">
               <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Image Count</p>
               <p className="text-sm font-semibold text-gray-800">{siteData.stats.imageCount}</p>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Manifest</p>
+              <p className={cn('text-sm font-semibold', siteData.indexing.hasManifest ? 'text-emerald-700' : 'text-amber-700')}>
+                {siteData.indexing.hasManifest ? 'Detected' : 'Missing'}
+              </p>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">External Domains</p>
+              <p className="text-sm font-semibold text-gray-800">{siteData.stats.distinctExternalDomains}</p>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Missing Image Sizes</p>
+              <p className={cn('text-sm font-semibold', siteData.stats.imagesMissingDimensions > 0 ? 'text-amber-700' : 'text-emerald-700')}>
+                {siteData.stats.imagesMissingDimensions}
+              </p>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Modern Image Formats</p>
+              <p className="text-sm font-semibold text-gray-800">{siteData.stats.modernImageFormats}</p>
             </div>
           </div>
 
@@ -1291,6 +1709,117 @@ export default function AuditResults({
           </div>
         </SectionCard>
       </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <SectionCard title="Delivery & Caching" icon={Globe}>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">HTTP to HTTPS</p>
+              <p className={cn('text-sm font-semibold', siteData.checks.httpToHttpsRedirect === false ? 'text-red-700' : siteData.checks.httpToHttpsRedirect === true ? 'text-emerald-700' : 'text-gray-500')}>
+                {siteData.checks.httpToHttpsRedirect === true ? 'Redirect detected' : siteData.checks.httpToHttpsRedirect === false ? 'No redirect detected' : 'Not checked'}
+              </p>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Preferred Host</p>
+              <p className={cn('text-sm font-semibold', siteData.checks.hostRedirectAligned === false ? 'text-amber-700' : siteData.checks.hostRedirectAligned === true ? 'text-emerald-700' : 'text-gray-500')}>
+                {siteData.checks.hostRedirectAligned === true ? 'Host versions align' : siteData.checks.hostRedirectAligned === false ? 'www / non-www mismatch' : 'Not checked'}
+              </p>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Cache-Control</p>
+              <p className="text-sm font-semibold text-gray-800 break-words">{siteData.checks.cacheControl || 'Not set'}</p>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">ETag</p>
+              <p className={cn('text-sm font-semibold break-words', siteData.checks.etag ? 'text-emerald-700' : 'text-amber-700')}>
+                {siteData.checks.etag || 'Not set'}
+              </p>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Expires Header</p>
+              <p className="text-sm font-semibold text-gray-800 break-words">{siteData.checks.expiresHeader || 'Not set'}</p>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Sampled Image Caching</p>
+              <p className={cn('text-sm font-semibold', siteData.stats.sampledImagesChecked > 0 && siteData.stats.sampledImagesWithCaching < siteData.stats.sampledImagesChecked ? 'text-amber-700' : 'text-emerald-700')}>
+                {siteData.stats.sampledImagesWithCaching}/{siteData.stats.sampledImagesChecked} cached
+              </p>
+            </div>
+          </div>
+        </SectionCard>
+
+        <SectionCard title="Resource Hygiene" icon={Layout}>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Images Without Alt</p>
+              <p className={cn('text-2xl font-bold', siteData.stats.imagesWithoutAlt > 0 ? 'text-amber-700' : 'text-emerald-700')}>
+                {siteData.stats.imagesWithoutAlt}
+              </p>
+              <p className="text-sm text-gray-500 mt-1">Accessibility and image SEO signal.</p>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Missing Dimensions</p>
+              <p className={cn('text-2xl font-bold', siteData.stats.imagesMissingDimensions > 0 ? 'text-amber-700' : 'text-emerald-700')}>
+                {siteData.stats.imagesMissingDimensions}
+              </p>
+              <p className="text-sm text-gray-500 mt-1">Can contribute to layout shifts while loading.</p>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Unminified JS</p>
+              <p className={cn('text-2xl font-bold', siteData.stats.unminifiedJsAssets > 0 ? 'text-amber-700' : 'text-emerald-700')}>
+                {siteData.stats.unminifiedJsAssets}
+              </p>
+              <p className="text-sm text-gray-500 mt-1">Heuristic based on asset filenames.</p>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Unminified CSS</p>
+              <p className={cn('text-2xl font-bold', siteData.stats.unminifiedCssAssets > 0 ? 'text-amber-700' : 'text-emerald-700')}>
+                {siteData.stats.unminifiedCssAssets}
+              </p>
+              <p className="text-sm text-gray-500 mt-1">Heuristic based on asset filenames.</p>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Internal Broken Links</p>
+              <p className={cn('text-2xl font-bold', siteData.linkHealth.internalBroken > 0 ? 'text-red-700' : 'text-emerald-700')}>
+                {siteData.linkHealth.internalBroken}
+              </p>
+              <p className="text-sm text-gray-500 mt-1">From the sampled links checked during the audit.</p>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl">
+              <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">External Broken Links</p>
+              <p className={cn('text-2xl font-bold', siteData.linkHealth.externalBroken > 0 ? 'text-red-700' : 'text-emerald-700')}>
+                {siteData.linkHealth.externalBroken}
+              </p>
+              <p className="text-sm text-gray-500 mt-1">Useful for trust and outbound link quality.</p>
+            </div>
+          </div>
+        </SectionCard>
+      </div>
+
+      <SectionCard title="Indexing Flags" icon={Search}>
+        <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div className="p-4 bg-gray-50 rounded-2xl">
+            <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Indexable</p>
+            <span className={cn('inline-flex rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wide', siteData.indexing.isIndexable ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700')}>
+              {siteData.indexing.isIndexable ? 'Yes' : 'Noindex'}
+            </span>
+          </div>
+          <div className="p-4 bg-gray-50 rounded-2xl">
+            <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Schema.org</p>
+            <p className={cn('text-sm font-semibold', siteData.indexing.schemaCount > 0 ? 'text-emerald-700' : 'text-amber-700')}>
+              {siteData.indexing.schemaCount > 0 ? `${siteData.indexing.schemaCount} detected` : 'None detected'}
+            </p>
+          </div>
+          <div className="p-4 bg-gray-50 rounded-2xl">
+            <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">Meta Robots</p>
+            <p className="text-sm text-gray-700 break-words">{siteData.indexing.metaRobots || 'Not set'}</p>
+          </div>
+          <div className="p-4 bg-gray-50 rounded-2xl">
+            <p className="text-[10px] text-gray-400 uppercase font-bold mb-2">X-Robots-Tag</p>
+            <p className="text-sm text-gray-700 break-words">{siteData.indexing.xRobotsTag || 'Not set'}</p>
+          </div>
+        </div>
+      </SectionCard>
 
       <SectionCard title="Security Header Checklist" icon={Lock}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1401,9 +1930,9 @@ export default function AuditResults({
           </div>
         </SectionCard>
 
-        <SectionCard title="Social Preview" icon={Image}>
+        <SectionCard title="Share Preview" icon={Image}>
           <div className="flex justify-between items-center gap-4 mb-4">
-            <p className="text-sm text-gray-500">Preview how the page may look when shared.</p>
+            <p className="text-sm text-gray-500">Preview how the page may look when shared. This uses page share tags, not detected profile links.</p>
             <div className="flex bg-gray-200 p-0.5 rounded-lg">
               <button
                 onClick={() => setSocialTab('og')}

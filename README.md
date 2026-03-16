@@ -20,3 +20,18 @@ View your app in AI Studio: https://ai.studio/apps/32507ba5-49ab-46a9-b56a-03caf
    `PAGESPEED_API_KEY=your_key`
 3. Run the app:
    `npm run dev`
+
+## Deploy On Vercel
+
+This project is now set up with:
+
+- a local Express dev server in `server.ts`
+- a Vercel serverless route in `api/analyze-url.ts`
+- shared scan logic in `lib/analyze-site.ts`
+
+To deploy:
+
+1. Import the repo into Vercel
+2. Set the framework build command to `npm run build`
+3. Set the output directory to `dist`
+4. Add the same environment variables from `.env` in the Vercel project settings
