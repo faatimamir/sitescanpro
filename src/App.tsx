@@ -96,6 +96,29 @@ const landingPages = [
   },
 ];
 
+const resourcePages = [
+  {
+    title: 'Technical SEO Checklist for Small Sites',
+    href: '/resources/technical-seo-checklist/',
+    description: 'A practical checklist for canonicals, robots, sitemap, metadata, indexing, and structured data basics.',
+  },
+  {
+    title: 'How to Find and Fix Broken Links',
+    href: '/resources/fix-broken-links/',
+    description: 'A plain-English guide to prioritizing broken links, redirects, and restricted social URLs.',
+  },
+  {
+    title: 'How to Improve Core Web Vitals',
+    href: '/resources/improve-core-web-vitals/',
+    description: 'A simple guide to LCP, CLS, blocking time, page weight, and where performance wins usually come from.',
+  },
+  {
+    title: 'SEO Resources Hub',
+    href: '/resources/',
+    description: 'A growing section of website audit, technical SEO, broken-link, and performance guides.',
+  },
+];
+
 export default function App() {
   const [url, setUrl] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -400,6 +423,25 @@ export default function App() {
               </div>
             </section>
 
+            <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
+              <div className="max-w-3xl">
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Learn SEO basics</p>
+                <h2 className="text-3xl font-bold tracking-tight text-gray-900">Helpful pages that support long-term traffic</h2>
+                <p className="mt-4 text-base leading-7 text-gray-600">
+                  Tool pages help with search intent, but helpful articles give Google more context and give people more reasons to discover your site.
+                </p>
+              </div>
+              <div className="mt-8 grid gap-4 md:grid-cols-2">
+                {resourcePages.map((page) => (
+                  <a key={page.href} href={page.href} className="rounded-2xl border border-gray-100 bg-gray-50 p-6 transition hover:border-emerald-200 hover:bg-emerald-50">
+                    <h3 className="text-xl font-bold text-gray-900">{page.title}</h3>
+                    <p className="mt-3 text-sm leading-7 text-gray-600">{page.description}</p>
+                    <span className="mt-4 inline-flex text-sm font-bold text-emerald-700">Read guide</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+
             <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl" id="faq">
               <div className="max-w-3xl">
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">FAQ</p>
@@ -432,6 +474,7 @@ export default function App() {
           <div className="flex items-center justify-center gap-6 text-gray-400 text-sm">
             <a href="/website-audit-tool/" className="hover:text-emerald-600 transition-colors">Audit Tool</a>
             <a href="/technical-seo-checker/" className="hover:text-emerald-600 transition-colors">Technical SEO</a>
+            <a href="/resources/" className="hover:text-emerald-600 transition-colors">Resources</a>
             <a href="/sitemap.xml" className="hover:text-emerald-600 transition-colors">Sitemap</a>
             <a href="/robots.txt" className="hover:text-emerald-600 transition-colors">Robots</a>
             <a href="#faq" className="hover:text-emerald-600 transition-colors">FAQ</a>
