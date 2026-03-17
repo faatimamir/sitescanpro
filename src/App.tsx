@@ -6,47 +6,47 @@ import type { SiteData, TabType } from './types.ts';
 export type { SiteData, TabType } from './types.ts';
 
 const keywordPills = [
-  'Website audit for   sites',
-  'Beginner-friendly SEO checks',
-  'Broken link review',
-  'Simple speed and indexing report',
+  'Free website health checker',
+  'Technical SEO audit tool',
+  'Google indexing checks',
+  'Broken link and speed report',
 ];
 
 const auditAreas = [
   {
-    title: 'Technical SEO basics',
+    title: 'Full technical SEO scan',
     description:
-      'Check canonicals, robots, sitemap, indexing signals, schema coverage, and crawlability without needing enterprise SEO software.',
+      'Check canonicals, robots.txt, XML sitemap, crawlability, schema markup, and Google indexing signals without needing enterprise SEO software.',
   },
   {
     title: 'Performance and Core Web Vitals',
     description:
-      'Review load speed, Core Web Vitals, server response time, requests, page weight, and the biggest performance fixes first.',
+      'Review page speed, Core Web Vitals, LCP, server response time, requests, page weight, and the biggest performance fixes first.',
   },
   {
-    title: 'Metadata and content quality',
+    title: 'Metadata and Google indexing',
     description:
-      'Audit titles, descriptions, headings, social tags, language setup, image alt text, and on-page structure in plain English.',
+      'Audit titles, meta descriptions, headings, social tags, language setup, image alt text, and on-page structure in plain English.',
   },
   {
-    title: 'Link health and trust signals',
+    title: 'Broken links and website health',
     description:
-      'Spot broken links, redirects, security header gaps, HTTPS issues, and other website health problems that make   sites look unfinished.',
+      'Spot broken links, redirects, HTTPS issues, security header gaps, and other website health problems that make small sites look unfinished.',
   },
 ];
 
 const audienceCards = [
   {
     title: 'For marketers',
-    description: 'Understand what blocks rankings, weakens sharing, or hurts crawlability without digging through technical jargon.',
+    description: 'Identify SEO gaps, metadata issues, and crawlability problems without needing a developer.',
   },
   {
     title: 'For founders',
-    description: 'See what is healthy, what needs work, and what should be fixed first before you spend time or budget.',
+    description: 'See what is hurting trust, rankings, or conversions before you spend more money on bigger SEO tools.',
   },
   {
     title: 'For developers',
-    description: 'Get a focused report for performance, delivery, security headers, and front-end resource quality.',
+    description: 'Analyze Core Web Vitals, LCP, blocking time, delivery issues, and front-end resource quality for faster performance.',
   },
 ];
 
@@ -59,7 +59,7 @@ const faqItems = [
   {
     question: 'Who is this website audit tool for?',
     answer:
-      'It is useful for marketers, founders, SEO specialists, developers, and   teams who want a quick website health report without digging through multiple tools.',
+      'It is useful for marketers, founders, SEO specialists, developers, and small teams who want a quick website health report without digging through multiple tools.',
   },
   {
     question: 'Can SiteScanPro help with traffic growth?',
@@ -71,18 +71,23 @@ const faqItems = [
     answer:
       'No. It also reviews crawlability, metadata, security basics, share previews, link quality, and overall technical website health.',
   },
+  {
+    question: 'Is SiteScanPro a free alternative to bulky SEO crawlers?',
+    answer:
+      'For quick technical SEO scans, yes. It is a lightweight web-based alternative when you want fast checks for crawlability, indexing, broken links, and page speed without running a full desktop crawl.',
+  },
 ];
 
 const landingPages = [
   {
-    title: 'Website Audit Tool for   Sites',
+    title: 'Website Audit Tool for Small Sites',
     href: '/website-audit-tool/',
-    description: 'A simpler landing page for website health, technical SEO, metadata, broken links, and performance checks on   websites.',
+    description: 'A simpler landing page for website health, technical SEO, metadata, broken links, and performance checks on small websites.',
   },
   {
-    title: 'Technical SEO Checker for   Websites',
+    title: 'Technical SEO Checker for Small Websites',
     href: '/technical-seo-checker/',
-    description: 'Focused on crawlability, indexability, canonicals, sitemap, schema, and on-page technical SEO basics for  er teams.',
+    description: 'Focused on crawlability, indexability, canonicals, sitemap, schema, and on-page technical SEO basics for smaller teams.',
   },
   {
     title: 'Broken Link Checker for Website Owners',
@@ -90,7 +95,7 @@ const landingPages = [
     description: 'Focused on internal links, external links, redirects, restricted responses, and link trust issues in plain English.',
   },
   {
-    title: 'Website Performance Audit for   Teams',
+    title: 'Website Performance Audit for Small Teams',
     href: '/website-performance-audit/',
     description: 'Focused on speed, Core Web Vitals, resource weight, server response, and performance opportunities without overwhelming dashboards.',
   },
@@ -98,7 +103,7 @@ const landingPages = [
 
 const resourcePages = [
   {
-    title: 'Technical SEO Checklist for   Websites',
+    title: 'Technical SEO Checklist for Small Websites',
     href: '/resources/technical-seo-checklist/',
     description: 'A practical checklist for canonicals, robots, sitemap, metadata, indexing, and structured data basics.',
   },
@@ -108,9 +113,9 @@ const resourcePages = [
     description: 'A simple guide for getting a new site discovered, crawled, and indexed more reliably.',
   },
   {
-    title: 'Website Audit Checklist for   Business Sites',
-    href: '/resources/website-audit-checklist- -business/',
-    description: 'A practical checklist for   business sites that need quick wins in SEO, speed, trust, and visibility.',
+    title: 'Website Audit Checklist for Small Business Sites',
+    href: '/resources/website-audit-checklist-small-business/',
+    description: 'A practical checklist for small business sites that need quick wins in SEO, speed, trust, and visibility.',
   },
   {
     title: 'How to Find and Fix Broken Links',
@@ -123,7 +128,7 @@ const resourcePages = [
     description: 'A buyer-friendly guide to choosing a website audit tool without getting lost in enterprise-level features.',
   },
   {
-    title: 'Why Sitemap.xml Matters for   Websites',
+    title: 'Why Sitemap.xml Matters for Small Websites',
     href: '/resources/why-sitemap-matters/',
     description: 'A beginner-friendly guide to sitemap basics, discovery, and common submission mistakes.',
   },
@@ -283,7 +288,7 @@ export default function App() {
             <span className="font-bold text-xl tracking-tight">SiteScan<span className="text-emerald-600">Pro</span></span>
           </div>
           <div className="text-xs font-bold text-gray-400 uppercase tracking-widest bg-gray-100 px-3 py-1 rounded-full">
-            Technical Mode
+            Free Audit Tool
           </div>
         </div>
       </header>
@@ -291,8 +296,8 @@ export default function App() {
       <main className="max-w-5xl mx-auto px-4 py-12">
         <div className="text-center mb-12">
           <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-4xl md:text-6xl font-bold mb-6 tracking-tight">
-            Website Audit Tool <br />
-            <span className="text-emerald-600">for   Websites, SEO &amp; Performance</span>
+            Free Website Audit Tool <br />
+            <span className="text-emerald-600">Technical SEO Audit &amp; Website Health Checker</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -300,8 +305,8 @@ export default function App() {
             transition={{ delay: 0.1 }}
             className="text-gray-500 text-lg max-w-2xl mx-auto mb-10"
           >
-            Scan any public URL to review technical SEO, page speed, indexing signals, metadata, broken links, and website health in plain English. It is built
-            to be useful for  er sites, lean teams, and people who need clear next steps.
+            Scan any public URL for technical SEO issues, broken links, crawlability gaps, Google indexing signals, schema markup, and page speed in plain
+            English. It is built for smaller sites, lean teams, and people who need clear next steps instead of bulky audit exports.
           </motion.p>
 
           <motion.form
@@ -407,10 +412,10 @@ export default function App() {
             <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
               <div className="max-w-3xl">
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">What SiteScanPro checks</p>
-                <h2 className="text-3xl font-bold tracking-tight text-gray-900">A simple website audit tool for   websites, SEO basics, and technical health</h2>
+                <h2 className="text-3xl font-bold tracking-tight text-gray-900">A free technical SEO audit, website health checker, and Google indexing report</h2>
                 <p className="mt-4 text-base leading-7 text-gray-600">
-                  SiteScanPro helps you review the technical basics that influence discoverability, performance, and user experience. It is designed to make
-                  complex audit data understandable in one report so a   team can actually act on it.
+                  SiteScanPro helps you review the technical basics that influence crawlability, Google indexing, performance, and user experience. It is
+                  designed to turn complex audit data into one report that a small team can actually act on.
                 </p>
               </div>
               <div className="mt-8 grid gap-4 md:grid-cols-2">
@@ -443,7 +448,7 @@ export default function App() {
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Explore pages</p>
                 <h2 className="text-3xl font-bold tracking-tight text-gray-900">Landing pages built for more specific search intent</h2>
                 <p className="mt-4 text-base leading-7 text-gray-600">
-                  These pages target more specific searches so SiteScanPro can grow beyond one homepage and one tool screen, especially for  er-site and
+                  These pages target more specific searches so SiteScanPro can grow beyond one homepage and one tool screen, especially for smaller-site and
                   beginner-friendly queries.
                 </p>
               </div>
@@ -475,6 +480,38 @@ export default function App() {
                     <span className="mt-4 inline-flex text-sm font-bold text-emerald-700">Read guide</span>
                   </a>
                 ))}
+              </div>
+            </section>
+
+            <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
+              <div className="max-w-3xl">
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Why people choose it</p>
+                <h2 className="text-3xl font-bold tracking-tight text-gray-900">A simple alternative when you need a fast technical SEO audit</h2>
+              </div>
+              <div className="mt-8 grid gap-4 md:grid-cols-2">
+                <article className="rounded-2xl border border-gray-100 bg-gray-50 p-6">
+                  <h3 className="text-xl font-bold text-gray-900">Free alternative to bulky desktop crawlers</h3>
+                  <p className="mt-3 text-sm leading-7 text-gray-600">
+                    SiteScanPro is a fast, web-based alternative for quick technical SEO checks when you do not need a full desktop crawl. It helps surface the
+                    essential website health data in seconds instead of making you export hundreds of rows before you can see what needs work.
+                  </p>
+                  <p className="mt-3 text-sm leading-7 text-gray-600">
+                    It is not a full replacement for enterprise suites or backlink databases, but it is a practical first pass if you want to review crawlability,
+                    indexing, broken links, metadata, and page speed from one place.
+                  </p>
+                </article>
+                <article className="rounded-2xl border border-gray-100 bg-gray-50 p-6">
+                  <h3 className="text-xl font-bold text-gray-900">About SiteScanPro</h3>
+                  <p className="mt-3 text-sm leading-7 text-gray-600">
+                    SiteScanPro is built for founders, marketers, developers, and small business teams that need a free website audit tool without the learning
+                    curve of enterprise SEO software. The goal is to make technical SEO easier to understand by showing what is healthy, what needs attention,
+                    and what to fix first.
+                  </p>
+                  <p className="mt-3 text-sm leading-7 text-gray-600">
+                    The report covers Google indexing signals, crawlability, robots.txt, XML sitemap checks, schema markup, Core Web Vitals, metadata, broken
+                    links, and general website health so you can improve rankings, trust, and user experience with a clearer starting point.
+                  </p>
+                </article>
               </div>
             </section>
 
@@ -511,6 +548,7 @@ export default function App() {
             <a href="/website-audit-tool/" className="hover:text-emerald-600 transition-colors">Audit Tool</a>
             <a href="/technical-seo-checker/" className="hover:text-emerald-600 transition-colors">Technical SEO</a>
             <a href="/resources/" className="hover:text-emerald-600 transition-colors">Resources</a>
+            <a href="/terms-of-service/" className="hover:text-emerald-600 transition-colors">Terms</a>
             <a href="/sitemap.xml" className="hover:text-emerald-600 transition-colors">Sitemap</a>
             <a href="/robots.txt" className="hover:text-emerald-600 transition-colors">Robots</a>
             <a href="#faq" className="hover:text-emerald-600 transition-colors">FAQ</a>

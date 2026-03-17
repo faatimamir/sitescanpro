@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const rootDir = process.cwd();
@@ -14,6 +14,36 @@ cpSync(publicDir, distDir, {
   recursive: true,
   force: true,
 });
+
+const faviconTag = '    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />\n';
+
+const walkFiles = (dir) => {
+  const entries = readdirSync(dir, { withFileTypes: true });
+  const files = [];
+
+  for (const entry of entries) {
+    const entryPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...walkFiles(entryPath));
+      continue;
+    }
+
+    if (entry.isFile()) {
+      files.push(entryPath);
+    }
+  }
+
+  return files;
+};
+
+for (const filePath of walkFiles(distDir)) {
+  if (!filePath.endsWith('.html')) continue;
+
+  const html = readFileSync(filePath, 'utf8');
+  if (!html.includes('</head>') || html.includes('rel="icon"')) continue;
+
+  writeFileSync(filePath, html.replace('</head>', `${faviconTag}</head>`), 'utf8');
+}
 
 const bingVerification = process.env.BING_VERIFICATION_CONTENT?.trim();
 const indexHtmlPath = path.join(distDir, 'index.html');
