@@ -95,6 +95,17 @@ type SocialTab = 'og' | 'twitter';
 type PageSpeedReport = NonNullable<SiteData['pageSpeed']['desktop']>;
 type FindingsFilter = 'all' | 'issues' | 'critical' | 'good';
 type FindingSeverity = 'critical' | 'recommended' | 'good';
+type OutreachFit = 'high' | 'medium' | 'low';
+
+type OutreachProfile = {
+  score: number;
+  fit: OutreachFit;
+  label: string;
+  angle: string;
+  subject: string;
+  opener: string;
+  issues: string[];
+};
 
 type Props = {
   siteData: SiteData;
@@ -156,7 +167,7 @@ const statusHelp: Record<string, StatusHelp> = {
   'Viewport Tag': {
     why: 'The viewport tag tells mobile browsers how to scale and render the page.',
     failing: 'Without it, layouts often look zoomed out or broken on phones, which hurts usability and mobile performance.',
-    passing: 'Mobile browsers can size the page correctly for smaller screens.',
+    passing: 'Mobile browsers can size the page correctly for  er screens.',
     action: 'Add a meta viewport tag such as `width=device-width, initial-scale=1`.',
     impact: 'High',
   },
@@ -722,6 +733,106 @@ function buildQuickWins(data: SiteData) {
   return items.slice(0, 4);
 }
 
+function buildOutreachProfile(data: SiteData, activePageSpeed: PageSpeedReport | null) {
+  const hostname = getHostnameLabel(data.url);
+  const issues: { label: string; weight: number; angle: string }[] = [];
+
+  if (data.linkHealth.internalBroken + data.linkHealth.externalBroken > 0) {
+    issues.push({
+      label: `${data.linkHealth.internalBroken + data.linkHealth.externalBroken} checked links are failing`,
+      weight: 18,
+      angle: 'Lead with broken links and trust issues.',
+    });
+  }
+  if (!data.sitemap.detected) {
+    issues.push({
+      label: 'Sitemap is missing',
+      weight: 12,
+      angle: 'Lead with discovery and indexing basics.',
+    });
+  }
+  if (!data.indexing.isIndexable) {
+    issues.push({
+      label: 'Page looks noindex or not indexable',
+      weight: 12,
+      angle: 'Lead with indexing and visibility risk.',
+    });
+  }
+  if (!data.metaDescription) {
+    issues.push({
+      label: 'Meta description is missing',
+      weight: 8,
+      angle: 'Lead with search snippet quality and click-through improvements.',
+    });
+  }
+  if (data.headings.h1s.length !== 1) {
+    issues.push({
+      label: `Heading structure is weak (${data.headings.h1s.length} H1 tags)`,
+      weight: 7,
+      angle: 'Lead with on-page clarity and structure.',
+    });
+  }
+  if (activePageSpeed?.performance !== undefined && activePageSpeed.performance < 90) {
+    issues.push({
+      label: activePageSpeed.performance < 50 ? 'Performance score is poor' : 'Performance still needs work',
+      weight: activePageSpeed.performance < 50 ? 15 : 10,
+      angle: 'Lead with speed, mobile UX, and conversion friction.',
+    });
+  }
+  if (!data.social.ogImage) {
+    issues.push({
+      label: 'Open Graph image is missing',
+      weight: 6,
+      angle: 'Lead with weak social sharing previews.',
+    });
+  }
+  if (data.indexing.schemaCount === 0) {
+    issues.push({
+      label: 'No structured data was detected',
+      weight: 6,
+      angle: 'Lead with weak search context and rich-result readiness.',
+    });
+  }
+  if (!data.checks.cacheControl && !data.checks.expiresHeader && !data.checks.etag) {
+    issues.push({
+      label: 'Caching headers are missing',
+      weight: 6,
+      angle: 'Lead with repeat-visit performance and delivery cleanup.',
+    });
+  }
+  if (data.stats.imagesWithoutAlt > 0) {
+    issues.push({
+      label: `${data.stats.imagesWithoutAlt} images are missing alt text`,
+      weight: 5,
+      angle: 'Lead with accessibility and image SEO cleanup.',
+    });
+  }
+  if (!data.checks.securityHeaders.csp) {
+    issues.push({
+      label: 'Content-Security-Policy is missing',
+      weight: 4,
+      angle: 'Lead with technical trust and security basics.',
+    });
+  }
+
+  const score = Math.min(100, issues.reduce((sum, item) => sum + item.weight, 20));
+  const fit: OutreachFit = score >= 70 ? 'high' : score >= 45 ? 'medium' : 'low';
+  const label = fit === 'high' ? 'Strong Outreach Fit' : fit === 'medium' ? 'Moderate Outreach Fit' : 'Low Outreach Fit';
+  const topIssue = issues[0]?.label || 'No standout outreach issue';
+  const angle = issues[0]?.angle || 'Lead with a broad website health review.';
+  const opener = `I checked ${hostname} and noticed ${topIssue.toLowerCase()}. I put together a short website audit that explains the issue in plain English and highlights a few quick wins.`;
+
+  return {
+    score,
+    fit,
+    label,
+    angle,
+    subject: `Quick website audit note for ${hostname}`,
+    opener,
+    issues: issues.slice(0, 4).map((item) => item.label),
+  };
+}
+
 function buildAuditReview(data: SiteData, activePageSpeed: PageSpeedReport | null) {
   const critical: string[] = [];
   const recommended: string[] = [];
@@ -975,6 +1086,7 @@ export default function AuditResults({
   const priorityActions = buildPriorityActions(siteData, activePageSpeed);
   const quickWins = buildQuickWins(siteData);
   const auditReview = buildAuditReview(siteData, activePageSpeed);
+  const outreachProfile = buildOutreachProfile(siteData, activePageSpeed);
   const socialPreview = getSocialPreviewContent(siteData, socialTab);
   const hostnameLabel = getHostnameLabel(siteData.url);
   const brokenLinkSamples = siteData.linkHealth.samples.filter(
@@ -1176,6 +1288,98 @@ export default function AuditResults({
               <p className="text-sm text-gray-500">Run a scan to surface wins and issues here.</p>
             )}
           </div>
+        </SectionCard>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <SectionCard title="Prospect Score" icon={TrendingUp}>
+          <div className="flex flex-col gap-5">
+            <div className="flex items-end justify-between gap-4 rounded-2xl bg-gray-50 p-5">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Outreach potential</p>
+                <p
+                  className={cn(
+                    'mt-2 text-4xl font-black',
+                    outreachProfile.fit === 'high' ? 'text-emerald-600' : outreachProfile.fit === 'medium' ? 'text-amber-600' : 'text-gray-700'
+                  )}
+                >
+                  {outreachProfile.score}/100
+                </p>
+              </div>
+              <span
+                className={cn(
+                  'rounded-full px-3 py-1 text-xs font-black uppercase tracking-widest',
+                  outreachProfile.fit === 'high'
+                    ? 'bg-emerald-100 text-emerald-700'
+                    : outreachProfile.fit === 'medium'
+                      ? 'bg-amber-100 text-amber-700'
+                      : 'bg-gray-100 text-gray-600'
+                )}
+              >
+                {outreachProfile.label}
+              </span>
+            </div>
+
+            <div className="rounded-2xl bg-gray-50 p-5">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Best outreach angle</p>
+              <p className="mt-2 text-sm font-semibold text-gray-800">{outreachProfile.angle}</p>
+              <p className="mt-4 text-[10px] font-bold uppercase tracking-widest text-gray-400">Suggested subject</p>
+              <p className="mt-2 text-sm text-gray-700">{outreachProfile.subject}</p>
+              <p className="mt-4 text-[10px] font-bold uppercase tracking-widest text-gray-400">Suggested opener</p>
+              <p className="mt-2 text-sm leading-relaxed text-gray-700">{outreachProfile.opener}</p>
+            </div>
+
+            <div className="space-y-3">
+              {outreachProfile.issues.length > 0 ? (
+                outreachProfile.issues.map((issue) => (
+                  <div key={issue} className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
+                    <ChevronRight className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600" />
+                    <p className="text-sm text-emerald-900">{issue}</p>
+                  </div>
+                ))
+              ) : (
+                <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50 p-4 text-sm text-gray-500">
+                  This site does not have many obvious outreach-worthy issues from the current scan.
+                </div>
+              )}
+            </div>
+          </div>
+        </SectionCard>
+
+        <SectionCard title="Outreach Kit" icon={FileText}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <a href="/outreach/leads-template.csv" className="rounded-2xl border border-gray-100 bg-gray-50 p-5 transition hover:border-emerald-200 hover:bg-emerald-50">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Download</p>
+              <p className="mt-2 text-lg font-bold text-gray-900">Lead CSV Template</p>
+              <p className="mt-2 text-sm leading-relaxed text-gray-600">Track company name, website, issue, score, status, and opt-out notes.</p>
+            </a>
+            <a
+              href="/outreach/cold-email-template/"
+              className="rounded-2xl border border-gray-100 bg-gray-50 p-5 transition hover:border-emerald-200 hover:bg-emerald-50"
+            >
+              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Copy</p>
+              <p className="mt-2 text-lg font-bold text-gray-900">Cold Email Template</p>
+              <p className="mt-2 text-sm leading-relaxed text-gray-600">Use a short, personalized outreach email with opt-out language.</p>
+            </a>
+            <a href="/free-audit/" className="rounded-2xl border border-gray-100 bg-gray-50 p-5 transition hover:border-emerald-200 hover:bg-emerald-50">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Share</p>
+              <p className="mt-2 text-lg font-bold text-gray-900">Free Audit Landing Page</p>
+              <p className="mt-2 text-sm leading-relaxed text-gray-600">Send prospects to a simple page built for outreach traffic and audit requests.</p>
+            </a>
+            <a
+              href={siteData.url}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-2xl border border-gray-100 bg-gray-50 p-5 transition hover:border-emerald-200 hover:bg-emerald-50"
+            >
+              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Review</p>
+              <p className="mt-2 text-lg font-bold text-gray-900">Open Prospect Site</p>
+              <p className="mt-2 text-sm leading-relaxed text-gray-600">Double-check the page manually before sending any outreach email.</p>
+            </a>
+          </div>
+          <p className="mt-4 text-xs leading-relaxed text-gray-500">
+            Send outreach only where you have a real reason to contact the business, include who you are, and make opting out easy.
+          </p>
         </SectionCard>
       </div>
 

@@ -1,0 +1,3 @@
+company_name,website_url,contact_name,role,public_email,location,page_scanned,primary_issue,secondary_issue,prospect_score,outreach_angle,first_contact_date,status,opt_out,notes
+Example Co,https://example.com,Jane Doe,Founder,hello@example.com,New York,https://example.com/,Missing sitemap,Broken links,74,Lead with indexing and trust fixes,2026-03-17,To contact,No,Use public company email only
+,,,,,,,,,,,,,,

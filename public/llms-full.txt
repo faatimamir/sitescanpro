@@ -1,6 +1,6 @@
 # SiteScanPro Full Guide
 
-SiteScanPro is a website audit tool built for small websites, lean teams, founders, marketers, and developers who want clear technical feedback without using enterprise SEO software.
+SiteScanPro is a website audit tool built for   websites, lean teams, founders, marketers, and developers who want clear technical feedback without using enterprise SEO software.
 
 What the tool covers:
 - Technical SEO basics
@@ -12,7 +12,7 @@ What the tool covers:
 - HTTPS and technical trust signals
 
 Who it helps:
-- Small business website owners
+-   business website owners
 - Marketing teams
 - SEO beginners
 - Developers checking site health
@@ -27,12 +27,12 @@ Main pages:
 
 Educational resources:
 - Resources hub: https://sitescanpro-six.vercel.app/resources/
-- Technical SEO checklist for small websites: https://sitescanpro-six.vercel.app/resources/technical-seo-checklist/
+- Technical SEO checklist for   websites: https://sitescanpro-six.vercel.app/resources/technical-seo-checklist/
 - How to get a website indexed on Google: https://sitescanpro-six.vercel.app/resources/get-indexed-on-google/
-- Website audit checklist for small business sites: https://sitescanpro-six.vercel.app/resources/website-audit-checklist-small-business/
+- Website audit checklist for   business sites: https://sitescanpro-six.vercel.app/resources/website-audit-checklist- -business/
 - How to find and fix broken links: https://sitescanpro-six.vercel.app/resources/fix-broken-links/
 - How to choose a website audit tool: https://sitescanpro-six.vercel.app/resources/how-to-choose-a-website-audit-tool/
-- Why sitemap.xml matters for small websites: https://sitescanpro-six.vercel.app/resources/why-sitemap-matters/
+- Why sitemap.xml matters for   websites: https://sitescanpro-six.vercel.app/resources/why-sitemap-matters/
 - How to improve Core Web Vitals: https://sitescanpro-six.vercel.app/resources/improve-core-web-vitals/
 - How to fix a slow website: https://sitescanpro-six.vercel.app/resources/how-to-fix-slow-website/
 
