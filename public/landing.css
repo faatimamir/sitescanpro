@@ -383,6 +383,28 @@ a {
   color: #64748b;
 }
 
+.smartlink-footer {
+  margin-top: 18px;
+  display: flex;
+  justify-content: center;
+}
+
+.smartlink-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid #d1fae5;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 @media (max-width: 920px) {
   .hero-grid,
   .split,

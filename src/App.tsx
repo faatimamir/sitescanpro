@@ -557,6 +557,16 @@ export default function App() {
             <a href="/robots.txt" className="hover:text-emerald-600 transition-colors">Robots</a>
             <a href="#faq" className="hover:text-emerald-600 transition-colors">FAQ</a>
           </div>
+          <div className="mt-5 flex justify-center">
+            <a
+              href="https://www.effectivegatecpm.com/pe3a2qjm?key=2296f9acc5ba63d04f5d7b61cf79bf76"
+              target="_blank"
+              rel="nofollow sponsored noopener noreferrer"
+              className="inline-flex items-center justify-center rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-700 transition hover:bg-emerald-100"
+            >
+              Sponsored Offer
+            </a>
+          </div>
           <div className="mt-12 pt-8 border-t border-gray-100 text-gray-300 text-xs">
             Copyright 2026 SiteScan Pro. All rights reserved.
           </div>
