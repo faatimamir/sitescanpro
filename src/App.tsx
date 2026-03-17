@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AlertCircle, ArrowRight, Globe, Loader2, ShieldCheck, Zap } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import AuditResults from './AuditResults.tsx';
+import SponsoredAdBlock from './SponsoredAdBlock.tsx';
 import type { SiteData, TabType } from './types.ts';
 export type { SiteData, TabType } from './types.ts';
 
@@ -529,6 +530,8 @@ export default function App() {
                 ))}
               </div>
             </section>
+
+            <SponsoredAdBlock description="Sponsored offers are placed near the end of the homepage so the main audit tool and guides stay easy to browse." />
           </div>
         )}
       </main>

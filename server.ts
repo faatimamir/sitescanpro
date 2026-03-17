@@ -18,6 +18,33 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
   const publicPath = path.join(process.cwd(), 'public');
+  const inlineBannerContainerId = 'container-3dbfab62c8a04b022a98b2058790f817';
+  const inlineBannerScriptUrl = 'https://pl28932747.effectivegatecpm.com/3dbfab62c8a04b022a98b2058790f817/invoke.js';
+  const socialBarScriptUrl = 'https://pl28932835.effectivegatecpm.com/03/26/6c/03266cadd5c23f680f43dbd3aa0445f1.js';
+  const autoAdSection = `        <section class="section ad-panel">
+          <div class="card panel ad-slot">
+            <div class="ad-stack">
+              <div>
+                <div id="${inlineBannerContainerId}"></div>
+                <script async="async" data-cfasync="false" src="${inlineBannerScriptUrl}"></script>
+              </div>
+              <div class="desktop-banner-slot">
+                <script>
+                  atOptions = {
+                    key: '559c9217d12903a1579318d7e2fefb6d',
+                    format: 'iframe',
+                    height: 90,
+                    width: 728,
+                    params: {},
+                  };
+                </script>
+                <script src="https://www.highperformanceformat.com/559c9217d12903a1579318d7e2fefb6d/invoke.js"></script>
+              </div>
+            </div>
+          </div>
+        </section>
+`;
+  const socialBarScriptTag = `    <script src="${socialBarScriptUrl}"></script>\n`;
 
   app.use(express.json({ limit: '1mb' }));
 
@@ -58,7 +85,16 @@ async function startServer() {
       for (const candidatePath of candidatePaths) {
         if (!candidatePath.endsWith('.html') || !existsSync(candidatePath)) continue;
 
-        const html = readFileSync(candidatePath, 'utf8');
+        let html = readFileSync(candidatePath, 'utf8');
+
+        if (html.includes('class="shell"') && html.includes('</main>') && !html.includes(inlineBannerContainerId)) {
+          html = html.replace('</main>', `${autoAdSection}</main>`);
+        }
+
+        if (html.includes('class="shell"') && html.includes('</body>') && !html.includes(socialBarScriptUrl)) {
+          html = html.replace('</body>', `${socialBarScriptTag}</body>`);
+        }
+
         res.type('html').send(html);
         return;
       }
