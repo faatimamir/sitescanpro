@@ -18,8 +18,6 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
   const publicPath = path.join(process.cwd(), 'public');
-  const adsterraScriptUrl = 'https://pl28932669.effectivegatecpm.com/c3/07/85/c30785c39ea7425699d6423fff302b85.js';
-  const adsterraScriptTag = `    <script src="${adsterraScriptUrl}"></script>\n`;
 
   app.use(express.json({ limit: '1mb' }));
 
@@ -60,11 +58,7 @@ async function startServer() {
       for (const candidatePath of candidatePaths) {
         if (!candidatePath.endsWith('.html') || !existsSync(candidatePath)) continue;
 
-        let html = readFileSync(candidatePath, 'utf8');
-        if (!html.includes(adsterraScriptUrl) && html.includes('</body>')) {
-          html = html.replace('</body>', `${adsterraScriptTag}</body>`);
-        }
-
+        const html = readFileSync(candidatePath, 'utf8');
         res.type('html').send(html);
         return;
       }

@@ -16,8 +16,6 @@ cpSync(publicDir, distDir, {
 });
 
 const faviconTag = '    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />\n';
-const adsterraScriptUrl = 'https://pl28932669.effectivegatecpm.com/c3/07/85/c30785c39ea7425699d6423fff302b85.js';
-const adsterraScriptTag = `    <script src="${adsterraScriptUrl}"></script>\n`;
 
 const walkFiles = (dir) => {
   const entries = readdirSync(dir, { withFileTypes: true });
@@ -45,10 +43,6 @@ for (const filePath of walkFiles(distDir)) {
 
   if (html.includes('</head>') && !html.includes('rel="icon"')) {
     html = html.replace('</head>', `${faviconTag}</head>`);
-  }
-
-  if (html.includes('</body>') && !html.includes(adsterraScriptUrl)) {
-    html = html.replace('</body>', `${adsterraScriptTag}</body>`);
   }
 
   writeFileSync(filePath, html, 'utf8');

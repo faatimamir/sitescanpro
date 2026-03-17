@@ -203,6 +203,37 @@ a {
   padding: 16px 0 0;
 }
 
+.ad-panel {
+  padding-top: 24px;
+}
+
+.ad-slot {
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+}
+
+.ad-stack {
+  width: 100%;
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+}
+
+.ad-stack > div {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.desktop-banner-slot {
+  width: min(100%, 728px);
+  min-height: 90px;
+  overflow: hidden;
+}
+
 .section-grid {
   display: grid;
   gap: 18px;
@@ -373,5 +404,11 @@ a {
   .hero-copy,
   .hero-side {
     padding: 24px;
+  }
+}
+
+@media (max-width: 760px) {
+  .desktop-banner-slot {
+    display: none;
   }
 }
