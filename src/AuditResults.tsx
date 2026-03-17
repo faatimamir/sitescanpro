@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Cpu,
+  Download,
   ExternalLink,
   FileText,
   Globe,
@@ -52,6 +53,12 @@ function getReadableUrl(url: string) {
   } catch {
     return url;
   }
+}
+
+function normalizePdfText(value: string | number | boolean | null | undefined) {
+  return String(value ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function getSocialStatusMeta(status: number | string) {
@@ -1075,6 +1082,7 @@ export default function AuditResults({
   getScoreLabel,
 }: Props) {
   const [findingsFilter, setFindingsFilter] = React.useState<FindingsFilter>('all');
+  const [isDownloadingPdf, setIsDownloadingPdf] = React.useState(false);
   const desktopScore = calculateScore(siteData);
   const mobileScore = calculateMobileScore(siteData);
   const activePageSpeed = deviceTab === 'desktop' ? siteData.pageSpeed.desktop : siteData.pageSpeed.mobile;
@@ -1103,6 +1111,843 @@ export default function AuditResults({
       : findings.filter((item) =>
           findingsFilter === 'issues' ? item.severity !== 'good' : findingsFilter === 'critical' ? item.severity === 'critical' : item.severity === 'good'
         );
+
+  const buildStyledPdfReport = async () => {
+    if (isDownloadingPdf) return;
+
+    setIsDownloadingPdf(true);
+
+    try {
+      const { jsPDF } = await import('jspdf');
+      const doc = new jsPDF({
+        unit: 'pt',
+        format: 'a4',
+      });
+
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const marginX = 38;
+      const contentWidth = pageWidth - marginX * 2;
+      const pageBottom = pageHeight - 48;
+      const palette = {
+        ink: [15, 23, 42] as const,
+        text: [30, 41, 59] as const,
+        muted: [100, 116, 139] as const,
+        border: [226, 232, 240] as const,
+        emerald: [16, 185, 129] as const,
+        emeraldSoft: [236, 253, 245] as const,
+        blue: [37, 99, 235] as const,
+        amber: [217, 119, 6] as const,
+        amberSoft: [255, 247, 237] as const,
+        rose: [225, 29, 72] as const,
+        roseSoft: [255, 241, 242] as const,
+        slateSoft: [248, 250, 252] as const,
+      };
+      let cursorY = 176;
+
+      const safeText = (value: string | number | boolean | null | undefined, fallback = 'Unavailable') => {
+        const normalized = normalizePdfText(value ?? '');
+        return normalized || fallback;
+      };
+
+      const loadImageAsDataUrl = async (imageUrl?: string) => {
+        if (!imageUrl) return null;
+
+        try {
+          const response = await fetch(imageUrl);
+          if (!response.ok) return null;
+          const blob = await response.blob();
+
+          return await new Promise<string | null>((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        } catch {
+          return null;
+        }
+      };
+
+      const drawLogoMark = (x: number, y: number, size: number) => {
+        doc.setFillColor(4, 120, 87);
+        doc.roundedRect(x, y, size, size, 14, 14, 'F');
+        doc.setDrawColor(255, 255, 255);
+        doc.setLineWidth(3);
+        doc.line(x + size * 0.28, y + size * 0.54, x + size * 0.44, y + size * 0.7);
+        doc.line(x + size * 0.44, y + size * 0.7, x + size * 0.72, y + size * 0.34);
+      };
+
+      const getToneFill = (tone: 'critical' | 'recommended' | 'good' | 'neutral') => {
+        switch (tone) {
+          case 'critical':
+            return palette.roseSoft;
+          case 'recommended':
+            return palette.amberSoft;
+          case 'good':
+            return palette.emeraldSoft;
+          default:
+            return palette.slateSoft;
+        }
+      };
+
+      const getToneStroke = (tone: 'critical' | 'recommended' | 'good' | 'neutral') => {
+        switch (tone) {
+          case 'critical':
+            return palette.rose;
+          case 'recommended':
+            return palette.amber;
+          case 'good':
+            return palette.emerald;
+          default:
+            return palette.border;
+        }
+      };
+
+      const getToneText = (tone: 'critical' | 'recommended' | 'good' | 'neutral') => {
+        switch (tone) {
+          case 'critical':
+            return palette.rose;
+          case 'recommended':
+            return palette.amber;
+          case 'good':
+            return palette.emerald;
+          default:
+            return palette.text;
+        }
+      };
+
+      const drawContentHeader = () => {
+        doc.setDrawColor(...palette.border);
+        doc.line(marginX, 58, pageWidth - marginX, 58);
+        drawLogoMark(marginX, 18, 24);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(12);
+        doc.setTextColor(...palette.ink);
+        doc.text('SiteScan Pro', marginX + 36, 34);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.setTextColor(...palette.muted);
+        doc.text('Website audit report', marginX + 36, 50);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(...palette.text);
+        doc.text(hostnameLabel, pageWidth - marginX, 34, { align: 'right' });
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(...palette.muted);
+        doc.text(safeText(getReadableUrl(siteData.url)), pageWidth - marginX, 50, { align: 'right' });
+        cursorY = 82;
+      };
+
+      const addContentPage = () => {
+        doc.addPage();
+        drawContentHeader();
+      };
+
+      const ensureSpace = (needed = 20) => {
+        if (cursorY + needed <= pageBottom) return;
+        addContentPage();
+      };
+
+      const addSectionTitle = (title: string, subtitle?: string) => {
+        ensureSpace(subtitle ? 56 : 40);
+        doc.setFillColor(...palette.emeraldSoft);
+        doc.roundedRect(marginX, cursorY, 108, 24, 12, 12, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(...palette.emerald);
+        doc.text('REPORT SECTION', marginX + 12, cursorY + 15);
+        cursorY += 40;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(18);
+        doc.setTextColor(...palette.ink);
+        doc.text(safeText(title), marginX, cursorY);
+        cursorY += 16;
+        if (subtitle) {
+          const lines = doc.splitTextToSize(safeText(subtitle), contentWidth);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(10.5);
+          doc.setTextColor(...palette.muted);
+          doc.text(lines, marginX, cursorY + 6);
+          cursorY += lines.length * 13 + 10;
+        } else {
+          cursorY += 8;
+        }
+      };
+
+      const addEmptyState = (text: string) => {
+        ensureSpace(74);
+        doc.setFillColor(...palette.slateSoft);
+        doc.setDrawColor(...palette.border);
+        doc.roundedRect(marginX, cursorY, contentWidth, 60, 18, 18, 'FD');
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10.5);
+        doc.setTextColor(...palette.muted);
+        const lines = doc.splitTextToSize(safeText(text), contentWidth - 28);
+        doc.text(lines, marginX + 14, cursorY + 24);
+        cursorY += 74;
+      };
+
+      const addIssueCards = (items: string[], tone: 'critical' | 'recommended' | 'good' | 'neutral', emptyText: string) => {
+        if (items.length === 0) {
+          addEmptyState(emptyText);
+          return;
+        }
+
+        items.forEach((item, index) => {
+          const lines = doc.splitTextToSize(safeText(item), contentWidth - 68);
+          const height = Math.max(64, 28 + lines.length * 12);
+          ensureSpace(height + 10);
+          const toneFill = getToneFill(tone);
+          const toneStroke = getToneStroke(tone);
+          const toneText = getToneText(tone);
+          doc.setFillColor(toneFill[0], toneFill[1], toneFill[2]);
+          doc.setDrawColor(toneStroke[0], toneStroke[1], toneStroke[2]);
+          doc.roundedRect(marginX, cursorY, contentWidth, height, 18, 18, 'FD');
+          doc.setFillColor(toneStroke[0], toneStroke[1], toneStroke[2]);
+          doc.circle(marginX + 20, cursorY + 22, 8, 'F');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9);
+          doc.setTextColor(255, 255, 255);
+          doc.text(String(index + 1), marginX + 20, cursorY + 25, { align: 'center' });
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(10);
+          doc.setTextColor(toneText[0], toneText[1], toneText[2]);
+          doc.text(
+            tone === 'critical' ? 'Needs urgent attention' : tone === 'recommended' ? 'Recommended next step' : tone === 'good' ? 'Healthy signal' : 'Report note',
+            marginX + 36,
+            cursorY + 18
+          );
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(11);
+          doc.setTextColor(...palette.text);
+          doc.text(lines, marginX + 36, cursorY + 38);
+          cursorY += height + 10;
+        });
+      };
+
+      const addMetricGrid = (
+        items: Array<{ label: string; value: string; note?: string; accent?: readonly [number, number, number] }>,
+        columns: 2 | 3 | 4 = 2
+      ) => {
+        if (items.length === 0) return;
+
+        const gap = 12;
+        const cardWidth = (contentWidth - gap * (columns - 1)) / columns;
+
+        for (let index = 0; index < items.length; index += columns) {
+          const row = items.slice(index, index + columns);
+          const measurements = row.map((item) => {
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9);
+            const labelLines = doc.splitTextToSize(safeText(item.label), cardWidth - 24);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(18);
+            const valueLines = doc.splitTextToSize(safeText(item.value), cardWidth - 24);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9.5);
+            const noteLines = item.note ? doc.splitTextToSize(safeText(item.note), cardWidth - 24) : [];
+            return Math.max(78, 20 + labelLines.length * 10 + 10 + valueLines.length * 18 + (noteLines.length ? 10 + noteLines.length * 11 : 0) + 16);
+          });
+
+          const rowHeight = Math.max(...measurements);
+          ensureSpace(rowHeight + gap);
+
+          row.forEach((item, offset) => {
+            const x = marginX + offset * (cardWidth + gap);
+            const accent = item.accent || palette.emerald;
+            doc.setFillColor(255, 255, 255);
+            doc.setDrawColor(...palette.border);
+            doc.roundedRect(x, cursorY, cardWidth, rowHeight, 18, 18, 'FD');
+            doc.setFillColor(...accent);
+            doc.roundedRect(x + 14, cursorY + 14, 34, 4, 2, 2, 'F');
+
+            let innerY = cursorY + 34;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9);
+            doc.setTextColor(...palette.muted);
+            const labelLines = doc.splitTextToSize(safeText(item.label), cardWidth - 24);
+            doc.text(labelLines, x + 14, innerY);
+            innerY += labelLines.length * 10 + 10;
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(18);
+            doc.setTextColor(...palette.ink);
+            const valueLines = doc.splitTextToSize(safeText(item.value), cardWidth - 24);
+            doc.text(valueLines, x + 14, innerY);
+            innerY += valueLines.length * 18;
+
+            if (item.note) {
+              innerY += 10;
+              doc.setFont('helvetica', 'normal');
+              doc.setFontSize(9.5);
+              doc.setTextColor(...palette.muted);
+              const noteLines = doc.splitTextToSize(safeText(item.note), cardWidth - 24);
+              doc.text(noteLines, x + 14, innerY);
+            }
+          });
+
+          cursorY += rowHeight + gap;
+        }
+      };
+
+      const brokenLinkLines = brokenLinkSamples.map((item) => {
+        const status = typeof item.status === 'number' ? String(item.status) : item.status;
+        return `${item.type.toUpperCase()} ${status} - ${item.url}`;
+      });
+
+      const securityHeaders = [
+        ['HSTS', siteData.checks.securityHeaders.hsts ? 'Present' : 'Missing'],
+        ['CSP', siteData.checks.securityHeaders.csp ? 'Present' : 'Missing'],
+        ['X-Frame-Options', siteData.checks.securityHeaders.xFrameOptions ? 'Present' : 'Missing'],
+        ['X-Content-Type-Options', siteData.checks.securityHeaders.xContentTypeOptions ? 'Present' : 'Missing'],
+      ] as Array<[string, string]>;
+
+      const websiteUrl = window.location.origin;
+      const officialEmail = 'get@sitescanpro.org';
+      const followUpUrl = `${window.location.origin}/free-audit/`;
+      const resourcesUrl = `${window.location.origin}/resources/`;
+      const previewImageData = await loadImageAsDataUrl(siteData.preview.screenshotUrl || siteData.social.ogImage || '');
+      const previewFormat = previewImageData?.startsWith('data:image/jpeg')
+        ? 'JPEG'
+        : previewImageData?.startsWith('data:image/webp')
+          ? 'WEBP'
+          : 'PNG';
+
+      doc.setFillColor(250, 251, 252);
+      doc.rect(0, 0, pageWidth, pageHeight, 'F');
+      doc.setDrawColor(...palette.border);
+      doc.roundedRect(marginX, 26, contentWidth, pageHeight - 62, 28, 28, 'S');
+      doc.setFillColor(247, 250, 252);
+      doc.roundedRect(marginX + 16, 42, contentWidth - 32, 312, 28, 28, 'F');
+
+      drawLogoMark(marginX + 28, 62, 42);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(16);
+      doc.setTextColor(...palette.ink);
+      doc.text('SiteScan Pro', marginX + 84, 86);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.setTextColor(...palette.muted);
+      doc.text('Client-ready website audit report', marginX + 84, 102);
+
+      doc.setFillColor(236, 253, 245);
+      doc.roundedRect(pageWidth - marginX - 150, 62, 122, 26, 13, 13, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(...palette.emerald);
+      doc.text('PREMIUM PDF REPORT', pageWidth - marginX - 89, 78, { align: 'center' });
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(30);
+      doc.setTextColor(...palette.ink);
+      doc.text('Website Audit Report', marginX + 28, 152);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(11);
+      doc.setTextColor(...palette.muted);
+      const coverIntro = doc.splitTextToSize(
+        'A cleaner executive summary of the most important technical, SEO, performance, and trust signals from the current scan.',
+        250
+      );
+      doc.text(coverIntro, marginX + 28, 178);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(...palette.text);
+      doc.text('Prepared for', marginX + 28, 236);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(18);
+      doc.setTextColor(...palette.ink);
+      doc.text(hostnameLabel, marginX + 28, 260);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10.5);
+      doc.setTextColor(...palette.muted);
+      const scannedUrlLines = doc.splitTextToSize(`Scanned URL: ${safeText(getReadableUrl(siteData.url))}`, 250);
+      doc.text(scannedUrlLines, marginX + 28, 284);
+
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(...palette.border);
+      doc.roundedRect(marginX + 28, 312, 250, 78, 18, 18, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(...palette.muted);
+      doc.text('REPORT DETAILS', marginX + 44, 334);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10.5);
+      doc.setTextColor(...palette.text);
+      doc.text(`Generated: ${safeText(new Date().toLocaleString())}`, marginX + 44, 355);
+      doc.text(`Website: ${websiteUrl}`, marginX + 44, 372);
+      doc.text(`Contact: ${officialEmail}`, marginX + 44, 389);
+
+      const previewX = pageWidth - marginX - 250;
+      const previewY = 118;
+      const previewWidth = 222;
+      const previewHeight = 214;
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(...palette.border);
+      doc.roundedRect(previewX, previewY, previewWidth, previewHeight, 22, 22, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(...palette.muted);
+      doc.text('PAGE PREVIEW', previewX + 18, previewY + 22);
+      if (previewImageData) {
+        doc.addImage(previewImageData, previewFormat, previewX + 14, previewY + 34, previewWidth - 28, previewHeight - 50);
+      } else {
+        doc.setFillColor(...palette.slateSoft);
+        doc.roundedRect(previewX + 14, previewY + 34, previewWidth - 28, previewHeight - 50, 16, 16, 'F');
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(11);
+        doc.setTextColor(...palette.muted);
+        doc.text('Preview unavailable', previewX + previewWidth / 2, previewY + previewHeight / 2, { align: 'center' });
+      }
+
+      doc.setFillColor(...palette.emeraldSoft);
+      doc.setDrawColor(...palette.border);
+      doc.roundedRect(marginX + 16, 378, contentWidth - 32, 132, 24, 24, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(...palette.emerald);
+      doc.text('REPORT LINKS', marginX + 36, 402);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10.5);
+      doc.setTextColor(...palette.text);
+      const linkLines = [
+        `Website: ${websiteUrl}`,
+        `Email: ${officialEmail}`,
+        `Free audit: ${followUpUrl}`,
+        `Resources: ${resourcesUrl}`,
+      ];
+      linkLines.forEach((line, index) => {
+        doc.text(line, marginX + 36, 428 + index * 18);
+      });
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(...palette.ink);
+      doc.text('Sharing note', pageWidth - marginX - 180, 402);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10.5);
+      doc.setTextColor(...palette.muted);
+      const sharingNote = doc.splitTextToSize(
+        'This report is safe to share with clients or prospects. Readers can use the website, the free audit link, or email get@sitescanpro.org for follow-up.',
+        160
+      );
+      doc.text(sharingNote, pageWidth - marginX - 180, 420);
+
+      const summaryNarrative =
+        auditReview.critical.length > 0
+          ? `This scan found ${auditReview.critical.length} critical issue${auditReview.critical.length === 1 ? '' : 's'} that deserve immediate attention.`
+          : auditReview.recommended.length > 0
+            ? `No critical blockers stood out, but there are ${auditReview.recommended.length} follow-up item${auditReview.recommended.length === 1 ? '' : 's'} worth improving next.`
+            : 'The scan looks healthy overall, with no major issues detected in the current snapshot.';
+
+      cursorY = 542;
+
+      addMetricGrid(
+        [
+          { label: 'Desktop Performance', value: `${desktopScore}/100`, note: getScoreLabel(desktopScore), accent: palette.emerald },
+          { label: 'Mobile Performance', value: `${mobileScore}/100`, note: getScoreLabel(mobileScore), accent: palette.blue },
+          { label: 'SEO Health', value: `${seoScore}/100`, note: getScoreLabel(seoScore), accent: palette.amber },
+          { label: 'Technical Health', value: `${technicalScore}/100`, note: getScoreLabel(technicalScore), accent: palette.rose },
+        ],
+        4
+      );
+
+      addSectionTitle('Quick facts', summaryNarrative);
+      addMetricGrid(
+        [
+          { label: 'Response Time', value: `${siteData.stats.responseTime}ms`, note: 'How quickly the page responded during the scan.', accent: palette.emerald },
+          { label: 'Page Size', value: formatBytes(siteData.stats.pageSize), note: 'Estimated downloaded page weight.', accent: palette.blue },
+          {
+            label: 'Broken Links',
+            value: String(siteData.linkHealth.internalBroken + siteData.linkHealth.externalBroken),
+            note: `${siteData.linkHealth.internalBroken} internal and ${siteData.linkHealth.externalBroken} external links failed checks.`,
+            accent: palette.rose,
+          },
+          { label: 'Primary Language', value: safeText(siteData.social.lang), note: 'Language detected from the page markup.', accent: palette.amber },
+          { label: 'Schema Blocks', value: String(siteData.indexing.schemaCount), note: safeText(siteData.indexing.schemaTypes.join(', '), 'No structured data types found.'), accent: palette.emerald },
+          { label: 'Hosting Provider', value: safeText(siteData.hosting.org || siteData.checks.server), note: safeText(siteData.hosting.country || siteData.hosting.countryCode, 'Location unavailable'), accent: palette.blue },
+        ],
+        3
+      );
+
+      addSectionTitle('Fix first', 'These are the highest-value improvements to act on before everything else.');
+      addIssueCards(priorityActions.slice(0, 3), auditReview.critical.length > 0 ? 'critical' : 'recommended', 'No urgent fix-first items were highlighted in this scan.');
+
+      addContentPage();
+
+      addSectionTitle('Critical issues', 'High-risk findings that can affect visibility, trust, or core site health.');
+      addIssueCards(auditReview.critical, 'critical', 'No critical issues were detected in this scan.');
+
+      addSectionTitle('Recommended next steps', 'Important follow-up items that can tighten quality and improve the next scan.');
+      addIssueCards(auditReview.recommended, 'recommended', 'No recommended follow-up items were detected in this scan.');
+
+      addSectionTitle('Healthy signals', 'What already looks solid and should be protected during future site changes.');
+      addIssueCards(auditReview.good, 'good', 'No healthy signals were highlighted in this scan.');
+
+      if (activePageSpeed) {
+        addSectionTitle(`${deviceTab === 'desktop' ? 'Desktop' : 'Mobile'} performance snapshot`, 'The most relevant speed and experience metrics for the currently selected device.');
+        addMetricGrid(
+          [
+            { label: 'Performance Score', value: `${activePageSpeed.performance}/100`, note: getScoreLabel(activePageSpeed.performance), accent: palette.emerald },
+            { label: 'Accessibility', value: `${activePageSpeed.accessibility}/100`, note: getScoreLabel(activePageSpeed.accessibility), accent: palette.blue },
+            { label: 'Best Practices', value: `${activePageSpeed.bestPractices}/100`, note: getScoreLabel(activePageSpeed.bestPractices), accent: palette.amber },
+            { label: 'SEO Score', value: `${activePageSpeed.seo}/100`, note: getScoreLabel(activePageSpeed.seo), accent: palette.rose },
+            { label: 'Largest Contentful Paint', value: safeText(activePageSpeed.vitals.lcp), note: 'How fast the main visible content loads.', accent: palette.emerald },
+            { label: 'Cumulative Layout Shift', value: safeText(activePageSpeed.vitals.cls), note: 'Measures visual stability while the page loads.', accent: palette.blue },
+            { label: 'Total Blocking Time', value: safeText(activePageSpeed.vitals.tbt), note: 'How long the browser was blocked from responding.', accent: palette.amber },
+            { label: 'First Contentful Paint', value: safeText(activePageSpeed.vitals.fcp), note: 'The first moment anything visible appeared.', accent: palette.rose },
+            { label: 'Speed Index', value: safeText(activePageSpeed.vitals.speedIndex), note: 'How quickly the page visually fills in.', accent: palette.emerald },
+            { label: 'Interactive', value: safeText(activePageSpeed.metrics.interactive), note: 'When the page became reliably interactive.', accent: palette.blue },
+            { label: 'Total Byte Weight', value: safeText(activePageSpeed.metrics.totalByteWeight), note: 'Combined downloaded resource weight.', accent: palette.amber },
+            { label: 'Server Time', value: safeText(activePageSpeed.metrics.serverResponseTime), note: 'Time spent waiting for the page to start responding.', accent: palette.rose },
+          ],
+          2
+        );
+
+        addSectionTitle('Top performance opportunities', 'The biggest speed wins returned for the current device snapshot.');
+        addIssueCards(
+          activePageSpeed.opportunities.slice(0, 6).map((item) => `${item.title} - ${item.displayValue || item.description}`),
+          'recommended',
+          'No major performance opportunities were returned for this device.'
+        );
+      }
+
+      addSectionTitle('SEO and indexing', 'Metadata, crawlability, and structured data signals that affect discoverability.');
+      addMetricGrid(
+        [
+          { label: 'Page Title', value: safeText(siteData.title), note: `${siteData.seoQuality.titleLength} characters`, accent: palette.emerald },
+          {
+            label: 'Meta Description',
+            value: `${siteData.seoQuality.descriptionLength} characters`,
+            note: safeText(siteData.metaDescription, 'Missing meta description'),
+            accent: palette.blue,
+          },
+          { label: 'Meta Robots', value: safeText(siteData.indexing.metaRobots, 'Not set'), note: 'Controls how search engines can index or follow the page.', accent: palette.amber },
+          { label: 'X-Robots-Tag', value: safeText(siteData.indexing.xRobotsTag, 'Not set'), note: 'Header-level crawl and index signal.', accent: palette.rose },
+          { label: 'Indexable', value: siteData.indexing.isIndexable ? 'Yes' : 'No', note: 'Overall indexability result from the current checks.', accent: palette.emerald },
+          { label: 'Canonical Status', value: safeText(siteData.indexing.canonicalStatus), note: safeText(siteData.social.canonical || siteData.url), accent: palette.blue },
+          { label: 'Sitemap', value: siteData.sitemap.detected ? 'Detected' : 'Missing', note: safeText(siteData.sitemap.url), accent: palette.amber },
+          { label: 'Schema Types', value: safeText(siteData.indexing.schemaTypes.join(', '), 'None found'), note: `${siteData.indexing.schemaCount} schema block(s) detected.`, accent: palette.rose },
+          { label: 'Primary H1 Count', value: String(siteData.headings.h1s.length), note: safeText(siteData.headings.h1s[0], 'No H1 found'), accent: palette.emerald },
+          { label: 'H2 Count', value: String(siteData.headings.h2s.length), note: 'Subheadings help structure content for users and crawlers.', accent: palette.blue },
+          { label: 'Open Graph Title', value: siteData.social.ogTitle ? 'Present' : 'Missing', note: safeText(siteData.social.ogTitle), accent: palette.amber },
+          { label: 'Twitter Card', value: safeText(siteData.social.twitterCard, 'Missing'), note: safeText(siteData.social.twitterTitle), accent: palette.rose },
+        ],
+        2
+      );
+
+      addSectionTitle('Technical foundations', 'Security, caching, and delivery signals that keep the site stable and trustworthy.');
+      addMetricGrid(
+        [
+          { label: 'HTTPS Enabled', value: siteData.checks.isHttps ? 'Yes' : 'No', note: 'Secure transport is now a baseline expectation.', accent: palette.emerald },
+          { label: 'Viewport Tag', value: siteData.checks.hasViewport ? 'Present' : 'Missing', note: 'Critical for mobile-friendly rendering.', accent: palette.blue },
+          { label: 'Favicon', value: siteData.checks.hasFavicon ? 'Present' : 'Missing', note: 'Supports browser tabs and search result polish.', accent: palette.amber },
+          { label: 'Compression', value: safeText(siteData.checks.compression), note: 'Compressed responses reduce transfer size.', accent: palette.rose },
+          { label: 'Server', value: safeText(siteData.checks.server), note: 'Server signature exposed in the response headers.', accent: palette.emerald },
+          { label: 'Cache-Control', value: safeText(siteData.checks.cacheControl), note: 'Controls how browsers and CDNs cache resources.', accent: palette.blue },
+          { label: 'Expires Header', value: safeText(siteData.checks.expiresHeader), note: 'Older but still useful cache signal.', accent: palette.amber },
+          { label: 'ETag', value: safeText(siteData.checks.etag), note: 'Helps browsers validate cached assets.', accent: palette.rose },
+          {
+            label: 'HTTP to HTTPS Redirect',
+            value: siteData.checks.httpToHttpsRedirect === null ? 'Unknown' : siteData.checks.httpToHttpsRedirect ? 'Yes' : 'No',
+            note: 'Checks whether the unsecured version redirects to HTTPS.',
+            accent: palette.emerald,
+          },
+          {
+            label: 'WWW Alignment',
+            value: siteData.checks.hostRedirectAligned === null ? 'Unknown' : siteData.checks.hostRedirectAligned ? 'Aligned' : 'Not aligned',
+            note: 'Checks whether www and non-www resolve to the same preferred host.',
+            accent: palette.blue,
+          },
+        ],
+        2
+      );
+
+      addSectionTitle('Security headers', 'A compact view of the core browser security headers checked during the scan.');
+      addMetricGrid(
+        securityHeaders.map(([label, value], index) => ({
+          label,
+          value,
+          note:
+            index === 0
+              ? 'Forces browsers to keep using HTTPS.'
+              : index === 1
+                ? 'Helps reduce script injection and resource abuse.'
+                : index === 2
+                  ? 'Protects against clickjacking via framing.'
+                  : 'Prevents MIME-type sniffing.',
+          accent: index % 2 === 0 ? palette.emerald : palette.blue,
+        })),
+        2
+      );
+
+      addSectionTitle('Links and content', 'Content footprint, image hygiene, and link quality from the current page.');
+      addMetricGrid(
+        [
+          { label: 'Word Count', value: String(siteData.stats.wordCount), note: `${siteData.stats.readingTimeMinutes} minute reading time`, accent: palette.emerald },
+          { label: 'Images', value: String(siteData.stats.imageCount), note: `${siteData.stats.imagesWithoutAlt} missing alt text`, accent: palette.blue },
+          { label: 'Total Links', value: String(siteData.stats.linkCount), note: `${siteData.stats.internalLinks} internal / ${siteData.stats.externalLinks} external`, accent: palette.amber },
+          {
+            label: 'Broken Links',
+            value: String(siteData.linkHealth.internalBroken + siteData.linkHealth.externalBroken),
+            note: `${siteData.linkHealth.internalBroken} internal / ${siteData.linkHealth.externalBroken} external`,
+            accent: palette.rose,
+          },
+        ],
+        2
+      );
+
+      addSectionTitle('Broken link samples', 'Examples of checked links that did not respond successfully during the scan.');
+      addIssueCards(brokenLinkLines.slice(0, 12), 'critical', 'No broken checked links were found in this scan.');
+
+      addSectionTitle('Hosting and delivery', 'Infrastructure details that can help explain location, network ownership, and delivery patterns.');
+      addMetricGrid(
+        [
+          { label: 'IP Address', value: safeText(siteData.hosting.ip), note: 'Resolved host IP from the scan.', accent: palette.emerald },
+          { label: 'Country', value: safeText(siteData.hosting.country || siteData.hosting.countryCode), note: 'Detected hosting region.', accent: palette.blue },
+          { label: 'Provider', value: safeText(siteData.hosting.org), note: 'Network or hosting provider name.', accent: palette.amber },
+          { label: 'ASN', value: safeText(siteData.hosting.asn), note: 'Autonomous system number if available.', accent: palette.rose },
+          { label: 'Network Domain', value: safeText(siteData.hosting.asDomain), note: 'Associated network domain or organization.', accent: palette.emerald },
+          { label: 'Social Health', value: `${socialScore}/100`, note: getScoreLabel(socialScore), accent: palette.blue },
+        ],
+        2
+      );
+
+      const totalPages = doc.getNumberOfPages();
+      for (let page = 1; page <= totalPages; page += 1) {
+        doc.setPage(page);
+        doc.setDrawColor(...palette.border);
+        doc.line(marginX, pageHeight - 34, pageWidth - marginX, pageHeight - 34);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(...palette.muted);
+        doc.text('SiteScan Pro', marginX, pageHeight - 20);
+        doc.text(`Page ${page} of ${totalPages}`, pageWidth - marginX, pageHeight - 20, { align: 'right' });
+      }
+
+      const filename = `${hostnameLabel.replace(/[^a-z0-9-]+/gi, '-').toLowerCase()}-sitescan-report.pdf`;
+      doc.save(filename);
+    } catch (error) {
+      console.error('PDF export failed', error);
+      window.alert('The PDF export could not be generated in this browser. Please try again.');
+    } finally {
+      setIsDownloadingPdf(false);
+    }
+  };
+
+  const downloadPdfReport = async () => {
+    return buildStyledPdfReport();
+
+    if (isDownloadingPdf) return;
+
+    setIsDownloadingPdf(true);
+
+    try {
+      const { jsPDF } = await import('jspdf');
+      const doc = new jsPDF({
+        unit: 'pt',
+        format: 'a4',
+      });
+
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const marginX = 44;
+      const topMargin = 50;
+      const contentWidth = pageWidth - marginX * 2;
+      let cursorY = topMargin;
+
+      const ensureSpace = (needed = 20) => {
+        if (cursorY + needed <= pageHeight - 44) return;
+        doc.addPage();
+        cursorY = topMargin;
+      };
+
+      const addTitle = (text: string, size = 16) => {
+        ensureSpace(size + 14);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(size);
+        doc.setTextColor(17, 24, 39);
+        doc.text(normalizePdfText(text), marginX, cursorY);
+        cursorY += size + 8;
+      };
+
+      const addBody = (text: string, size = 10, color: [number, number, number] = [75, 85, 99]) => {
+        const safeText = normalizePdfText(text);
+        if (!safeText) return;
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(size);
+        doc.setTextColor(...color);
+        const lines = doc.splitTextToSize(safeText, contentWidth);
+        const height = lines.length * (size + 2);
+        ensureSpace(height + 4);
+        doc.text(lines, marginX, cursorY);
+        cursorY += height + 6;
+      };
+
+      const addBulletList = (items: string[], emptyText?: string) => {
+        if (items.length === 0) {
+          if (emptyText) addBody(emptyText);
+          return;
+        }
+
+        items.forEach((item) => {
+          const safeText = normalizePdfText(item);
+          if (!safeText) return;
+          const bulletIndent = 12;
+          const lines = doc.splitTextToSize(`• ${safeText}`, contentWidth - bulletIndent);
+          const height = lines.length * 12;
+          ensureSpace(height + 4);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(10);
+          doc.setTextColor(75, 85, 99);
+          doc.text(lines, marginX, cursorY);
+          cursorY += height + 4;
+        });
+      };
+
+      const addKeyValueRows = (rows: Array<[string, string | number | boolean | null | undefined]>) => {
+        rows.forEach(([label, value]) => {
+          const rowText = `${label}: ${normalizePdfText(value ?? 'Unavailable')}`;
+          addBody(rowText);
+        });
+      };
+
+      const brokenLinkLines = brokenLinkSamples.map((item) => {
+        const status = typeof item.status === 'number' ? String(item.status) : item.status;
+        return `${item.type.toUpperCase()} ${status} - ${item.url}`;
+      });
+
+      const securityHeaders = [
+        ['HSTS', siteData.checks.securityHeaders.hsts ? 'Present' : 'Missing'],
+        ['CSP', siteData.checks.securityHeaders.csp ? 'Present' : 'Missing'],
+        ['X-Frame-Options', siteData.checks.securityHeaders.xFrameOptions ? 'Present' : 'Missing'],
+        ['X-Content-Type-Options', siteData.checks.securityHeaders.xContentTypeOptions ? 'Present' : 'Missing'],
+      ] as Array<[string, string]>;
+
+      addTitle('SiteScan Pro Report', 20);
+      addBody(`Generated ${new Date().toLocaleString()}`);
+      addBody(`Scanned URL: ${siteData.url}`);
+      addBody(`Report for: ${hostnameLabel}`);
+      cursorY += 6;
+
+      addTitle('Executive Summary', 15);
+      addKeyValueRows([
+        ['Page title', siteData.title || 'Unavailable'],
+        ['Desktop performance', `${desktopScore}/100`],
+        ['Mobile performance', `${mobileScore}/100`],
+        ['SEO score', `${seoScore}/100`],
+        ['Technical score', `${technicalScore}/100`],
+        ['Social score', `${socialScore}/100`],
+        ['Response time', `${siteData.stats.responseTime}ms`],
+        ['Page size', formatBytes(siteData.stats.pageSize)],
+      ]);
+
+      addTitle('Priority Actions', 15);
+      addBulletList(priorityActions, 'No obvious high-priority issues stood out in this scan.');
+
+      addTitle('Critical Issues', 15);
+      addBulletList(auditReview.critical, 'No critical issues were detected in this scan.');
+
+      addTitle('Recommended Next', 15);
+      addBulletList(auditReview.recommended, 'No recommended follow-up items were detected in this scan.');
+
+      addTitle('Healthy Signals', 15);
+      addBulletList(auditReview.good, 'No healthy signals were highlighted in this scan.');
+
+      if (activePageSpeed) {
+        addTitle(`${deviceTab === 'desktop' ? 'Desktop' : 'Mobile'} Performance Details`, 15);
+        addKeyValueRows([
+          ['Performance', `${activePageSpeed.performance}/100`],
+          ['Accessibility', `${activePageSpeed.accessibility}/100`],
+          ['Best Practices', `${activePageSpeed.bestPractices}/100`],
+          ['SEO', `${activePageSpeed.seo}/100`],
+          ['LCP', activePageSpeed.vitals.lcp],
+          ['CLS', activePageSpeed.vitals.cls],
+          ['TBT', activePageSpeed.vitals.tbt],
+          ['FCP', activePageSpeed.vitals.fcp],
+          ['Speed Index', activePageSpeed.vitals.speedIndex],
+          ['Interactive', activePageSpeed.metrics.interactive],
+          ['Max Potential FID', activePageSpeed.metrics.maxPotentialFid],
+          ['Total Byte Weight', activePageSpeed.metrics.totalByteWeight],
+          ['Network Requests', activePageSpeed.metrics.networkRequests],
+          ['Server Time', activePageSpeed.metrics.serverResponseTime],
+        ]);
+
+        addTitle('Top Performance Opportunities', 15);
+        addBulletList(
+          activePageSpeed.opportunities.slice(0, 6).map((item) => `${item.title}: ${item.displayValue || item.description}`),
+          'No major performance opportunities were returned for this device.'
+        );
+      }
+
+      addTitle('SEO and Indexing', 15);
+      addKeyValueRows([
+        ['Meta title length', siteData.seoQuality.titleLength],
+        ['Meta description length', siteData.seoQuality.descriptionLength],
+        ['Meta robots', siteData.indexing.metaRobots || 'Not set'],
+        ['X-Robots-Tag', siteData.indexing.xRobotsTag || 'Not set'],
+        ['Indexable', siteData.indexing.isIndexable ? 'Yes' : 'No'],
+        ['Canonical', siteData.social.canonical || siteData.url],
+        ['Canonical status', siteData.indexing.canonicalStatus],
+        ['Sitemap detected', siteData.sitemap.detected ? 'Yes' : 'No'],
+        ['Sitemap URL', siteData.sitemap.url || 'Unavailable'],
+        ['Schema blocks', siteData.indexing.schemaCount],
+        ['Schema types', siteData.indexing.schemaTypes.join(', ') || 'None found'],
+        ['Primary H1 count', siteData.headings.h1s.length],
+        ['H2 count', siteData.headings.h2s.length],
+      ]);
+
+      addTitle('Technical Checks', 15);
+      addKeyValueRows([
+        ['HTTPS enabled', siteData.checks.isHttps ? 'Yes' : 'No'],
+        ['Viewport tag', siteData.checks.hasViewport ? 'Present' : 'Missing'],
+        ['Favicon', siteData.checks.hasFavicon ? 'Present' : 'Missing'],
+        ['Compression', siteData.checks.compression || 'Unavailable'],
+        ['Server', siteData.checks.server || 'Unavailable'],
+        ['Cache-Control', siteData.checks.cacheControl || 'Unavailable'],
+        ['Expires header', siteData.checks.expiresHeader || 'Unavailable'],
+        ['ETag', siteData.checks.etag || 'Unavailable'],
+        ['HTTP to HTTPS redirect', siteData.checks.httpToHttpsRedirect === null ? 'Unknown' : siteData.checks.httpToHttpsRedirect ? 'Yes' : 'No'],
+        ['WWW alignment', siteData.checks.hostRedirectAligned === null ? 'Unknown' : siteData.checks.hostRedirectAligned ? 'Aligned' : 'Not aligned'],
+      ]);
+      addBulletList(securityHeaders.map(([label, value]) => `${label}: ${value}`));
+
+      addTitle('Links and Content', 15);
+      addKeyValueRows([
+        ['Word count', siteData.stats.wordCount],
+        ['Reading time', `${siteData.stats.readingTimeMinutes} min`],
+        ['Image count', siteData.stats.imageCount],
+        ['Images without alt', siteData.stats.imagesWithoutAlt],
+        ['Total links', siteData.stats.linkCount],
+        ['Internal links', siteData.stats.internalLinks],
+        ['External links', siteData.stats.externalLinks],
+        ['Internal broken links', siteData.linkHealth.internalBroken],
+        ['External broken links', siteData.linkHealth.externalBroken],
+      ]);
+
+      addTitle('Broken Link Samples', 15);
+      addBulletList(brokenLinkLines.slice(0, 12), 'No broken checked links were found in this scan.');
+
+      addTitle('Hosting and IP', 15);
+      addKeyValueRows([
+        ['IP address', siteData.hosting.ip || 'Unavailable'],
+        ['Country', siteData.hosting.country || siteData.hosting.countryCode || 'Unavailable'],
+        ['Provider', siteData.hosting.org || 'Unavailable'],
+        ['ASN', siteData.hosting.asn || 'Unavailable'],
+        ['Network domain', siteData.hosting.asDomain || 'Unavailable'],
+      ]);
+
+      const filename = `${hostnameLabel.replace(/[^a-z0-9-]+/gi, '-').toLowerCase()}-sitescan-report.pdf`;
+      doc.save(filename);
+    } catch (error) {
+      console.error('PDF export failed', error);
+      window.alert('The PDF export could not be generated in this browser. Please try again.');
+    } finally {
+      setIsDownloadingPdf(false);
+    }
+  };
 
   const renderOverview = () => (
     <div className="space-y-6">
@@ -2458,7 +3303,7 @@ export default function AuditResults({
   return (
     <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
       <div className="rounded-[2rem] border border-gray-100 bg-white p-6 shadow-xl">
-        <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
+        <div className="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-emerald-700">
               <ShieldCheck className="h-3.5 w-3.5" />
@@ -2476,29 +3321,42 @@ export default function AuditResults({
             </div>
           </div>
 
-          <div className="xl:max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Focus Mode</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <FocusFilter label="Everything" value="all" active={findingsFilter === 'all'} count={findings.length} onClick={setFindingsFilter} />
-              <FocusFilter
-                label="Needs Attention"
-                value="issues"
-                active={findingsFilter === 'issues'}
-                count={auditReview.critical.length + auditReview.recommended.length}
-                onClick={setFindingsFilter}
-              />
-              <FocusFilter label="Critical" value="critical" active={findingsFilter === 'critical'} count={auditReview.critical.length} onClick={setFindingsFilter} />
-              <FocusFilter label="Healthy" value="good" active={findingsFilter === 'good'} count={auditReview.good.length} onClick={setFindingsFilter} />
+          <div className="xl:max-w-2xl xl:self-start xl:-mt-1">
+            <div className="flex justify-start xl:justify-end xl:-translate-y-1">
+              <button
+                type="button"
+                onClick={downloadPdfReport}
+                disabled={isDownloadingPdf}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+              >
+                <Download className="h-4 w-4" />
+                {isDownloadingPdf ? 'Preparing PDF...' : 'Download PDF'}
+              </button>
             </div>
-            <p className="mt-3 text-sm text-gray-500">
-              {findingsFilter === 'all'
-                ? 'Showing the full report.'
-                : findingsFilter === 'issues'
-                  ? 'Showing only checks that still need work.'
-                  : findingsFilter === 'critical'
-                    ? 'Showing only the highest-risk issues.'
-                    : 'Showing only the healthy signals from this scan.'}
-            </p>
+            <div className="mt-4 rounded-2xl border border-gray-100 bg-gray-50/80 p-4">
+              <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Focus Mode</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <FocusFilter label="Everything" value="all" active={findingsFilter === 'all'} count={findings.length} onClick={setFindingsFilter} />
+                <FocusFilter
+                  label="Needs Attention"
+                  value="issues"
+                  active={findingsFilter === 'issues'}
+                  count={auditReview.critical.length + auditReview.recommended.length}
+                  onClick={setFindingsFilter}
+                />
+                <FocusFilter label="Critical" value="critical" active={findingsFilter === 'critical'} count={auditReview.critical.length} onClick={setFindingsFilter} />
+                <FocusFilter label="Healthy" value="good" active={findingsFilter === 'good'} count={auditReview.good.length} onClick={setFindingsFilter} />
+              </div>
+              <p className="mt-3 text-sm text-gray-500">
+                {findingsFilter === 'all'
+                  ? 'Showing the full report.'
+                  : findingsFilter === 'issues'
+                    ? 'Showing only checks that still need work.'
+                    : findingsFilter === 'critical'
+                      ? 'Showing only the highest-risk issues.'
+                      : 'Showing only the healthy signals from this scan.'}
+              </p>
+            </div>
           </div>
         </div>
       </div>

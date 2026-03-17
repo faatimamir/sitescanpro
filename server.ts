@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import { existsSync, readFileSync } from 'node:fs';
 import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import { analyzeSite } from './lib/analyze-site.js';
@@ -16,6 +17,9 @@ function isBadUrl(error: unknown) {
 async function startServer() {
   const app = express();
   const PORT = 3000;
+  const publicPath = path.join(process.cwd(), 'public');
+  const adsterraScriptUrl = 'https://pl28932669.effectivegatecpm.com/c3/07/85/c30785c39ea7425699d6423fff302b85.js';
+  const adsterraScriptTag = `    <script src="${adsterraScriptUrl}"></script>\n`;
 
   app.use(express.json({ limit: '1mb' }));
 
@@ -44,6 +48,32 @@ async function startServer() {
   });
 
   if (process.env.NODE_ENV !== 'production') {
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+
+      const requestedPath = decodeURIComponent(req.path);
+      const candidatePaths = [
+        path.join(publicPath, requestedPath, 'index.html'),
+        path.join(publicPath, requestedPath),
+      ];
+
+      for (const candidatePath of candidatePaths) {
+        if (!candidatePath.endsWith('.html') || !existsSync(candidatePath)) continue;
+
+        let html = readFileSync(candidatePath, 'utf8');
+        if (!html.includes(adsterraScriptUrl) && html.includes('</body>')) {
+          html = html.replace('</body>', `${adsterraScriptTag}</body>`);
+        }
+
+        res.type('html').send(html);
+        return;
+      }
+
+      next();
+    });
+
+    app.use(express.static(publicPath));
+
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -51,6 +81,7 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
+    app.use(express.static(publicPath));
     app.use(express.static(distPath));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));

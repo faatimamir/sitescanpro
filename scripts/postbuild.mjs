@@ -16,6 +16,8 @@ cpSync(publicDir, distDir, {
 });
 
 const faviconTag = '    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />\n';
+const adsterraScriptUrl = 'https://pl28932669.effectivegatecpm.com/c3/07/85/c30785c39ea7425699d6423fff302b85.js';
+const adsterraScriptTag = `    <script src="${adsterraScriptUrl}"></script>\n`;
 
 const walkFiles = (dir) => {
   const entries = readdirSync(dir, { withFileTypes: true });
@@ -39,10 +41,17 @@ const walkFiles = (dir) => {
 for (const filePath of walkFiles(distDir)) {
   if (!filePath.endsWith('.html')) continue;
 
-  const html = readFileSync(filePath, 'utf8');
-  if (!html.includes('</head>') || html.includes('rel="icon"')) continue;
+  let html = readFileSync(filePath, 'utf8');
 
-  writeFileSync(filePath, html.replace('</head>', `${faviconTag}</head>`), 'utf8');
+  if (html.includes('</head>') && !html.includes('rel="icon"')) {
+    html = html.replace('</head>', `${faviconTag}</head>`);
+  }
+
+  if (html.includes('</body>') && !html.includes(adsterraScriptUrl)) {
+    html = html.replace('</body>', `${adsterraScriptTag}</body>`);
+  }
+
+  writeFileSync(filePath, html, 'utf8');
 }
 
 const bingVerification = process.env.BING_VERIFICATION_CONTENT?.trim();

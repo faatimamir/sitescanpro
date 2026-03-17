@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact SiteScan Pro</title>
+    <meta
+      name="description"
+      content="Contact SiteScan Pro for questions about website audits, technical SEO reports, outreach, or using the platform."
+    />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://sitescanpro-six.vercel.app/contact/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Contact SiteScan Pro" />
+    <meta
+      property="og:description"
+      content="Reach SiteScan Pro for website audit questions, technical SEO support, or report-related follow-up."
+    />
+    <meta property="og:url" content="https://sitescanpro-six.vercel.app/contact/" />
+    <meta property="og:image" content="https://sitescanpro-six.vercel.app/og-image.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Contact SiteScan Pro" />
+    <meta
+      name="twitter:description"
+      content="Reach SiteScan Pro for website audit questions, technical SEO support, or report-related follow-up."
+    />
+    <meta name="twitter:image" content="https://sitescanpro-six.vercel.app/og-image.svg" />
+    <link rel="stylesheet" href="/landing.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <a class="brand" href="/">
+            <span class="brand-badge">S</span>
+            <span>SiteScan<span class="brand-accent">Pro</span></span>
+          </a>
+          <nav class="nav-links">
+            <a href="/">Main Tool</a>
+            <a href="/resources/">Resources</a>
+            <a href="/website-audit-tool/">Website Audit</a>
+          </nav>
+        </div>
+      </header>
+
+      <main class="container hero">
+        <section class="hero-grid">
+          <article class="card hero-copy">
+            <div class="breadcrumb">
+              <a href="/">Home</a>
+              <span>/</span>
+              <span>Contact</span>
+            </div>
+            <p class="eyebrow">Contact</p>
+            <h1>Contact <span class="hero-accent">SiteScan Pro</span></h1>
+            <p>
+              If you have questions about audits, reports, technical SEO findings, or using the platform, you can reach us directly by email.
+            </p>
+            <div class="actions">
+              <a class="button button-primary" href="mailto:get@sitescanpro.org">Email SiteScan Pro</a>
+              <a class="button button-secondary" href="/free-audit/">Open free audit</a>
+            </div>
+          </article>
+
+          <aside class="card hero-side">
+            <div class="metric-list">
+              <div class="metric">
+                <strong>Official email</strong>
+                <span id="contact-email">get@sitescanpro.org</span>
+              </div>
+              <div class="metric">
+                <strong>Fast copy</strong>
+                <span>Use the copy button below if you want to paste the address into your email client.</span>
+              </div>
+              <div class="metric">
+                <strong>Useful for</strong>
+                <span>Report questions, business inquiries, outreach follow-up, or feedback about SiteScan Pro.</span>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <section class="section split">
+          <article class="card panel">
+            <p class="eyebrow">Copy email</p>
+            <h2>Use this address</h2>
+            <div class="copy-card">
+              <code id="contact-email-code">get@sitescanpro.org</code>
+              <button id="copy-email-button" class="button button-primary copy-button" type="button">Copy email</button>
+            </div>
+            <p id="copy-email-status" class="copy-status" aria-live="polite">Click the button to copy the email address.</p>
+          </article>
+
+          <article class="card panel">
+            <p class="eyebrow">Before you write</p>
+            <h2>What to include</h2>
+            <ul class="list">
+              <li>Your website URL</li>
+              <li>The page or report you are asking about</li>
+              <li>Any question about performance, SEO, indexing, or broken links</li>
+              <li>If relevant, the best email to reply to</li>
+            </ul>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const copyButton = document.getElementById('copy-email-button');
+      const copyStatus = document.getElementById('copy-email-status');
+      const email = 'get@sitescanpro.org';
+
+      if (copyButton) {
+        copyButton.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(email);
+            if (copyStatus) {
+              copyStatus.textContent = 'Email copied. You can paste it anywhere.';
+            }
+          } catch {
+            if (copyStatus) {
+              copyStatus.textContent = 'Copy did not work automatically. Please copy the email manually.';
+            }
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

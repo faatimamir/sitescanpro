@@ -238,6 +238,44 @@ a {
   color: #475569;
 }
 
+.copy-card {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 22px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+}
+
+.copy-card code {
+  flex: 1 1 260px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 54px;
+  padding: 0 18px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #dbe3ec;
+  color: #0f172a;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.copy-button {
+  border: 0;
+  cursor: pointer;
+}
+
+.copy-status {
+  margin-top: 14px;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .prose p,
 .prose ul,
 .prose ol {
