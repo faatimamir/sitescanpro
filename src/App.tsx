@@ -108,9 +108,19 @@ const resourcePages = [
     description: 'A simple guide for getting a new site discovered, crawled, and indexed more reliably.',
   },
   {
+    title: 'Website Audit Checklist for Small Business Sites',
+    href: '/resources/website-audit-checklist-small-business/',
+    description: 'A practical checklist for small business sites that need quick wins in SEO, speed, trust, and visibility.',
+  },
+  {
     title: 'How to Find and Fix Broken Links',
     href: '/resources/fix-broken-links/',
     description: 'A plain-English guide to prioritizing broken links, redirects, and restricted social URLs.',
+  },
+  {
+    title: 'How to Choose a Website Audit Tool',
+    href: '/resources/how-to-choose-a-website-audit-tool/',
+    description: 'A buyer-friendly guide to choosing a website audit tool without getting lost in enterprise-level features.',
   },
   {
     title: 'Why Sitemap.xml Matters for Small Websites',

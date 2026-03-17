@@ -1,0 +1,40 @@
+# SiteScanPro Full Guide
+
+SiteScanPro is a website audit tool built for small websites, lean teams, founders, marketers, and developers who want clear technical feedback without using enterprise SEO software.
+
+What the tool covers:
+- Technical SEO basics
+- Indexing and crawlability
+- Metadata and heading structure
+- Broken links and redirect review
+- Core Web Vitals and performance
+- Social/share metadata
+- HTTPS and technical trust signals
+
+Who it helps:
+- Small business website owners
+- Marketing teams
+- SEO beginners
+- Developers checking site health
+- Founders preparing a site for growth
+
+Main pages:
+- Home: https://sitescanpro-six.vercel.app/
+- Website audit tool: https://sitescanpro-six.vercel.app/website-audit-tool/
+- Technical SEO checker: https://sitescanpro-six.vercel.app/technical-seo-checker/
+- Broken link checker: https://sitescanpro-six.vercel.app/broken-link-checker/
+- Website performance audit: https://sitescanpro-six.vercel.app/website-performance-audit/
+
+Educational resources:
+- Resources hub: https://sitescanpro-six.vercel.app/resources/
+- Technical SEO checklist for small websites: https://sitescanpro-six.vercel.app/resources/technical-seo-checklist/
+- How to get a website indexed on Google: https://sitescanpro-six.vercel.app/resources/get-indexed-on-google/
+- Website audit checklist for small business sites: https://sitescanpro-six.vercel.app/resources/website-audit-checklist-small-business/
+- How to find and fix broken links: https://sitescanpro-six.vercel.app/resources/fix-broken-links/
+- How to choose a website audit tool: https://sitescanpro-six.vercel.app/resources/how-to-choose-a-website-audit-tool/
+- Why sitemap.xml matters for small websites: https://sitescanpro-six.vercel.app/resources/why-sitemap-matters/
+- How to improve Core Web Vitals: https://sitescanpro-six.vercel.app/resources/improve-core-web-vitals/
+- How to fix a slow website: https://sitescanpro-six.vercel.app/resources/how-to-fix-slow-website/
+
+Short product summary:
+SiteScanPro scans any public URL and explains what is healthy, what needs work, and what should be fixed first across technical SEO, performance, metadata, links, and indexing.
