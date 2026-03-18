@@ -12,6 +12,7 @@ Key pages:
 - Resources hub: https://sitescanpro-six.vercel.app/resources/
 
 Helpful guides:
+- How to get your website seen on Google in 2026: https://sitescanpro-six.vercel.app/resources/how-to-get-seen-on-google-2026/
 - How to get a website indexed on Google: https://sitescanpro-six.vercel.app/resources/get-indexed-on-google/
 - Website audit checklist for small business sites: https://sitescanpro-six.vercel.app/resources/website-audit-checklist-small-business/
 - How to choose a website audit tool: https://sitescanpro-six.vercel.app/resources/how-to-choose-a-website-audit-tool/

@@ -104,6 +104,11 @@ const landingPages = [
 
 const resourcePages = [
   {
+    title: 'How to Get Your Website Seen on Google in 2026',
+    href: '/resources/how-to-get-seen-on-google-2026/',
+    description: 'A March 18, 2026 guide based on official Google Search Central advice for indexing, internal links, Search Console, and AI search visibility.',
+  },
+  {
     title: 'Technical SEO Checklist for Small Websites',
     href: '/resources/technical-seo-checklist/',
     description: 'A practical checklist for canonicals, robots, sitemap, metadata, indexing, and structured data basics.',

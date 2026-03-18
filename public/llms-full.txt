@@ -27,6 +27,7 @@ Main pages:
 
 Educational resources:
 - Resources hub: https://sitescanpro-six.vercel.app/resources/
+- How to get your website seen on Google in 2026: https://sitescanpro-six.vercel.app/resources/how-to-get-seen-on-google-2026/
 - Technical SEO checklist for small websites: https://sitescanpro-six.vercel.app/resources/technical-seo-checklist/
 - How to get a website indexed on Google: https://sitescanpro-six.vercel.app/resources/get-indexed-on-google/
 - Website audit checklist for small business sites: https://sitescanpro-six.vercel.app/resources/website-audit-checklist-small-business/
