@@ -3470,7 +3470,7 @@ export default function AuditResults({
         {activeTab === 'social' && renderSocial()}
       </motion.div>
 
-      <SponsoredAdBlock description="Extra website-growth offers placed at the end of the report so the main audit stays easy to read." />
+      {/* <SponsoredAdBlock description="Extra website-growth offers placed at the end of the report so the main audit stays easy to read." /> */}
     </motion.div>
   );
 }
