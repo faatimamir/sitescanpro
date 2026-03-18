@@ -1151,6 +1151,47 @@ export default function AuditResults({
         return normalized || fallback;
       };
 
+      const truncateMiddle = (value: string | number | boolean | null | undefined, maxLength = 110, fallback = 'Unavailable') => {
+        const normalized = safeText(value, fallback);
+        if (normalized.length <= maxLength) return normalized;
+        const visible = Math.max(16, maxLength - 3);
+        const leading = Math.ceil(visible / 2);
+        const trailing = Math.floor(visible / 2);
+        return `${normalized.slice(0, leading)}...${normalized.slice(-trailing)}`;
+      };
+
+      const clampPdfLines = (lines: string[], maxLines: number) => {
+        if (lines.length <= maxLines) return lines;
+        const trimmed = lines.slice(0, maxLines);
+        const lastLine = trimmed[maxLines - 1] || '';
+        const shortened = lastLine.length > 3 ? lastLine.slice(0, Math.max(0, lastLine.length - 3)).trimEnd() : lastLine.trimEnd();
+        trimmed[maxLines - 1] = `${shortened}...`;
+        return trimmed;
+      };
+
+      const wrapPdfLines = (
+        value: string | number | boolean | null | undefined,
+        maxWidth: number,
+        options?: { fallback?: string; maxLines?: number }
+      ) => {
+        const lines = doc.splitTextToSize(safeText(value, options?.fallback), maxWidth).map((line) => String(line));
+        return typeof options?.maxLines === 'number' ? clampPdfLines(lines, options.maxLines) : lines;
+      };
+
+      const drawContainedImage = (dataUrl: string, format: 'JPEG' | 'WEBP' | 'PNG', x: number, y: number, width: number, height: number) => {
+        try {
+          const properties = doc.getImageProperties(dataUrl);
+          const scale = Math.min(width / properties.width, height / properties.height);
+          const drawWidth = properties.width * scale;
+          const drawHeight = properties.height * scale;
+          const offsetX = x + (width - drawWidth) / 2;
+          const offsetY = y + (height - drawHeight) / 2;
+          doc.addImage(dataUrl, format, offsetX, offsetY, drawWidth, drawHeight);
+        } catch {
+          doc.addImage(dataUrl, format, x, y, width, height);
+        }
+      };
+
       const loadImageAsDataUrl = async (imageUrl?: string) => {
         if (!imageUrl) return null;
 
@@ -1233,11 +1274,11 @@ export default function AuditResults({
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(10);
         doc.setTextColor(...palette.text);
-        doc.text(hostnameLabel, pageWidth - marginX, 34, { align: 'right' });
+        doc.text(truncateMiddle(hostnameLabel, 40, hostnameLabel), pageWidth - marginX, 34, { align: 'right' });
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(9);
         doc.setTextColor(...palette.muted);
-        doc.text(safeText(getReadableUrl(siteData.url)), pageWidth - marginX, 50, { align: 'right' });
+        doc.text(truncateMiddle(getReadableUrl(siteData.url), 52), pageWidth - marginX, 50, { align: 'right' });
         cursorY = 82;
       };
 
@@ -1285,7 +1326,7 @@ export default function AuditResults({
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(10.5);
         doc.setTextColor(...palette.muted);
-        const lines = doc.splitTextToSize(safeText(text), contentWidth - 28);
+        const lines = wrapPdfLines(text, contentWidth - 28, { maxLines: 3 });
         doc.text(lines, marginX + 14, cursorY + 24);
         cursorY += 74;
       };
@@ -1297,7 +1338,7 @@ export default function AuditResults({
         }
 
         items.forEach((item, index) => {
-          const lines = doc.splitTextToSize(safeText(item), contentWidth - 68);
+          const lines = wrapPdfLines(item, contentWidth - 68, { maxLines: 6 });
           const height = Math.max(64, 28 + lines.length * 12);
           ensureSpace(height + 10);
           const toneFill = getToneFill(tone);
@@ -1336,19 +1377,22 @@ export default function AuditResults({
 
         const gap = 12;
         const cardWidth = (contentWidth - gap * (columns - 1)) / columns;
+        const labelMaxLines = columns === 4 ? 2 : 3;
+        const valueMaxLines = columns === 4 ? 2 : 4;
+        const noteMaxLines = columns === 4 ? 3 : 4;
 
         for (let index = 0; index < items.length; index += columns) {
           const row = items.slice(index, index + columns);
           const measurements = row.map((item) => {
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(9);
-            const labelLines = doc.splitTextToSize(safeText(item.label), cardWidth - 24);
+            const labelLines = wrapPdfLines(item.label, cardWidth - 24, { maxLines: labelMaxLines });
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(18);
-            const valueLines = doc.splitTextToSize(safeText(item.value), cardWidth - 24);
+            const valueLines = wrapPdfLines(item.value, cardWidth - 24, { maxLines: valueMaxLines });
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(9.5);
-            const noteLines = item.note ? doc.splitTextToSize(safeText(item.note), cardWidth - 24) : [];
+            const noteLines = item.note ? wrapPdfLines(item.note, cardWidth - 24, { maxLines: noteMaxLines }) : [];
             return Math.max(78, 20 + labelLines.length * 10 + 10 + valueLines.length * 18 + (noteLines.length ? 10 + noteLines.length * 11 : 0) + 16);
           });
 
@@ -1368,14 +1412,14 @@ export default function AuditResults({
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(9);
             doc.setTextColor(...palette.muted);
-            const labelLines = doc.splitTextToSize(safeText(item.label), cardWidth - 24);
+            const labelLines = wrapPdfLines(item.label, cardWidth - 24, { maxLines: labelMaxLines });
             doc.text(labelLines, x + 14, innerY);
             innerY += labelLines.length * 10 + 10;
 
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(18);
             doc.setTextColor(...palette.ink);
-            const valueLines = doc.splitTextToSize(safeText(item.value), cardWidth - 24);
+            const valueLines = wrapPdfLines(item.value, cardWidth - 24, { maxLines: valueMaxLines });
             doc.text(valueLines, x + 14, innerY);
             innerY += valueLines.length * 18;
 
@@ -1384,7 +1428,7 @@ export default function AuditResults({
               doc.setFont('helvetica', 'normal');
               doc.setFontSize(9.5);
               doc.setTextColor(...palette.muted);
-              const noteLines = doc.splitTextToSize(safeText(item.note), cardWidth - 24);
+              const noteLines = wrapPdfLines(item.note, cardWidth - 24, { maxLines: noteMaxLines });
               doc.text(noteLines, x + 14, innerY);
             }
           });
@@ -1395,7 +1439,7 @@ export default function AuditResults({
 
       const brokenLinkLines = brokenLinkSamples.map((item) => {
         const status = typeof item.status === 'number' ? String(item.status) : item.status;
-        return `${item.type.toUpperCase()} ${status} - ${item.url}`;
+        return `${item.type.toUpperCase()} ${status} - ${truncateMiddle(item.url, 105, item.url)}`;
       });
 
       const securityHeaders = [
@@ -1493,7 +1537,7 @@ export default function AuditResults({
       doc.setTextColor(...palette.muted);
       doc.text('PAGE PREVIEW', previewX + 18, previewY + 22);
       if (previewImageData) {
-        doc.addImage(previewImageData, previewFormat, previewX + 14, previewY + 34, previewWidth - 28, previewHeight - 50);
+        drawContainedImage(previewImageData, previewFormat, previewX + 14, previewY + 34, previewWidth - 28, previewHeight - 50);
       } else {
         doc.setFillColor(...palette.slateSoft);
         doc.roundedRect(previewX + 14, previewY + 34, previewWidth - 28, previewHeight - 50, 16, 16, 'F');
@@ -1514,10 +1558,10 @@ export default function AuditResults({
       doc.setFontSize(10.5);
       doc.setTextColor(...palette.text);
       const linkLines = [
-        `Website: ${websiteUrl}`,
+        `Website: ${truncateMiddle(websiteUrl, 60, websiteUrl)}`,
         `Email: ${officialEmail}`,
-        `Free audit: ${followUpUrl}`,
-        `Resources: ${resourcesUrl}`,
+        `Free audit: ${truncateMiddle(followUpUrl, 60, followUpUrl)}`,
+        `Resources: ${truncateMiddle(resourcesUrl, 60, resourcesUrl)}`,
       ];
       linkLines.forEach((line, index) => {
         doc.text(line, marginX + 36, 428 + index * 18);

@@ -558,8 +558,6 @@ export default function App() {
             <a href="/resources/" className="hover:text-emerald-600 transition-colors">Resources</a>
             <a href="/contact/" className="hover:text-emerald-600 transition-colors">Contact</a>
             <a href="/terms-of-service/" className="hover:text-emerald-600 transition-colors">Terms</a>
-            <a href="/sitemap.xml" className="hover:text-emerald-600 transition-colors">Sitemap</a>
-            <a href="/robots.txt" className="hover:text-emerald-600 transition-colors">Robots</a>
             <a href="#faq" className="hover:text-emerald-600 transition-colors">FAQ</a>
           </div>
           <div className="mt-5 flex justify-center">
