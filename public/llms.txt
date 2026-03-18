@@ -2,21 +2,21 @@
 
 > SiteScanPro is a website audit tool for small websites. It helps users review technical SEO, indexing signals, broken links, metadata, Core Web Vitals, and website health in plain English.
 
-Primary URL: https://sitescanpro-six.vercel.app/
+Primary URL: https://www.sitescanpro.org/
 
 Key pages:
-- Website audit tool: https://sitescanpro-six.vercel.app/website-audit-tool/
-- Technical SEO checker: https://sitescanpro-six.vercel.app/technical-seo-checker/
-- Broken link checker: https://sitescanpro-six.vercel.app/broken-link-checker/
-- Website performance audit: https://sitescanpro-six.vercel.app/website-performance-audit/
-- Resources hub: https://sitescanpro-six.vercel.app/resources/
+- Website audit tool: https://www.sitescanpro.org/website-audit-tool/
+- Technical SEO checker: https://www.sitescanpro.org/technical-seo-checker/
+- Broken link checker: https://www.sitescanpro.org/broken-link-checker/
+- Website performance audit: https://www.sitescanpro.org/website-performance-audit/
+- Resources hub: https://www.sitescanpro.org/resources/
 
 Helpful guides:
-- How to get your website seen on Google in 2026: https://sitescanpro-six.vercel.app/resources/how-to-get-seen-on-google-2026/
-- How to get a website indexed on Google: https://sitescanpro-six.vercel.app/resources/get-indexed-on-google/
-- Website audit checklist for small business sites: https://sitescanpro-six.vercel.app/resources/website-audit-checklist-small-business/
-- How to choose a website audit tool: https://sitescanpro-six.vercel.app/resources/how-to-choose-a-website-audit-tool/
-- Why sitemap.xml matters for small websites: https://sitescanpro-six.vercel.app/resources/why-sitemap-matters/
-- How to fix a slow website: https://sitescanpro-six.vercel.app/resources/how-to-fix-slow-website/
+- How to get your website seen on Google in 2026: https://www.sitescanpro.org/resources/how-to-get-seen-on-google-2026/
+- How to get a website indexed on Google: https://www.sitescanpro.org/resources/get-indexed-on-google/
+- Website audit checklist for small business sites: https://www.sitescanpro.org/resources/website-audit-checklist-small-business/
+- How to choose a website audit tool: https://www.sitescanpro.org/resources/how-to-choose-a-website-audit-tool/
+- Why sitemap.xml matters for small websites: https://www.sitescanpro.org/resources/why-sitemap-matters/
+- How to fix a slow website: https://www.sitescanpro.org/resources/how-to-fix-slow-website/
 
-Full guide: https://sitescanpro-six.vercel.app/llms-full.txt
+Full guide: https://www.sitescanpro.org/llms-full.txt
