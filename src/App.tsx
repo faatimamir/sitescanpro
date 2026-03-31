@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertCircle, ArrowRight, Globe, Loader2, ShieldCheck, Zap } from 'lucide-react';
+import { AlertCircle, ArrowRight, ExternalLink, Globe, Loader2, Search, ShieldCheck, Zap } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import SponsoredAdBlock from './SponsoredAdBlock.tsx';
 import type { SiteData, TabType } from './types.ts';
@@ -156,10 +156,32 @@ const resourcePages = [
   },
 ];
 
+const scanWaitTips = [
+  {
+    title: 'Visibility starts with indexability',
+    description: 'Make sure important pages are crawlable, internally linked, and not blocked by weak canonical or noindex setup.',
+    href: '/resources/get-indexed-on-google/',
+    cta: 'Check more',
+  },
+  {
+    title: 'Sitemaps help discovery',
+    description: 'A clean sitemap and solid internal links help Google find important URLs faster, especially on small sites.',
+    href: '/resources/why-sitemap-matters/',
+    cta: 'Read sitemap guide',
+  },
+  {
+    title: 'Technical SEO basics compound',
+    description: 'Small fixes like headings, metadata, canonicals, and security headers often improve trust and visibility together.',
+    href: '/resources/technical-seo-checklist/',
+    cta: 'Open checklist',
+  },
+];
+
 export default function App() {
   const [url, setUrl] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isLoadingEnrichment, setIsLoadingEnrichment] = useState(false);
+  const [waitTipIndex, setWaitTipIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState('');
   const [siteData, setSiteData] = useState<SiteData | null>(null);
@@ -183,6 +205,21 @@ export default function App() {
       enrichmentAbortRef.current?.abort();
     };
   }, []);
+
+  React.useEffect(() => {
+    if (!isAnalyzing) {
+      setWaitTipIndex(0);
+      return;
+    }
+
+    const intervalId = window.setInterval(() => {
+      setWaitTipIndex((current) => (current + 1) % scanWaitTips.length);
+    }, 3500);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [isAnalyzing]);
 
   const calculateScore = (data: SiteData) => {
     if (data.pageSpeed.desktop) return data.pageSpeed.desktop.performance;
@@ -372,6 +409,8 @@ export default function App() {
     }
   };
 
+  const currentScanTip = scanWaitTips[waitTipIndex];
+
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#1A1A1A] font-sans selection:bg-emerald-100 selection:text-emerald-900">
       <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-200">
@@ -469,19 +508,67 @@ export default function App() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className="max-w-2xl mx-auto bg-white p-8 rounded-3xl shadow-2xl border border-gray-100 text-center"
+              className="max-w-4xl mx-auto rounded-3xl border border-gray-100 bg-white p-8 shadow-2xl"
             >
-              <div className="mb-6 relative inline-block">
-                <div className="w-20 h-20 border-4 border-emerald-100 border-t-emerald-600 rounded-full animate-spin" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <Zap className="text-emerald-600 w-8 h-8" />
+              <div className="grid gap-8 lg:grid-cols-[1.25fr_0.95fr] lg:items-center">
+                <div className="text-center lg:text-left">
+                  <div className="mb-6 relative inline-block">
+                    <div className="w-20 h-20 border-4 border-emerald-100 border-t-emerald-600 rounded-full animate-spin" />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <Zap className="text-emerald-600 w-8 h-8" />
+                    </div>
+                  </div>
+                  <p className="text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">While we scan</p>
+                  <h3 className="mt-3 text-2xl font-bold text-gray-900">{status}</h3>
+                  <div className="mt-5 w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+                    <motion.div className="bg-emerald-600 h-full" initial={{ width: 0 }} animate={{ width: `${progress}%` }} />
+                  </div>
+                  <p className="mt-4 text-sm text-gray-500">We are checking crawlability, metadata, visibility signals, links, and technical details.</p>
+                </div>
+
+                <div className="rounded-[2rem] border border-emerald-100 bg-emerald-50/60 p-6">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-white text-emerald-600 shadow-sm">
+                      <Search className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">Visibility Tip</p>
+                      <h4 className="mt-2 text-xl font-bold text-gray-900">{currentScanTip.title}</h4>
+                      <p className="mt-3 text-sm leading-7 text-gray-600">{currentScanTip.description}</p>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <a
+                      href={currentScanTip.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700"
+                    >
+                      {currentScanTip.cta}
+                      <ExternalLink className="h-4 w-4" />
+                    </a>
+                    <a
+                      href="/resources/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
+                    >
+                      More resources
+                      <ArrowRight className="h-4 w-4" />
+                    </a>
+                  </div>
+
+                  <div className="mt-5 flex items-center gap-2">
+                    {scanWaitTips.map((tip, index) => (
+                      <span
+                        key={tip.href}
+                        className={index === waitTipIndex ? 'h-2.5 w-6 rounded-full bg-emerald-600' : 'h-2.5 w-2.5 rounded-full bg-emerald-200'}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
-              <h3 className="text-xl font-bold mb-2">{status}</h3>
-              <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden mb-4">
-                <motion.div className="bg-emerald-600 h-full" initial={{ width: 0 }} animate={{ width: `${progress}%` }} />
-              </div>
-              <p className="text-gray-400 text-sm">We are checking every technical detail of your page.</p>
             </motion.div>
           )}
         </AnimatePresence>

@@ -1514,22 +1514,94 @@ export default function AuditResults({
           ? 'WEBP'
           : 'PNG';
 
+      const coverPanelX = marginX + 16;
+      const coverPanelY = 42;
+      const coverPanelWidth = contentWidth - 32;
+      const coverPadding = 28;
+      const previewWidth = 210;
+      const previewHeight = 188;
+      const previewX = pageWidth - marginX - coverPadding - previewWidth;
+      const previewY = 126;
+      const leftColumnX = marginX + coverPadding;
+      const leftColumnWidth = previewX - leftColumnX - 24;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(26);
+      const coverTitleLines = wrapPdfLines('Website Audit Report', leftColumnWidth, { maxLines: 2 });
+      const coverTitleHeight = coverTitleLines.length * 28;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(11);
+      const coverIntro = wrapPdfLines(
+        'A cleaner executive summary of the most important technical, SEO, performance, and trust signals from the current scan.',
+        leftColumnWidth,
+        { maxLines: 4 }
+      );
+      const coverIntroHeight = coverIntro.length * 14;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(20);
+      const preparedHostLines = wrapPdfLines(hostnameLabel, leftColumnWidth, { maxLines: 2 });
+      const preparedHostHeight = preparedHostLines.length * 22;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10.5);
+      const scannedUrlLines = wrapPdfLines(`Scanned URL: ${safeText(getReadableUrl(siteData.url))}`, leftColumnWidth, { maxLines: 2 });
+      const scannedUrlHeight = scannedUrlLines.length * 13;
+
+      const preparedBlockY = 154 + coverTitleHeight + 8 + coverIntroHeight + 30;
+      const detailsCardY = preparedBlockY + 70 + preparedHostHeight + scannedUrlHeight;
+      const detailsCardHeight = 92;
+      const detailsCardWidth = leftColumnWidth;
+
+      const linkCardY = Math.max(detailsCardY + detailsCardHeight, previewY + previewHeight) + 24;
+      const linkCardWidth = 262;
+      const noteCardWidth = contentWidth - coverPadding * 2 - linkCardWidth - 18;
+      const noteCardX = leftColumnX + linkCardWidth + 18;
+      const linkCardX = leftColumnX;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10.5);
+      const linkLineSets = [
+        wrapPdfLines(`Website: ${truncateMiddle(websiteUrl, 54, websiteUrl)}`, linkCardWidth - 32, { maxLines: 2 }),
+        wrapPdfLines(`Email: ${officialEmail}`, linkCardWidth - 32, { maxLines: 2 }),
+        wrapPdfLines(`Free audit: ${truncateMiddle(followUpUrl, 54, followUpUrl)}`, linkCardWidth - 32, { maxLines: 2 }),
+        wrapPdfLines(`Resources: ${truncateMiddle(resourcesUrl, 54, resourcesUrl)}`, linkCardWidth - 32, { maxLines: 2 }),
+      ];
+      const linkCardHeight = Math.max(
+        122,
+        34 +
+          linkLineSets.reduce((sum, lines, index) => {
+            const blockHeight = lines.length * 13;
+            return sum + blockHeight + (index === linkLineSets.length - 1 ? 0 : 8);
+          }, 0) +
+          16
+      );
+
+      const sharingNoteLines = wrapPdfLines(
+        'This report is safe to share with clients or prospects. Readers can use the website, the free audit link, or email get@sitescanpro.org for follow-up.',
+        noteCardWidth - 32,
+        { maxLines: 6 }
+      );
+      const noteCardHeight = Math.max(122, 34 + sharingNoteLines.length * 13 + 18);
+      const coverPanelHeight = linkCardY + Math.max(linkCardHeight, noteCardHeight) - coverPanelY + 18;
+
       doc.setFillColor(250, 251, 252);
       doc.rect(0, 0, pageWidth, pageHeight, 'F');
       doc.setDrawColor(...palette.border);
       doc.roundedRect(marginX, 26, contentWidth, pageHeight - 62, 28, 28, 'S');
       doc.setFillColor(247, 250, 252);
-      doc.roundedRect(marginX + 16, 42, contentWidth - 32, 312, 28, 28, 'F');
+      doc.roundedRect(coverPanelX, coverPanelY, coverPanelWidth, coverPanelHeight, 28, 28, 'F');
 
-      drawLogoMark(marginX + 28, 62, 42);
+      drawLogoMark(leftColumnX, 62, 42);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(16);
       doc.setTextColor(...palette.ink);
-      doc.text('SiteScan Pro', marginX + 84, 86);
+      doc.text('SiteScan Pro', leftColumnX + 56, 86);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(10);
       doc.setTextColor(...palette.muted);
-      doc.text('Client-ready website audit report', marginX + 84, 102);
+      doc.text('Client-ready website audit report', leftColumnX + 56, 102);
 
       doc.setFillColor(236, 253, 245);
       doc.roundedRect(pageWidth - marginX - 150, 62, 122, 26, 13, 13, 'F');
@@ -1539,50 +1611,41 @@ export default function AuditResults({
       doc.text('PREMIUM PDF REPORT', pageWidth - marginX - 89, 78, { align: 'center' });
 
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(30);
+      doc.setFontSize(26);
       doc.setTextColor(...palette.ink);
-      doc.text('Website Audit Report', marginX + 28, 152);
+      doc.text(coverTitleLines, leftColumnX, 154);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(11);
       doc.setTextColor(...palette.muted);
-      const coverIntro = doc.splitTextToSize(
-        'A cleaner executive summary of the most important technical, SEO, performance, and trust signals from the current scan.',
-        250
-      );
-      doc.text(coverIntro, marginX + 28, 178);
+      doc.text(coverIntro, leftColumnX, 154 + coverTitleHeight + 8);
 
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(10);
       doc.setTextColor(...palette.text);
-      doc.text('Prepared for', marginX + 28, 236);
+      doc.text('Prepared for', leftColumnX, preparedBlockY);
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(18);
+      doc.setFontSize(20);
       doc.setTextColor(...palette.ink);
-      doc.text(hostnameLabel, marginX + 28, 260);
+      doc.text(preparedHostLines, leftColumnX, preparedBlockY + 24);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(10.5);
       doc.setTextColor(...palette.muted);
-      const scannedUrlLines = doc.splitTextToSize(`Scanned URL: ${safeText(getReadableUrl(siteData.url))}`, 250);
-      doc.text(scannedUrlLines, marginX + 28, 284);
+      doc.text(scannedUrlLines, leftColumnX, preparedBlockY + 24 + preparedHostHeight + 12);
 
       doc.setFillColor(255, 255, 255);
       doc.setDrawColor(...palette.border);
-      doc.roundedRect(marginX + 28, 312, 250, 78, 18, 18, 'FD');
+      doc.roundedRect(leftColumnX, detailsCardY, detailsCardWidth, detailsCardHeight, 18, 18, 'FD');
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(9);
       doc.setTextColor(...palette.muted);
-      doc.text('REPORT DETAILS', marginX + 44, 334);
+      doc.text('REPORT DETAILS', leftColumnX + 16, detailsCardY + 22);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(10.5);
       doc.setTextColor(...palette.text);
-      doc.text(`Generated: ${safeText(new Date().toLocaleString())}`, marginX + 44, 355);
-      doc.text(`Website: ${websiteUrl}`, marginX + 44, 372);
-      doc.text(`Contact: ${officialEmail}`, marginX + 44, 389);
+      doc.text(`Generated: ${safeText(new Date().toLocaleString())}`, leftColumnX + 16, detailsCardY + 46);
+      doc.text(truncateMiddle(`Website: ${websiteUrl}`, 52, `Website: ${websiteUrl}`), leftColumnX + 16, detailsCardY + 64);
+      doc.text(`Contact: ${officialEmail}`, leftColumnX + 16, detailsCardY + 82);
 
-      const previewX = pageWidth - marginX - 250;
-      const previewY = 118;
-      const previewWidth = 222;
-      const previewHeight = 214;
       doc.setFillColor(255, 255, 255);
       doc.setDrawColor(...palette.border);
       doc.roundedRect(previewX, previewY, previewWidth, previewHeight, 22, 22, 'FD');
@@ -1601,37 +1664,33 @@ export default function AuditResults({
         doc.text('Preview unavailable', previewX + previewWidth / 2, previewY + previewHeight / 2, { align: 'center' });
       }
 
-      doc.setFillColor(...palette.emeraldSoft);
+      doc.setFillColor(255, 255, 255);
       doc.setDrawColor(...palette.border);
-      doc.roundedRect(marginX + 16, 378, contentWidth - 32, 132, 24, 24, 'FD');
+      doc.roundedRect(linkCardX, linkCardY, linkCardWidth, linkCardHeight, 20, 20, 'FD');
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(10);
       doc.setTextColor(...palette.emerald);
-      doc.text('REPORT LINKS', marginX + 36, 402);
+      doc.text('REPORT LINKS', linkCardX + 16, linkCardY + 24);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(10.5);
       doc.setTextColor(...palette.text);
-      const linkLines = [
-        `Website: ${truncateMiddle(websiteUrl, 60, websiteUrl)}`,
-        `Email: ${officialEmail}`,
-        `Free audit: ${truncateMiddle(followUpUrl, 60, followUpUrl)}`,
-        `Resources: ${truncateMiddle(resourcesUrl, 60, resourcesUrl)}`,
-      ];
-      linkLines.forEach((line, index) => {
-        doc.text(line, marginX + 36, 428 + index * 18);
+      let linkCursorY = linkCardY + 48;
+      linkLineSets.forEach((lines) => {
+        doc.text(lines, linkCardX + 16, linkCursorY);
+        linkCursorY += lines.length * 13 + 8;
       });
+
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(...palette.border);
+      doc.roundedRect(noteCardX, linkCardY, noteCardWidth, noteCardHeight, 20, 20, 'FD');
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(10);
       doc.setTextColor(...palette.ink);
-      doc.text('Sharing note', pageWidth - marginX - 180, 402);
+      doc.text('SHARING NOTE', noteCardX + 16, linkCardY + 24);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(10.5);
       doc.setTextColor(...palette.muted);
-      const sharingNote = doc.splitTextToSize(
-        'This report is safe to share with clients or prospects. Readers can use the website, the free audit link, or email get@sitescanpro.org for follow-up.',
-        160
-      );
-      doc.text(sharingNote, pageWidth - marginX - 180, 420);
+      doc.text(sharingNoteLines, noteCardX + 16, linkCardY + 48);
 
       const summaryNarrative =
         auditReview.critical.length > 0
@@ -1640,7 +1699,7 @@ export default function AuditResults({
             ? `No critical blockers stood out, but there are ${auditReview.recommended.length} follow-up item${auditReview.recommended.length === 1 ? '' : 's'} worth improving next.`
             : 'The scan looks healthy overall, with no major issues detected in the current snapshot.';
 
-      cursorY = 542;
+      cursorY = coverPanelY + coverPanelHeight + 28;
 
       addMetricGrid(
         [
@@ -3579,7 +3638,7 @@ export default function AuditResults({
         {activeTab === 'social' && renderSocial()}
       </motion.div>
 
-      <SponsoredAdBlock description="Extra website-growth offers are placed at the very end of the report so the audit stays useful and easy to scan first." />
+      {/* <SponsoredAdBlock description="Extra website-growth offers are placed at the very end of the report so the audit stays useful and easy to scan first." /> */}
     </motion.div>
   );
 }
