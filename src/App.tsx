@@ -258,27 +258,6 @@ const latestResourceHighlights = [
   },
 ];
 
-const productVisuals = [
-  {
-    title: 'Overview that sells the value fast',
-    description: 'A clean first screen with the scores, key status chips, and audit summary users understand right away.',
-    href: '/visuals/product-visual-overview.svg',
-    alt: 'Polished SiteScan Pro overview mockup showing audit scores and summary cards.',
-  },
-  {
-    title: 'Performance view that feels credible',
-    description: 'Shows speed scores and Core Web Vitals in a way that looks serious without overwhelming smaller teams.',
-    href: '/visuals/product-visual-performance.svg',
-    alt: 'Polished SiteScan Pro performance mockup showing speed scores and Core Web Vitals.',
-  },
-  {
-    title: 'Technical view that builds trust',
-    description: 'Highlights indexing, security, and technical checks so the product feels useful and professional.',
-    href: '/visuals/product-visual-technical.svg',
-    alt: 'Polished SiteScan Pro technical mockup showing security and indexing cards.',
-  },
-];
-
 const scanWaitTips = [
   {
     title: 'Visibility starts with indexability',
@@ -859,33 +838,6 @@ export default function App() {
                   <article key={area.title} className="rounded-2xl border border-gray-100 bg-gray-50 p-6">
                     <h3 className="text-xl font-bold text-gray-900">{area.title}</h3>
                     <p className="mt-3 text-sm leading-7 text-gray-600">{area.description}</p>
-                  </article>
-                ))}
-              </div>
-            </section>
-
-            <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
-              <div className="max-w-3xl">
-                <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Product visuals</p>
-                <h2 className="text-3xl font-bold tracking-tight text-gray-900">Cleaner screenshots that make the tool feel more premium</h2>
-                <p className="mt-4 text-base leading-7 text-gray-600">
-                  These polished mockups turn the raw app screens into cleaner product visuals you can reuse on landing pages, blog posts, and social shares.
-                </p>
-              </div>
-              <div className="mt-8 grid gap-6 lg:grid-cols-3">
-                {productVisuals.map((visual) => (
-                  <article key={visual.href} className="overflow-hidden rounded-[2rem] border border-gray-100 bg-gradient-to-br from-white via-emerald-50/40 to-white shadow-sm">
-                    <div className="border-b border-gray-100 bg-white/80 p-4">
-                      <img src={visual.href} alt={visual.alt} className="w-full rounded-2xl border border-emerald-100 bg-emerald-50 object-cover shadow-sm" />
-                    </div>
-                    <div className="p-6">
-                      <h3 className="text-xl font-bold text-gray-900">{visual.title}</h3>
-                      <p className="mt-3 text-sm leading-7 text-gray-600">{visual.description}</p>
-                      <a href={visual.href} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-emerald-700">
-                        Open visual
-                        <ExternalLink className="h-4 w-4" />
-                      </a>
-                    </div>
                   </article>
                 ))}
               </div>
