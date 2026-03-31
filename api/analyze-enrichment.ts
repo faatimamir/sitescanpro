@@ -7,13 +7,20 @@ function isBadUrl(error: unknown) {
   return error instanceof Error && /invalid url/i.test(error.message);
 }
 
+function normalizePerformanceStrategy(value: unknown) {
+  if (value === 'desktop' || value === 'mobile' || value === 'all') {
+    return value;
+  }
+  return 'desktop';
+}
+
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body ?? {};
-  const { url, title = '', metaDescription = '', h1s = [], bodyText = '' } = body;
+  const { url, title = '', metaDescription = '', h1s = [], bodyText = '', includeSeoSuggestions, performanceStrategy } = body;
 
   if (!url || typeof url !== 'string') {
     return res.status(400).json({ error: 'URL is required' });
@@ -27,6 +34,8 @@ export default async function handler(req: any, res: any) {
       metaDescription: typeof metaDescription === 'string' ? metaDescription : '',
       h1s: Array.isArray(h1s) ? h1s.filter((item) => typeof item === 'string') : [],
       bodyText: typeof bodyText === 'string' ? bodyText : '',
+      includeSeoSuggestions: includeSeoSuggestions !== false,
+      performanceStrategy: normalizePerformanceStrategy(performanceStrategy),
     });
     return res.status(200).json(data);
   } catch (error) {

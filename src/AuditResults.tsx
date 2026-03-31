@@ -282,26 +282,30 @@ function getFriendlyPerformanceError(error: string | null | undefined) {
   const normalized = message.toLowerCase();
 
   if (normalized.includes('timed out')) {
-    return 'Google PageSpeed timed out while testing this website.';
+    return 'The deeper speed analysis timed out while testing this page.';
   }
 
   if (normalized.includes('quota') || normalized.includes('429')) {
-    return 'Google PageSpeed is temporarily rate-limited right now.';
+    return 'The deeper speed analysis is temporarily rate-limited right now.';
   }
 
   if (normalized.includes('accessnotconfigured') || normalized.includes('forbidden') || normalized.includes('permission')) {
-    return 'Google PageSpeed could not be used for this scan right now.';
+    return 'The deeper speed analysis could not be used for this scan right now.';
   }
 
   if (normalized.includes('invalid url')) {
-    return 'This page URL could not be tested by Google PageSpeed.';
+    return 'This page URL could not be tested by the deeper speed analysis.';
   }
 
   if (normalized.includes('lighthouse returned error')) {
-    return 'Google PageSpeed could not complete a Lighthouse test for this page.';
+    return 'The deeper speed analysis could not complete a full test for this page.';
   }
 
-  return 'Google PageSpeed could not analyze this page right now.';
+  if (normalized.includes('did not return a detailed lighthouse report')) {
+    return 'The deeper speed analysis did not return a usable report for this page.';
+  }
+
+  return 'The deeper speed analysis could not analyze this page right now.';
 }
 
 type TooltipInfo = {
@@ -1303,6 +1307,7 @@ export default function AuditResults({
   const activePageSpeed = deviceTab === 'desktop' ? siteData.pageSpeed.desktop : siteData.pageSpeed.mobile;
   const activePerformanceScore = deviceTab === 'desktop' ? desktopScore : mobileScore;
   const activePageSpeedError = siteData.pageSpeed.errors?.[deviceTab] || null;
+  const isActivePerformanceLoading = isLoadingEnrichment && !activePageSpeed && !activePageSpeedError;
   const friendlyPerformanceError = getFriendlyPerformanceError(activePageSpeedError);
   const seoScore = deriveSeoScore(siteData);
   const technicalScore = deriveTechnicalScore(siteData);
@@ -2729,7 +2734,7 @@ export default function AuditResults({
               <div>
                 <h2 className="text-2xl font-bold text-gray-900">Real-World Performance</h2>
                 <p className="text-sm text-gray-500 mt-1">
-                  {isLoadingEnrichment
+                  {isActivePerformanceLoading
                     ? 'The core audit is ready, and the deeper performance data is still loading in the background.'
                     : activePageSpeed
                     ? 'This tab focuses on detailed speed, stability, and responsiveness signals.'
@@ -2754,16 +2759,16 @@ export default function AuditResults({
               </div>
             </div>
             <p className="text-gray-500 max-w-2xl">
-              {isLoadingEnrichment
+              {isActivePerformanceLoading
                 ? 'You can keep reviewing the report now. Category scores, vitals, diagnostics, and opportunities will appear here as soon as the deferred check finishes.'
                 : activePageSpeed
                 ? 'You now get category scores, core metrics, deeper diagnostics, opportunities, and a resource summary for the selected device.'
                 : 'You can still use the response time, page weight, and the linked guides below to understand the main speed issues.'}
             </p>
-            {isLoadingEnrichment && (
+            {isActivePerformanceLoading && (
               <div className="mt-4 inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-blue-50 border border-blue-100 text-blue-800 text-sm">
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Loading deferred performance and SEO data...
+                Loading deeper performance details...
               </div>
             )}
             {activePageSpeedError && (
@@ -2959,10 +2964,20 @@ export default function AuditResults({
             </div>
           </SectionCard>
         </>
+      ) : isActivePerformanceLoading ? (
+        <SectionCard title="Loading Detailed Performance Insights" icon={Loader2}>
+          <div className="flex items-start gap-3">
+            <Loader2 className="mt-0.5 h-5 w-5 animate-spin text-emerald-600" />
+            <p className="text-gray-500 leading-relaxed">
+              We are still loading the deeper speed breakdown for the {deviceTab} view. The core audit is ready now, and these extra metrics should appear
+              as soon as the background check finishes.
+            </p>
+          </div>
+        </SectionCard>
       ) : (
         <SectionCard title="Detailed Performance Insights Not Available" icon={AlertCircle}>
           <p className="text-gray-500 leading-relaxed">
-            {friendlyPerformanceError || 'We could not load the deeper PageSpeed-style breakdown for this scan, but the audit still includes useful speed signals like response time, page size, and issue-based guidance.'}
+            {friendlyPerformanceError || 'We could not load the deeper speed breakdown for this scan, but the audit still includes useful speed signals like response time, page size, and issue-based guidance.'}
           </p>
         </SectionCard>
       )}
@@ -3894,10 +3909,7 @@ export default function AuditResults({
         {activeTab === 'social' && renderSocial()}
       </motion.div>
 
-      <SponsoredAdBlock
-        variant="full"
-        minimal
-      />
+      <SponsoredAdBlock variant="direct" />
     </motion.div>
   );
 }

@@ -6,6 +6,12 @@ import type { SiteData, TabType } from './types.ts';
 export type { SiteData, TabType } from './types.ts';
 
 const AuditResults = React.lazy(() => import('./AuditResults.tsx'));
+type DeferredStrategy = 'desktop' | 'mobile';
+type DeferredEnrichmentResponse = {
+  error?: string;
+  pageSpeed?: SiteData['pageSpeed'];
+  seoQuality?: Pick<SiteData['seoQuality'], 'suggestedTitle' | 'suggestedDescription'>;
+};
 
 const keywordPills = [
   'Free website health checker',
@@ -312,6 +318,80 @@ export default function App() {
     return bodyText.slice(0, 180) || 'The API returned an unexpected response.';
   };
 
+  const getFriendlyDeferredApiError = (status: number, strategy: DeferredStrategy, parsedBody?: { error?: string } | null) => {
+    const deviceLabel = strategy === 'desktop' ? 'desktop' : 'mobile';
+    const apiMessage = parsedBody?.error?.trim();
+
+    if (status === 504) {
+      return `The deeper ${deviceLabel} speed details timed out during this scan.`;
+    }
+
+    if (status >= 500) {
+      return `The deeper ${deviceLabel} speed details could not be loaded right now.`;
+    }
+
+    if (apiMessage) {
+      return apiMessage;
+    }
+
+    return `The deeper ${deviceLabel} speed details could not be loaded right now.`;
+  };
+
+  const mergeDeferredPageSpeed = (current: SiteData['pageSpeed'], incoming?: SiteData['pageSpeed']) => {
+    if (!incoming) return current;
+
+    const resolveError = (strategy: DeferredStrategy) => {
+      if (!incoming.errors || !Object.prototype.hasOwnProperty.call(incoming.errors, strategy)) {
+        return current.errors?.[strategy] ?? null;
+      }
+      return incoming.errors[strategy] ?? null;
+    };
+
+    return {
+      mobile: incoming.mobile ?? current.mobile,
+      desktop: incoming.desktop ?? current.desktop,
+      errors: {
+        mobile: resolveError('mobile'),
+        desktop: resolveError('desktop'),
+      },
+    };
+  };
+
+  const requestDeferredEnrichment = async (
+    data: SiteData,
+    strategy: DeferredStrategy,
+    includeSeoSuggestions: boolean,
+    signal: AbortSignal
+  ) => {
+    const fetchResponse = await fetch('/api/analyze-enrichment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        url: data.url,
+        title: data.title,
+        metaDescription: data.metaDescription,
+        h1s: data.headings.h1s,
+        performanceStrategy: strategy,
+        includeSeoSuggestions,
+      }),
+      signal,
+    });
+    const responseText = await fetchResponse.text();
+    let parsedBody: DeferredEnrichmentResponse | null = null;
+
+    try {
+      parsedBody = responseText ? JSON.parse(responseText) : null;
+    } catch {
+      parsedBody = null;
+    }
+
+    if (!fetchResponse.ok) {
+      throw new Error(getFriendlyDeferredApiError(fetchResponse.status, strategy, parsedBody as { error?: string } | null));
+    }
+
+    return parsedBody;
+  };
+
   const loadDeferredEnrichment = async (data: SiteData, requestId: number) => {
     enrichmentAbortRef.current?.abort();
     const controller = new AbortController();
@@ -319,65 +399,63 @@ export default function App() {
     setIsLoadingEnrichment(true);
 
     try {
-      const fetchResponse = await fetch('/api/analyze-enrichment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          url: data.url,
-          title: data.title,
-          metaDescription: data.metaDescription,
-          h1s: data.headings.h1s,
-        }),
-        signal: controller.signal,
-      });
-      const responseText = await fetchResponse.text();
-      let parsedBody: { error?: string; pageSpeed?: SiteData['pageSpeed']; seoQuality?: Pick<SiteData['seoQuality'], 'suggestedTitle' | 'suggestedDescription'> } | null = null;
+      const loadStage = async (strategy: DeferredStrategy, includeSeoSuggestions: boolean) => {
+        try {
+          const parsedBody = await requestDeferredEnrichment(data, strategy, includeSeoSuggestions, controller.signal);
 
-      try {
-        parsedBody = responseText ? JSON.parse(responseText) : null;
-      } catch {
-        parsedBody = null;
-      }
+          if (!parsedBody || latestAnalyzeRequestRef.current !== requestId) {
+            return;
+          }
 
-      if (!fetchResponse.ok) {
-        throw new Error(getFriendlyApiError(fetchResponse.status, responseText, parsedBody as { error?: string } | null));
-      }
+          setSiteData((current) => {
+            if (!current || current.url !== data.url) return current;
+            return {
+              ...current,
+              pageSpeed: mergeDeferredPageSpeed(current.pageSpeed, parsedBody.pageSpeed),
+              seoQuality: {
+                ...current.seoQuality,
+                suggestedTitle: parsedBody.seoQuality?.suggestedTitle || current.seoQuality.suggestedTitle,
+                suggestedDescription: parsedBody.seoQuality?.suggestedDescription || current.seoQuality.suggestedDescription,
+              },
+            };
+          });
+        } catch (err: any) {
+          if (err?.name === 'AbortError') {
+            throw err;
+          }
 
-      if (!parsedBody || latestAnalyzeRequestRef.current !== requestId) {
+          console.error(`Deferred ${strategy} enrichment failed`, err);
+
+          if (latestAnalyzeRequestRef.current !== requestId) {
+            return;
+          }
+
+          setSiteData((current) => {
+            if (!current || current.url !== data.url) return current;
+            return {
+              ...current,
+              pageSpeed: {
+                ...current.pageSpeed,
+                errors: {
+                  mobile: strategy === 'mobile' ? err?.message || 'Deferred performance data could not be loaded.' : current.pageSpeed.errors?.mobile || null,
+                  desktop: strategy === 'desktop' ? err?.message || 'Deferred performance data could not be loaded.' : current.pageSpeed.errors?.desktop || null,
+                },
+              },
+            };
+          });
+        }
+      };
+
+      await loadStage('desktop', true);
+
+      if (controller.signal.aborted || latestAnalyzeRequestRef.current !== requestId) {
         return;
       }
 
-      setSiteData((current) => {
-        if (!current || current.url !== data.url) return current;
-        return {
-          ...current,
-          pageSpeed: parsedBody?.pageSpeed || current.pageSpeed,
-          seoQuality: {
-            ...current.seoQuality,
-            suggestedTitle: parsedBody?.seoQuality?.suggestedTitle || current.seoQuality.suggestedTitle,
-            suggestedDescription: parsedBody?.seoQuality?.suggestedDescription || current.seoQuality.suggestedDescription,
-          },
-        };
-      });
+      await loadStage('mobile', false);
     } catch (err: any) {
       if (err?.name === 'AbortError') return;
       console.error('Deferred enrichment failed', err);
-
-      if (latestAnalyzeRequestRef.current !== requestId) return;
-
-      setSiteData((current) => {
-        if (!current || current.url !== data.url) return current;
-        return {
-          ...current,
-          pageSpeed: {
-            ...current.pageSpeed,
-            errors: {
-              mobile: err?.message || 'Deferred performance data could not be loaded.',
-              desktop: err?.message || 'Deferred performance data could not be loaded.',
-            },
-          },
-        };
-      });
     } finally {
       if (latestAnalyzeRequestRef.current === requestId) {
         setIsLoadingEnrichment(false);

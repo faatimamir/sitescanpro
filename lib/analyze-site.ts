@@ -10,12 +10,24 @@ const USER_AGENT =
 const MAIN_TIMEOUT_MS = 15000;
 const OPTIONAL_TIMEOUT_MS = 4000;
 const LINK_TIMEOUT_MS = 5000;
+const PERFORMANCE_TIMEOUT_MS = 50000;
+const PERFORMANCE_CACHE_TTL_MS = 10 * 60 * 1000;
 const MAX_CONTENT_LENGTH = 5 * 1024 * 1024;
 const xmlParser = new XMLParser({
   ignoreAttributes: false,
   attributeNamePrefix: '',
   trimValues: true,
 });
+
+type PerformanceStrategy = 'mobile' | 'desktop';
+type PerformanceStrategyReport = NonNullable<SiteData['pageSpeed']['desktop']>;
+type CachedPerformanceEntry = {
+  expiresAt: number;
+  data: PerformanceStrategyReport | null;
+  error: string | null;
+};
+
+const performanceCache = new Map<string, CachedPerformanceEntry>();
 
 type SitemapInfo = SiteData['sitemap'];
 type AnalyzeSiteOptions = {
@@ -32,6 +44,28 @@ function createEmptyPerformanceReport(): SiteData['pageSpeed'] {
       desktop: null,
     },
   };
+}
+
+function getPerformanceCacheKey(url: string, strategy: PerformanceStrategy) {
+  return `${strategy}:${normalizeComparableUrl(url)}`;
+}
+
+function readCachedPerformance(url: string, strategy: PerformanceStrategy) {
+  const cached = performanceCache.get(getPerformanceCacheKey(url, strategy));
+  if (!cached) return null;
+  if (cached.expiresAt <= Date.now()) {
+    performanceCache.delete(getPerformanceCacheKey(url, strategy));
+    return null;
+  }
+  return cached;
+}
+
+function writeCachedPerformance(url: string, strategy: PerformanceStrategy, data: PerformanceStrategyReport | null, error: string | null) {
+  performanceCache.set(getPerformanceCacheKey(url, strategy), {
+    expiresAt: Date.now() + PERFORMANCE_CACHE_TTL_MS,
+    data,
+    error,
+  });
 }
 
 function asArray<T>(value: T | T[] | null | undefined): T[] {
@@ -438,14 +472,15 @@ Return the suggestions in JSON format with keys "title" and "description".`,
   }
 }
 
-async function fetchPerformanceReport(url: string) {
+async function fetchPerformanceReport(url: string, options: { strategies?: PerformanceStrategy[]; timeoutMs?: number } = {}) {
   const pageSpeedKey = process.env.PAGESPEED_API_KEY;
   const report = createEmptyPerformanceReport();
 
   if (!pageSpeedKey) return report;
 
+  const strategies = Array.from(new Set<PerformanceStrategy>(options.strategies ?? ['mobile', 'desktop']));
   const categoriesParam = '&category=performance&category=accessibility&category=best-practices&category=seo';
-  const timeoutMs = 90000;
+  const timeoutMs = options.timeoutMs || PERFORMANCE_TIMEOUT_MS;
   const baseUrl = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed';
 
   const getErrorMessage = (error: any) => {
@@ -455,7 +490,18 @@ async function fetchPerformanceReport(url: string) {
     return error?.response?.data?.error?.message || error?.message || 'Unknown performance API error';
   };
 
-  const fetchByStrategy = async (strategy: 'mobile' | 'desktop') => {
+  const fetchByStrategy = async (strategy: PerformanceStrategy) => {
+    const cached = readCachedPerformance(url, strategy);
+    if (cached) {
+      if (cached.data) {
+        report[strategy] = cached.data;
+      }
+      if (cached.error) {
+        report.errors[strategy] = cached.error;
+      }
+      return null;
+    }
+
     try {
       return await axios.get(`${baseUrl}?url=${encodeURIComponent(url)}&strategy=${strategy}&key=${pageSpeedKey}${categoriesParam}`, {
         timeout: timeoutMs,
@@ -463,6 +509,7 @@ async function fetchPerformanceReport(url: string) {
     } catch (error: any) {
       const message = getErrorMessage(error);
       report.errors[strategy] = message;
+      writeCachedPerformance(url, strategy, null, message);
       console.error(`Performance ${strategy} Error:`, message);
       return null;
     }
@@ -533,10 +580,36 @@ async function fetchPerformanceReport(url: string) {
     };
   };
 
-  const [mobileRes, desktopRes] = await Promise.all([fetchByStrategy('mobile'), fetchByStrategy('desktop')]);
+  const attachNormalizedReport = (strategy: PerformanceStrategy, res: any) => {
+    const normalized = normalizeReport(res);
+    if (normalized) {
+      report[strategy] = normalized;
+      report.errors[strategy] = null;
+      writeCachedPerformance(url, strategy, normalized, null);
+      return;
+    }
 
-  if (mobileRes) report.mobile = normalizeReport(mobileRes);
-  if (desktopRes) report.desktop = normalizeReport(desktopRes);
+    const fallbackMessage =
+      res?.data?.error?.message ||
+      res?.data?.lighthouseResult?.runtimeError?.message ||
+      res?.data?.lighthouseResult?.runWarnings?.find?.((item: unknown) => typeof item === 'string') ||
+      'Google PageSpeed did not return a detailed Lighthouse report for this page.';
+
+    report.errors[strategy] = fallbackMessage;
+    writeCachedPerformance(url, strategy, null, fallbackMessage);
+    console.error(`Performance ${strategy} Error:`, fallbackMessage);
+  };
+
+  const responses = await Promise.all(
+    strategies.map(async (strategy) => ({
+      strategy,
+      response: await fetchByStrategy(strategy),
+    }))
+  );
+
+  responses.forEach(({ strategy, response }) => {
+    if (response) attachNormalizedReport(strategy, response);
+  });
 
   return report;
 }
@@ -547,10 +620,16 @@ export async function fetchDeferredAuditData(input: {
   metaDescription: string;
   h1s: string[];
   bodyText?: string;
+  performanceStrategy?: PerformanceStrategy | 'all';
+  includeSeoSuggestions?: boolean;
 }) {
+  const strategies: PerformanceStrategy[] =
+    input.performanceStrategy === 'all' || !input.performanceStrategy ? ['mobile', 'desktop'] : [input.performanceStrategy];
   const [pageSpeed, seoSuggestions] = await Promise.all([
-    fetchPerformanceReport(input.url),
-    maybeGenerateSeoSuggestions(input.title, input.metaDescription, input.h1s, input.bodyText || ''),
+    fetchPerformanceReport(input.url, { strategies, timeoutMs: PERFORMANCE_TIMEOUT_MS }),
+    input.includeSeoSuggestions === false
+      ? Promise.resolve({ suggestedTitle: '', suggestedDescription: '' })
+      : maybeGenerateSeoSuggestions(input.title, input.metaDescription, input.h1s, input.bodyText || ''),
   ]);
 
   return {

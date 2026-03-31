@@ -6,7 +6,7 @@ const auditSocialBarScriptSrc = 'https://pl28932835.effectivegatecpm.com/03/26/6
 const auditDesktopBannerScriptSrc = 'https://www.highperformanceformat.com/559c9217d12903a1579318d7e2fefb6d/invoke.js';
 const auditSmartLinkUrl = 'https://www.effectivegatecpm.com/pe3a2qjm?key=2296f9acc5ba63d04f5d7b61cf79bf76';
 
-type SponsoredAdVariant = 'full' | 'compact';
+type SponsoredAdVariant = 'full' | 'compact' | 'direct';
 
 type Props = {
   description?: string;
@@ -28,10 +28,10 @@ export default function SponsoredAdBlock({
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const inlineBannerRef = React.useRef<HTMLDivElement | null>(null);
   const desktopBannerRef = React.useRef<HTMLDivElement | null>(null);
-  const [shouldLoadScripts, setShouldLoadScripts] = React.useState(variant !== 'full');
+  const [shouldLoadScripts, setShouldLoadScripts] = React.useState(variant === 'compact');
 
   React.useEffect(() => {
-    if (variant !== 'full') return;
+    if (variant === 'compact') return;
 
     const adContainer = containerRef.current;
     if (!adContainer || typeof IntersectionObserver === 'undefined') {
@@ -54,7 +54,7 @@ export default function SponsoredAdBlock({
   }, [variant]);
 
   React.useEffect(() => {
-    if (variant !== 'full' || !shouldLoadScripts) return;
+    if (variant === 'compact' || !shouldLoadScripts) return;
 
     const inlineBannerMount = inlineBannerRef.current;
     if (inlineBannerMount && !inlineBannerMount.querySelector(`script[src="${auditBannerScriptSrc}"]`)) {
@@ -124,18 +124,13 @@ export default function SponsoredAdBlock({
     );
   }
 
-  if (minimal) {
+  if (variant === 'direct' || minimal) {
     return (
-      <div ref={containerRef} className="rounded-[2rem] border border-gray-100 bg-white p-4 shadow-xl">
-        <div className="mb-3">
-          <p className="text-xs font-bold uppercase tracking-[0.24em] text-gray-400">Sponsored</p>
+      <div ref={containerRef} className="flex flex-col items-center justify-center">
+        <div ref={inlineBannerRef} className="flex min-h-[140px] w-full items-center justify-center overflow-hidden">
+          <div id={auditBannerContainerId} className="flex w-full justify-center" />
         </div>
-        <div className="rounded-2xl border border-gray-100 bg-gray-50 p-4">
-          <div ref={inlineBannerRef} className="flex min-h-[140px] items-center justify-center">
-            <div id={auditBannerContainerId} className="flex w-full justify-center" />
-          </div>
-          <div ref={desktopBannerRef} className="mt-4 hidden min-h-[90px] items-center justify-center overflow-hidden md:flex" />
-        </div>
+        <div ref={desktopBannerRef} className="mt-4 hidden min-h-[90px] w-full items-center justify-center overflow-hidden md:flex" />
       </div>
     );
   }
