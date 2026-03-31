@@ -13,7 +13,7 @@ export default async function handler(req: any, res: any) {
   }
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body ?? {};
-  const { url } = body;
+  const { url, includePerformance, includeSeoSuggestions } = body;
 
   if (!url || typeof url !== 'string') {
     return res.status(400).json({ error: 'URL is required' });
@@ -21,7 +21,10 @@ export default async function handler(req: any, res: any) {
 
   try {
     const { analyzeSite } = await import('../lib/analyze-site.js');
-    const data = await analyzeSite(url);
+    const data = await analyzeSite(url, {
+      includePerformance: includePerformance !== false,
+      includeSeoSuggestions: includeSeoSuggestions !== false,
+    });
     return res.status(200).json(data);
   } catch (error) {
     const message = getErrorMessage(error);

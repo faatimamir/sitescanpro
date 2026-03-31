@@ -14,6 +14,7 @@ import {
   Info,
   Layout,
   Lock,
+  Loader2,
   Monitor,
   Search,
   ShieldCheck,
@@ -117,6 +118,7 @@ type OutreachProfile = {
 
 type Props = {
   siteData: SiteData;
+  isLoadingEnrichment: boolean;
   activeTab: TabType;
   setActiveTab: (tab: TabType) => void;
   deviceTab: DeviceTab;
@@ -1071,6 +1073,7 @@ function FocusFilter({
 
 export default function AuditResults({
   siteData,
+  isLoadingEnrichment,
   activeTab,
   setActiveTab,
   deviceTab,
@@ -1437,6 +1440,56 @@ export default function AuditResults({
         }
       };
 
+      const addClosingBanner = () => {
+        const bannerHeight = 132;
+        ensureSpace(bannerHeight + 12);
+
+        doc.setFillColor(...palette.ink);
+        doc.roundedRect(marginX, cursorY, contentWidth, bannerHeight, 24, 24, 'F');
+
+        doc.setFillColor(...palette.emeraldSoft);
+        doc.roundedRect(marginX + 18, cursorY + 18, 92, 22, 11, 11, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(...palette.emerald);
+        doc.text('SPONSORED', marginX + 64, cursorY + 33, { align: 'center' });
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(18);
+        doc.setTextColor(255, 255, 255);
+        doc.text('Need help turning this report into fixes?', marginX + 18, cursorY + 60);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10.5);
+        doc.setTextColor(226, 232, 240);
+        const bannerLines = doc.splitTextToSize(
+          'Explore the free audit, browse practical SEO resources, or open the sponsored offer for extra website-growth ideas.',
+          contentWidth - 210
+        );
+        doc.text(bannerLines, marginX + 18, cursorY + 82);
+
+        const buttonX = pageWidth - marginX - 152;
+        const buttonY = cursorY + 42;
+        doc.setFillColor(...palette.emerald);
+        doc.roundedRect(buttonX, buttonY, 130, 34, 17, 17, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.setTextColor(255, 255, 255);
+        doc.text('Open Offer', buttonX + 65, buttonY + 22, { align: 'center' });
+        doc.link(buttonX, buttonY, 130, 34, { url: sponsoredOfferUrl });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9.5);
+        doc.setTextColor(255, 255, 255);
+        doc.textWithLink('Free audit', marginX + 18, cursorY + 114, { url: followUpUrl });
+        doc.text('|', marginX + 72, cursorY + 114);
+        doc.textWithLink('Resources', marginX + 82, cursorY + 114, { url: resourcesUrl });
+        doc.text('|', marginX + 146, cursorY + 114);
+        doc.textWithLink(officialEmail, marginX + 156, cursorY + 114, { url: `mailto:${officialEmail}` });
+
+        cursorY += bannerHeight + 12;
+      };
+
       const brokenLinkLines = brokenLinkSamples.map((item) => {
         const status = typeof item.status === 'number' ? String(item.status) : item.status;
         return `${item.type.toUpperCase()} ${status} - ${truncateMiddle(item.url, 105, item.url)}`;
@@ -1453,6 +1506,7 @@ export default function AuditResults({
       const officialEmail = 'get@sitescanpro.org';
       const followUpUrl = `${window.location.origin}/free-audit/`;
       const resourcesUrl = `${window.location.origin}/resources/`;
+      const sponsoredOfferUrl = 'https://www.effectivegatecpm.com/pe3a2qjm?key=2296f9acc5ba63d04f5d7b61cf79bf76';
       const previewImageData = await loadImageAsDataUrl(siteData.preview.screenshotUrl || siteData.social.ogImage || '');
       const previewFormat = previewImageData?.startsWith('data:image/jpeg')
         ? 'JPEG'
@@ -1758,6 +1812,7 @@ export default function AuditResults({
         ],
         2
       );
+      addClosingBanner();
 
       const totalPages = doc.getNumberOfPages();
       for (let page = 1; page <= totalPages; page += 1) {
@@ -2365,7 +2420,9 @@ export default function AuditResults({
               <div>
                 <h2 className="text-2xl font-bold text-gray-900">Real-World Performance</h2>
                 <p className="text-sm text-gray-500 mt-1">
-                  {activePageSpeed
+                  {isLoadingEnrichment
+                    ? 'The core audit is ready, and the deeper performance data is still loading in the background.'
+                    : activePageSpeed
                     ? 'This tab focuses on detailed speed, stability, and responsiveness signals.'
                     : 'No detailed performance report was returned, so you are seeing crawl-based fallback metrics.'}
                 </p>
@@ -2388,10 +2445,18 @@ export default function AuditResults({
               </div>
             </div>
             <p className="text-gray-500 max-w-2xl">
-              {activePageSpeed
+              {isLoadingEnrichment
+                ? 'You can keep reviewing the report now. Category scores, vitals, diagnostics, and opportunities will appear here as soon as the deferred check finishes.'
+                : activePageSpeed
                 ? 'You now get category scores, core metrics, deeper diagnostics, opportunities, and a resource summary for the selected device.'
                 : 'Add your performance API key in `.env` to populate the deeper performance sections below.'}
             </p>
+            {isLoadingEnrichment && (
+              <div className="mt-4 inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-blue-50 border border-blue-100 text-blue-800 text-sm">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Loading deferred performance and SEO data...
+              </div>
+            )}
             {activePageSpeedError && (
               <div className="mt-4 inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-100 text-amber-800 text-sm">
                 <AlertCircle className="w-4 h-4" />
@@ -3514,7 +3579,7 @@ export default function AuditResults({
         {activeTab === 'social' && renderSocial()}
       </motion.div>
 
-      {/* <SponsoredAdBlock description="Extra website-growth offers placed at the end of the report so the main audit stays easy to read." /> */}
+      <SponsoredAdBlock description="Extra website-growth offers are placed at the very end of the report so the audit stays useful and easy to scan first." />
     </motion.div>
   );
 }

@@ -18,6 +18,21 @@ const xmlParser = new XMLParser({
 });
 
 type SitemapInfo = SiteData['sitemap'];
+type AnalyzeSiteOptions = {
+  includePerformance?: boolean;
+  includeSeoSuggestions?: boolean;
+};
+
+function createEmptyPerformanceReport(): SiteData['pageSpeed'] {
+  return {
+    mobile: null,
+    desktop: null,
+    errors: {
+      mobile: null,
+      desktop: null,
+    },
+  };
+}
 
 function asArray<T>(value: T | T[] | null | undefined): T[] {
   if (!value) return [];
@@ -207,10 +222,18 @@ function toggleWww(hostname: string) {
 
 function assetLooksMinified(url: string, extension: 'js' | 'css') {
   const normalized = url.toLowerCase();
+  const pathname = (() => {
+    try {
+      return new URL(url).pathname.toLowerCase();
+    } catch {
+      return normalized;
+    }
+  })();
   return (
     normalized.includes(`.min.${extension}`) ||
     normalized.includes(`bundle.${extension}`) ||
-    new RegExp(`[-_.][a-f0-9]{8,}\\.${extension}(\\?|$)`, 'i').test(normalized)
+    new RegExp(`[-_.][a-f0-9]{8,}\\.${extension}(\\?|$)`, 'i').test(normalized) ||
+    new RegExp(`/assets/.+[-_.][a-z0-9_-]{6,}\\.${extension}$`, 'i').test(pathname)
   );
 }
 
@@ -417,14 +440,7 @@ Return the suggestions in JSON format with keys "title" and "description".`,
 
 async function fetchPerformanceReport(url: string) {
   const pageSpeedKey = process.env.PAGESPEED_API_KEY;
-  const report = {
-    mobile: null as SiteData['pageSpeed']['mobile'],
-    desktop: null as SiteData['pageSpeed']['desktop'],
-    errors: {
-      mobile: null as string | null,
-      desktop: null as string | null,
-    },
-  };
+  const report = createEmptyPerformanceReport();
 
   if (!pageSpeedKey) return report;
 
@@ -525,7 +541,29 @@ async function fetchPerformanceReport(url: string) {
   return report;
 }
 
-export async function analyzeSite(url: string): Promise<SiteData> {
+export async function fetchDeferredAuditData(input: {
+  url: string;
+  title: string;
+  metaDescription: string;
+  h1s: string[];
+  bodyText?: string;
+}) {
+  const [pageSpeed, seoSuggestions] = await Promise.all([
+    fetchPerformanceReport(input.url),
+    maybeGenerateSeoSuggestions(input.title, input.metaDescription, input.h1s, input.bodyText || ''),
+  ]);
+
+  return {
+    pageSpeed,
+    seoQuality: {
+      suggestedTitle: seoSuggestions.suggestedTitle,
+      suggestedDescription: seoSuggestions.suggestedDescription,
+    },
+  };
+}
+
+export async function analyzeSite(url: string, options: AnalyzeSiteOptions = {}): Promise<SiteData> {
+  const { includePerformance = true, includeSeoSuggestions = true } = options;
   const normalizedInputUrl = normalizeInputUrl(url);
   const pageFetchStart = Date.now();
   const response = await axios.get(normalizedInputUrl, {
@@ -543,6 +581,7 @@ export async function analyzeSite(url: string): Promise<SiteData> {
   const cacheControl = readHeader(headers, 'cache-control');
   const expiresHeader = readHeader(headers, 'expires');
   const etag = readHeader(headers, 'etag');
+  const bodyText = cleanText($('body').text());
 
   const title = cleanText($('title').text());
   const metaDescription = cleanText($('meta[name="description"]').attr('content') || '');
@@ -588,6 +627,10 @@ export async function analyzeSite(url: string): Promise<SiteData> {
     .get()
     .filter((item) => item.lang && item.href);
   const { schemaTypes, schemaCount } = extractSchemaTypes($);
+  const performanceReportPromise = includePerformance ? fetchPerformanceReport(finalUrl) : Promise.resolve(createEmptyPerformanceReport());
+  const seoSuggestionsPromise = includeSeoSuggestions
+    ? maybeGenerateSeoSuggestions(title, metaDescription, h1s, bodyText)
+    : Promise.resolve({ suggestedTitle: '', suggestedDescription: '' });
   const [httpToHttpsRedirect, hostRedirectAligned, preview, hosting] = await Promise.all([
     checkHttpToHttpsRedirect(finalUrl),
     checkHostRedirectAlignment(finalUrl),
@@ -662,7 +705,7 @@ export async function analyzeSite(url: string): Promise<SiteData> {
     }
   }
 
-  const seoSuggestions = await maybeGenerateSeoSuggestions(title, metaDescription, h1s, cleanText($('body').text()));
+  const seoSuggestions = await seoSuggestionsPromise;
 
   const htmlString = html.toLowerCase();
   const isHttps = finalUrl.startsWith('https://');
@@ -834,7 +877,6 @@ export async function analyzeSite(url: string): Promise<SiteData> {
 
   const scripts = $('script').length;
   const styles = $("link[rel='stylesheet']").length;
-  const bodyText = cleanText($('body').text());
   const wordCount = bodyText ? bodyText.split(/\s+/).length : 0;
   const readingTimeMinutes = wordCount > 0 ? Math.max(1, Math.ceil(wordCount / 200)) : 0;
   const textHtmlRatio = html.length > 0 ? Number(((bodyText.length / html.length) * 100).toFixed(1)) : 0;
@@ -851,7 +893,7 @@ export async function analyzeSite(url: string): Promise<SiteData> {
     .slice(0, 5)
     .map(([word, count]) => ({ word, count }));
 
-  const performanceReport = await fetchPerformanceReport(finalUrl);
+  const performanceReport = await performanceReportPromise;
   const xRobotsCombined = `${metaRobots} ${xRobotsTag}`.toLowerCase();
   const isIndexable = !xRobotsCombined.includes('noindex');
   const externalDomainCounts = countByDomain(externalAbsoluteLinks);

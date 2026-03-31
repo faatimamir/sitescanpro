@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { AlertCircle, ArrowRight, Globe, Loader2, ShieldCheck, Zap } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import AuditResults from './AuditResults.tsx';
 import SponsoredAdBlock from './SponsoredAdBlock.tsx';
 import type { SiteData, TabType } from './types.ts';
 export type { SiteData, TabType } from './types.ts';
+
+const AuditResults = React.lazy(() => import('./AuditResults.tsx'));
 
 const keywordPills = [
   'Free website health checker',
@@ -158,6 +159,7 @@ const resourcePages = [
 export default function App() {
   const [url, setUrl] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isLoadingEnrichment, setIsLoadingEnrichment] = useState(false);
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState('');
   const [siteData, setSiteData] = useState<SiteData | null>(null);
@@ -165,6 +167,8 @@ export default function App() {
   const [socialTab, setSocialTab] = useState<'og' | 'twitter'>('og');
   const [deviceTab, setDeviceTab] = useState<'desktop' | 'mobile'>('desktop');
   const [activeTab, setActiveTab] = useState<TabType>('overview');
+  const enrichmentAbortRef = React.useRef<AbortController | null>(null);
+  const latestAnalyzeRequestRef = React.useRef(0);
 
   React.useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -172,6 +176,12 @@ export default function App() {
     if (presetUrl) {
       setUrl(presetUrl);
     }
+  }, []);
+
+  React.useEffect(() => {
+    return () => {
+      enrichmentAbortRef.current?.abort();
+    };
   }, []);
 
   const calculateScore = (data: SiteData) => {
@@ -226,6 +236,79 @@ export default function App() {
     return bodyText.slice(0, 180) || 'The API returned an unexpected response.';
   };
 
+  const loadDeferredEnrichment = async (data: SiteData, requestId: number) => {
+    enrichmentAbortRef.current?.abort();
+    const controller = new AbortController();
+    enrichmentAbortRef.current = controller;
+    setIsLoadingEnrichment(true);
+
+    try {
+      const fetchResponse = await fetch('/api/analyze-enrichment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          url: data.url,
+          title: data.title,
+          metaDescription: data.metaDescription,
+          h1s: data.headings.h1s,
+        }),
+        signal: controller.signal,
+      });
+      const responseText = await fetchResponse.text();
+      let parsedBody: { error?: string; pageSpeed?: SiteData['pageSpeed']; seoQuality?: Pick<SiteData['seoQuality'], 'suggestedTitle' | 'suggestedDescription'> } | null = null;
+
+      try {
+        parsedBody = responseText ? JSON.parse(responseText) : null;
+      } catch {
+        parsedBody = null;
+      }
+
+      if (!fetchResponse.ok) {
+        throw new Error(getFriendlyApiError(fetchResponse.status, responseText, parsedBody as { error?: string } | null));
+      }
+
+      if (!parsedBody || latestAnalyzeRequestRef.current !== requestId) {
+        return;
+      }
+
+      setSiteData((current) => {
+        if (!current || current.url !== data.url) return current;
+        return {
+          ...current,
+          pageSpeed: parsedBody?.pageSpeed || current.pageSpeed,
+          seoQuality: {
+            ...current.seoQuality,
+            suggestedTitle: parsedBody?.seoQuality?.suggestedTitle || current.seoQuality.suggestedTitle,
+            suggestedDescription: parsedBody?.seoQuality?.suggestedDescription || current.seoQuality.suggestedDescription,
+          },
+        };
+      });
+    } catch (err: any) {
+      if (err?.name === 'AbortError') return;
+      console.error('Deferred enrichment failed', err);
+
+      if (latestAnalyzeRequestRef.current !== requestId) return;
+
+      setSiteData((current) => {
+        if (!current || current.url !== data.url) return current;
+        return {
+          ...current,
+          pageSpeed: {
+            ...current.pageSpeed,
+            errors: {
+              mobile: err?.message || 'Deferred performance data could not be loaded.',
+              desktop: err?.message || 'Deferred performance data could not be loaded.',
+            },
+          },
+        };
+      });
+    } finally {
+      if (latestAnalyzeRequestRef.current === requestId) {
+        setIsLoadingEnrichment(false);
+      }
+    }
+  };
+
   const analyzeWebsite = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!url) return;
@@ -236,8 +319,12 @@ export default function App() {
     }
 
     setIsAnalyzing(true);
+    setIsLoadingEnrichment(false);
     setError(null);
     setSiteData(null);
+    enrichmentAbortRef.current?.abort();
+    latestAnalyzeRequestRef.current += 1;
+    const requestId = latestAnalyzeRequestRef.current;
     setProgress(10);
     setStatus('Connecting to website...');
 
@@ -245,7 +332,7 @@ export default function App() {
       const fetchResponse = await fetch('/api/analyze-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: formattedUrl }),
+        body: JSON.stringify({ url: formattedUrl, includePerformance: false, includeSeoSuggestions: false }),
       });
       const responseText = await fetchResponse.text();
       let parsedBody: SiteData | { error?: string } | null = null;
@@ -270,14 +357,16 @@ export default function App() {
       const data = parsedBody as SiteData;
 
       setProgress(100);
-      setStatus('Analysis complete!');
+      setStatus('Core audit ready!');
       setSiteData(data);
       setActiveTab('overview');
       setDeviceTab('desktop');
       setSocialTab('og');
+      void loadDeferredEnrichment(data, requestId);
     } catch (err: any) {
       console.error(err);
       setError(err.message || 'An unexpected error occurred.');
+      setIsLoadingEnrichment(false);
     } finally {
       setIsAnalyzing(false);
     }
@@ -398,19 +487,29 @@ export default function App() {
         </AnimatePresence>
 
         {siteData && (
-          <AuditResults
-            siteData={siteData}
-            activeTab={activeTab}
-            setActiveTab={setActiveTab}
-            deviceTab={deviceTab}
-            setDeviceTab={setDeviceTab}
-            socialTab={socialTab}
-            setSocialTab={setSocialTab}
-            calculateScore={calculateScore}
-            calculateMobileScore={calculateMobileScore}
-            getScoreColor={getScoreColor}
-            getScoreLabel={getScoreLabel}
-          />
+          <React.Suspense
+            fallback={
+              <div className="rounded-3xl border border-gray-100 bg-white p-8 text-center shadow-xl">
+                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-emerald-600">Preparing report</p>
+                <p className="mt-3 text-base text-gray-600">Loading the detailed audit view and PDF tools...</p>
+              </div>
+            }
+          >
+            <AuditResults
+              siteData={siteData}
+              isLoadingEnrichment={isLoadingEnrichment}
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+              deviceTab={deviceTab}
+              setDeviceTab={setDeviceTab}
+              socialTab={socialTab}
+              setSocialTab={setSocialTab}
+              calculateScore={calculateScore}
+              calculateMobileScore={calculateMobileScore}
+              getScoreColor={getScoreColor}
+              getScoreLabel={getScoreLabel}
+            />
+          </React.Suspense>
         )}
 
         {!siteData && !isAnalyzing && (
