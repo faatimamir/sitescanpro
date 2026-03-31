@@ -105,6 +105,21 @@ const landingPages = [
 
 const resourcePages = [
   {
+    title: 'How to Show Up in Google AI Overviews and AI Mode in 2026',
+    href: '/resources/google-ai-overviews-ai-mode-2026/',
+    description: 'A timely guide based on official Google AI search guidance for AI Overviews, AI Mode, indexing, and snippets.',
+  },
+  {
+    title: "How to Use Google Search Console's AI-Powered Configuration in 2026",
+    href: '/resources/search-console-ai-powered-configuration-2026/',
+    description: 'A practical guide to using Google Search Console AI prompts to find visibility opportunities faster.',
+  },
+  {
+    title: 'How to Use Google Trends in 2026 to Find Content Ideas',
+    href: '/resources/google-trends-content-ideas-2026/',
+    description: 'A content strategy guide for finding rising topics early and turning trends into useful landing pages or blog posts.',
+  },
+  {
     title: 'How to Get Your Website Seen on Google in 2026',
     href: '/resources/how-to-get-seen-on-google-2026/',
     description: 'A March 18, 2026 guide based on official Google Search Central advice for indexing, internal links, Search Console, and AI search visibility.',
