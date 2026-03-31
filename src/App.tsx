@@ -824,6 +824,38 @@ export default function App() {
 
         {!siteData && !isAnalyzing && (
           <div className="space-y-8">
+            <section className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-xl">
+              <div className="grid gap-8 lg:grid-cols-[0.92fr_1.08fr] lg:items-center">
+                <div className="p-8 lg:p-10">
+                  <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">See the report first</p>
+                  <h2 className="text-3xl font-bold tracking-tight text-gray-900">One clear screen for performance, SEO, technical health, and next steps</h2>
+                  <p className="mt-4 max-w-xl text-base leading-7 text-gray-600">
+                    Before you scan your own site, you can see the kind of overview SiteScanPro gives back. It is built to help smaller teams spot issues
+                    quickly without digging through multiple dashboards.
+                  </p>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    {['Performance', 'SEO', 'Technical', 'Social', 'Issue summary'].map((label) => (
+                      <span
+                        key={label}
+                        className="rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700"
+                      >
+                        {label}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div className="px-4 pb-4 lg:py-6 lg:pr-6">
+                  <div className="rounded-[2rem] border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-slate-50 p-3 shadow-inner">
+                    <img
+                      src="/visuals/screenshot-overview.png"
+                      alt="SiteScan Pro overview showing performance, SEO, technical, and social summary scores."
+                      className="block w-full rounded-[1.35rem] border border-white/80 shadow-lg"
+                    />
+                  </div>
+                </div>
+              </div>
+            </section>
+
             <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
               <div className="max-w-3xl">
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">What SiteScanPro checks</p>
