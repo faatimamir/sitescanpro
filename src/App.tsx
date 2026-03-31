@@ -171,6 +171,30 @@ const resourcePages = [
   },
 ];
 
+const latestResourceHighlights = [
+  {
+    title: 'How to Show Up in Google AI Overviews and AI Mode in 2026',
+    href: '/resources/google-ai-overviews-ai-mode-2026/',
+    dateLabel: 'March 31, 2026',
+    category: 'AI Search',
+    description: 'A timely guide to AI Overviews, AI Mode, snippets, and the SEO basics that still drive visibility.',
+  },
+  {
+    title: "How to Use Google Search Console's AI-Powered Configuration in 2026",
+    href: '/resources/search-console-ai-powered-configuration-2026/',
+    dateLabel: 'March 31, 2026',
+    category: 'Search Console',
+    description: 'A practical walkthrough for using Google’s AI-powered Search Console workflow to spot opportunities faster.',
+  },
+  {
+    title: 'How to Use Google Trends in 2026 to Find Content Ideas',
+    href: '/resources/google-trends-content-ideas-2026/',
+    dateLabel: 'March 31, 2026',
+    category: 'Content Strategy',
+    description: 'A fresh content-planning guide for finding rising topics early and turning trend data into pages that attract users.',
+  },
+];
+
 const scanWaitTips = [
   {
     title: 'Visibility starts with indexability',
@@ -665,6 +689,34 @@ export default function App() {
                     <h3 className="text-xl font-bold text-gray-900">{page.title}</h3>
                     <p className="mt-3 text-sm leading-7 text-gray-600">{page.description}</p>
                     <span className="mt-4 inline-flex text-sm font-bold text-emerald-700">Open page</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+
+            <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
+              <div className="max-w-3xl">
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Latest</p>
+                <h2 className="text-3xl font-bold tracking-tight text-gray-900">Fresh resources built around current Google trends</h2>
+                <p className="mt-4 text-base leading-7 text-gray-600">
+                  These newer guides are meant to capture timely search interest around AI search visibility, Search Console workflows, and trend-driven
+                  content planning.
+                </p>
+              </div>
+              <div className="mt-8 grid gap-4 md:grid-cols-3">
+                {latestResourceHighlights.map((post) => (
+                  <a
+                    key={post.href}
+                    href={post.href}
+                    className="group rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="rounded-full bg-emerald-600 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-white">{post.category}</span>
+                      <span className="text-xs font-semibold text-gray-400">{post.dateLabel}</span>
+                    </div>
+                    <h3 className="mt-5 text-xl font-bold leading-tight text-gray-900 transition group-hover:text-emerald-700">{post.title}</h3>
+                    <p className="mt-4 text-sm leading-7 text-gray-600">{post.description}</p>
+                    <span className="mt-6 inline-flex text-sm font-bold text-emerald-700">Read latest guide</span>
                   </a>
                 ))}
               </div>
