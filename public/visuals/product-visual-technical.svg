@@ -1,0 +1,80 @@
+<svg width="1200" height="900" viewBox="0 0 1200 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="120" y1="70" x2="1070" y2="840" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F7FFFB"/>
+      <stop offset="1" stop-color="#F5F3FF"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="170" y1="150" x2="1030" y2="760" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FBFDFD"/>
+    </linearGradient>
+    <filter id="shadow" x="100" y="100" width="1000" height="720" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="24"/>
+      <feGaussianBlur stdDeviation="24"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.0509804 0 0 0 0 0.184314 0 0 0 0 0.129412 0 0 0 0.12 0"/>
+      <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1_1"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1_1" result="shape"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="900" rx="40" fill="url(#bg)"/>
+  <circle cx="1044" cy="154" r="92" fill="#DCFCE7"/>
+  <circle cx="180" cy="778" r="122" fill="#EDE9FE"/>
+
+  <g filter="url(#shadow)">
+    <rect x="148" y="132" width="904" height="632" rx="34" fill="url(#panel)"/>
+  </g>
+
+  <rect x="190" y="170" width="820" height="70" rx="24" fill="#FFFFFF"/>
+  <rect x="214" y="188" width="52" height="34" rx="12" fill="#10B981"/>
+  <path d="M232 205L242 215L257 196" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="282" y="214" fill="#10213D" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700">SiteScanPro</text>
+
+  <rect x="430" y="183" width="150" height="44" rx="18" fill="#F2F6F4"/>
+  <text x="467" y="211" fill="#6B7280" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700">Overview</text>
+  <rect x="594" y="183" width="168" height="44" rx="18" fill="#F2F6F4"/>
+  <text x="636" y="211" fill="#6B7280" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700">Performance</text>
+  <rect x="776" y="183" width="180" height="44" rx="18" fill="#10B981"/>
+  <text x="818" y="211" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700">Technical</text>
+
+  <text x="214" y="316" fill="#0F172A" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="800">Technical issues made clear</text>
+  <text x="214" y="370" fill="#526173" font-family="Arial, Helvetica, sans-serif" font-size="24">
+    Security headers, indexing flags, resource hygiene, and platform signals in one place.
+  </text>
+
+  <rect x="214" y="426" width="348" height="258" rx="30" fill="#FFFFFF"/>
+  <text x="242" y="470" fill="#10213D" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="800">Health &amp; Security</text>
+  <text x="484" y="470" fill="#059669" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="800">100/100</text>
+  <rect x="242" y="506" width="132" height="54" rx="18" fill="#E8FFF4"/>
+  <text x="264" y="540" fill="#047857" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700">HTTPS Enabled</text>
+  <rect x="392" y="506" width="132" height="54" rx="18" fill="#E8FFF4"/>
+  <text x="420" y="540" fill="#047857" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700">Viewport Tag</text>
+  <rect x="242" y="578" width="132" height="54" rx="18" fill="#FEF3C7"/>
+  <text x="262" y="612" fill="#B45309" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700">Compression</text>
+  <rect x="392" y="578" width="132" height="54" rx="18" fill="#E8FFF4"/>
+  <text x="420" y="612" fill="#047857" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700">Favicon</text>
+
+  <rect x="598" y="426" width="310" height="258" rx="30" fill="#FFFFFF"/>
+  <text x="626" y="470" fill="#10213D" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="800">Indexing Flags</text>
+  <rect x="626" y="508" width="120" height="72" rx="22" fill="#F8FAFC"/>
+  <text x="648" y="536" fill="#94A3B8" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700">INDEXABLE</text>
+  <text x="658" y="572" fill="#059669" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="800">YES</text>
+  <rect x="764" y="508" width="120" height="72" rx="22" fill="#F8FAFC"/>
+  <text x="784" y="536" fill="#94A3B8" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700">SCHEMA</text>
+  <text x="786" y="572" fill="#059669" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="800">12</text>
+  <rect x="626" y="598" width="258" height="62" rx="22" fill="#F8FAFC"/>
+  <text x="646" y="624" fill="#94A3B8" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700">META ROBOTS</text>
+  <text x="646" y="649" fill="#10213D" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700">index, follow</text>
+
+  <rect x="214" y="706" width="694" height="84" rx="30" fill="#0F766E"/>
+  <text x="244" y="750" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="800">Quick tip</text>
+  <text x="244" y="780" fill="#D1FAE5" font-family="Arial, Helvetica, sans-serif" font-size="20">
+    Strong technical checks make the product feel trustworthy at a glance.
+  </text>
+
+  <rect x="930" y="306" width="158" height="64" rx="20" fill="#7C3AED"/>
+  <text x="956" y="336" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700">Trust signal</text>
+  <text x="956" y="358" fill="#E9D5FF" font-family="Arial, Helvetica, sans-serif" font-size="15">Security + indexing</text>
+</svg>

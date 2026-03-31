@@ -1,0 +1,86 @@
+<svg width="1200" height="900" viewBox="0 0 1200 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="140" y1="70" x2="1080" y2="830" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F7FFFB"/>
+      <stop offset="1" stop-color="#EDF7FF"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="170" y1="150" x2="1030" y2="760" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F6FBFF"/>
+    </linearGradient>
+    <filter id="shadow" x="100" y="100" width="1000" height="720" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="24"/>
+      <feGaussianBlur stdDeviation="24"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.0509804 0 0 0 0 0.184314 0 0 0 0 0.129412 0 0 0 0.12 0"/>
+      <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1_1"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1_1" result="shape"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="900" rx="40" fill="url(#bg)"/>
+  <circle cx="1040" cy="138" r="90" fill="#DCFCE7"/>
+  <circle cx="158" cy="758" r="124" fill="#DBEAFE"/>
+
+  <g filter="url(#shadow)">
+    <rect x="148" y="132" width="904" height="632" rx="34" fill="url(#panel)"/>
+  </g>
+
+  <rect x="190" y="170" width="820" height="70" rx="24" fill="#FFFFFF"/>
+  <rect x="214" y="188" width="52" height="34" rx="12" fill="#10B981"/>
+  <path d="M232 205L242 215L257 196" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="282" y="214" fill="#10213D" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700">SiteScanPro</text>
+
+  <rect x="430" y="183" width="150" height="44" rx="18" fill="#F2F6F4"/>
+  <text x="467" y="211" fill="#6B7280" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700">Overview</text>
+  <rect x="594" y="183" width="168" height="44" rx="18" fill="#10B981"/>
+  <text x="627" y="211" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700">Performance</text>
+  <rect x="776" y="183" width="180" height="44" rx="18" fill="#F2F6F4"/>
+  <text x="816" y="211" fill="#6B7280" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700">Technical</text>
+
+  <text x="214" y="316" fill="#0F172A" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="800">Performance in plain English</text>
+  <text x="214" y="370" fill="#526173" font-family="Arial, Helvetica, sans-serif" font-size="24">
+    Scores, Core Web Vitals, and the main metrics that move speed first.
+  </text>
+
+  <rect x="214" y="420" width="160" height="126" rx="26" fill="#FFFFFF"/>
+  <text x="240" y="458" fill="#9CA3AF" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700">PERFORMANCE</text>
+  <rect x="240" y="476" width="72" height="30" rx="15" fill="#DCFCE7"/>
+  <text x="257" y="497" fill="#047857" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700">GOOD</text>
+  <text x="240" y="536" fill="#059669" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="800">98</text>
+
+  <rect x="392" y="420" width="160" height="126" rx="26" fill="#FFFFFF"/>
+  <text x="418" y="458" fill="#9CA3AF" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700">ACCESSIBILITY</text>
+  <rect x="418" y="476" width="72" height="30" rx="15" fill="#DCFCE7"/>
+  <text x="435" y="497" fill="#047857" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700">GOOD</text>
+  <text x="418" y="536" fill="#059669" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="800">93</text>
+
+  <rect x="570" y="420" width="160" height="126" rx="26" fill="#FFFFFF"/>
+  <text x="596" y="458" fill="#9CA3AF" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700">BEST PRACTICES</text>
+  <rect x="596" y="476" width="72" height="30" rx="15" fill="#DCFCE7"/>
+  <text x="613" y="497" fill="#047857" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700">GOOD</text>
+  <text x="596" y="536" fill="#059669" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="800">100</text>
+
+  <rect x="748" y="420" width="160" height="126" rx="26" fill="#FFFFFF"/>
+  <text x="774" y="458" fill="#9CA3AF" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700">SEO</text>
+  <rect x="774" y="476" width="72" height="30" rx="15" fill="#DCFCE7"/>
+  <text x="791" y="497" fill="#047857" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700">GOOD</text>
+  <text x="774" y="536" fill="#059669" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="800">100</text>
+
+  <rect x="214" y="578" width="334" height="138" rx="28" fill="#FFFFFF"/>
+  <text x="240" y="618" fill="#10213D" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="800">Core Web Vitals</text>
+  <text x="240" y="662" fill="#6B7280" font-family="Arial, Helvetica, sans-serif" font-size="20">LCP 0.9 s</text>
+  <text x="406" y="662" fill="#6B7280" font-family="Arial, Helvetica, sans-serif" font-size="20">CLS 0</text>
+  <text x="240" y="698" fill="#6B7280" font-family="Arial, Helvetica, sans-serif" font-size="20">TBT 0 ms</text>
+  <text x="406" y="698" fill="#6B7280" font-family="Arial, Helvetica, sans-serif" font-size="20">FCP 0.7 s</text>
+
+  <rect x="572" y="578" width="336" height="138" rx="28" fill="#FFFFFF"/>
+  <text x="598" y="618" fill="#10213D" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="800">Detailed Metrics</text>
+  <text x="598" y="662" fill="#6B7280" font-family="Arial, Helvetica, sans-serif" font-size="20">Interactive 0.9 s</text>
+  <text x="598" y="698" fill="#6B7280" font-family="Arial, Helvetica, sans-serif" font-size="20">Total size 280 KiB</text>
+
+  <rect x="920" y="302" width="170" height="64" rx="20" fill="#0F766E"/>
+  <text x="948" y="332" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700">Strong speed</text>
+  <text x="948" y="354" fill="#CCFBF1" font-family="Arial, Helvetica, sans-serif" font-size="15">Clean performance story</text>
+</svg>
