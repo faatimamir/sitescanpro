@@ -12,6 +12,10 @@ type DeferredEnrichmentResponse = {
   pageSpeed?: SiteData['pageSpeed'];
   seoQuality?: Pick<SiteData['seoQuality'], 'suggestedTitle' | 'suggestedDescription'>;
 };
+type DeferredRequestOptions = {
+  includePerformance: boolean;
+  includeSeoSuggestions: boolean;
+};
 
 const keywordPills = [
   'Free website health checker',
@@ -357,10 +361,15 @@ export default function App() {
     };
   };
 
+  const waitForRetry = (delayMs: number) =>
+    new Promise<void>((resolve) => {
+      window.setTimeout(resolve, delayMs);
+    });
+
   const requestDeferredEnrichment = async (
     data: SiteData,
     strategy: DeferredStrategy,
-    includeSeoSuggestions: boolean,
+    options: DeferredRequestOptions,
     signal: AbortSignal
   ) => {
     const fetchResponse = await fetch('/api/analyze-enrichment', {
@@ -372,7 +381,8 @@ export default function App() {
         metaDescription: data.metaDescription,
         h1s: data.headings.h1s,
         performanceStrategy: strategy,
-        includeSeoSuggestions,
+        includePerformance: options.includePerformance,
+        includeSeoSuggestions: options.includeSeoSuggestions,
       }),
       signal,
     });
@@ -386,7 +396,11 @@ export default function App() {
     }
 
     if (!fetchResponse.ok) {
-      throw new Error(getFriendlyDeferredApiError(fetchResponse.status, strategy, parsedBody as { error?: string } | null));
+      const failure = new Error(getFriendlyDeferredApiError(fetchResponse.status, strategy, parsedBody as { error?: string } | null)) as Error & {
+        status?: number;
+      };
+      failure.status = fetchResponse.status;
+      throw failure;
     }
 
     return parsedBody;
@@ -399,9 +413,14 @@ export default function App() {
     setIsLoadingEnrichment(true);
 
     try {
-      const loadStage = async (strategy: DeferredStrategy, includeSeoSuggestions: boolean) => {
+      const loadSeoSuggestions = async () => {
         try {
-          const parsedBody = await requestDeferredEnrichment(data, strategy, includeSeoSuggestions, controller.signal);
+          const parsedBody = await requestDeferredEnrichment(
+            data,
+            'desktop',
+            { includePerformance: false, includeSeoSuggestions: true },
+            controller.signal
+          );
 
           if (!parsedBody || latestAnalyzeRequestRef.current !== requestId) {
             return;
@@ -411,7 +430,6 @@ export default function App() {
             if (!current || current.url !== data.url) return current;
             return {
               ...current,
-              pageSpeed: mergeDeferredPageSpeed(current.pageSpeed, parsedBody.pageSpeed),
               seoQuality: {
                 ...current.seoQuality,
                 suggestedTitle: parsedBody.seoQuality?.suggestedTitle || current.seoQuality.suggestedTitle,
@@ -423,36 +441,86 @@ export default function App() {
           if (err?.name === 'AbortError') {
             throw err;
           }
-
-          console.error(`Deferred ${strategy} enrichment failed`, err);
-
-          if (latestAnalyzeRequestRef.current !== requestId) {
-            return;
-          }
-
-          setSiteData((current) => {
-            if (!current || current.url !== data.url) return current;
-            return {
-              ...current,
-              pageSpeed: {
-                ...current.pageSpeed,
-                errors: {
-                  mobile: strategy === 'mobile' ? err?.message || 'Deferred performance data could not be loaded.' : current.pageSpeed.errors?.mobile || null,
-                  desktop: strategy === 'desktop' ? err?.message || 'Deferred performance data could not be loaded.' : current.pageSpeed.errors?.desktop || null,
-                },
-              },
-            };
-          });
+          console.error('Deferred SEO suggestions failed', err);
         }
       };
 
-      await loadStage('desktop', true);
+      const loadStage = async (strategy: DeferredStrategy, includeSeoSuggestions: boolean) => {
+        const shouldRetry = (error: any) => {
+          const message = String(error?.message || '').toLowerCase();
+          return error?.status === 504 || message.includes('timed out');
+        };
+
+        for (let attempt = 1; attempt <= 2; attempt += 1) {
+          try {
+            const parsedBody = await requestDeferredEnrichment(
+              data,
+              strategy,
+              { includePerformance: true, includeSeoSuggestions },
+              controller.signal
+            );
+
+            if (!parsedBody || latestAnalyzeRequestRef.current !== requestId) {
+              return;
+            }
+
+            setSiteData((current) => {
+              if (!current || current.url !== data.url) return current;
+              return {
+                ...current,
+                pageSpeed: mergeDeferredPageSpeed(current.pageSpeed, parsedBody.pageSpeed),
+                seoQuality: {
+                  ...current.seoQuality,
+                  suggestedTitle: parsedBody.seoQuality?.suggestedTitle || current.seoQuality.suggestedTitle,
+                  suggestedDescription: parsedBody.seoQuality?.suggestedDescription || current.seoQuality.suggestedDescription,
+                },
+              };
+            });
+            return;
+          } catch (err: any) {
+            if (err?.name === 'AbortError') {
+              throw err;
+            }
+
+            if (attempt < 2 && shouldRetry(err)) {
+              await waitForRetry(1500);
+              continue;
+            }
+
+            console.error(`Deferred ${strategy} enrichment failed`, err);
+
+            if (latestAnalyzeRequestRef.current !== requestId) {
+              return;
+            }
+
+            setSiteData((current) => {
+              if (!current || current.url !== data.url) return current;
+              return {
+                ...current,
+                pageSpeed: {
+                  ...current.pageSpeed,
+                  errors: {
+                    mobile: strategy === 'mobile' ? err?.message || 'Deferred performance data could not be loaded.' : current.pageSpeed.errors?.mobile || null,
+                    desktop: strategy === 'desktop' ? err?.message || 'Deferred performance data could not be loaded.' : current.pageSpeed.errors?.desktop || null,
+                  },
+                },
+              };
+            });
+            return;
+          }
+        }
+      };
+
+      const seoSuggestionsPromise = loadSeoSuggestions();
+
+      await loadStage('desktop', false);
 
       if (controller.signal.aborted || latestAnalyzeRequestRef.current !== requestId) {
         return;
       }
 
       await loadStage('mobile', false);
+      await seoSuggestionsPromise;
     } catch (err: any) {
       if (err?.name === 'AbortError') return;
       console.error('Deferred enrichment failed', err);

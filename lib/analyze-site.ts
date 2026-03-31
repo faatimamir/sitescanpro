@@ -621,12 +621,15 @@ export async function fetchDeferredAuditData(input: {
   h1s: string[];
   bodyText?: string;
   performanceStrategy?: PerformanceStrategy | 'all';
+  includePerformance?: boolean;
   includeSeoSuggestions?: boolean;
 }) {
   const strategies: PerformanceStrategy[] =
     input.performanceStrategy === 'all' || !input.performanceStrategy ? ['mobile', 'desktop'] : [input.performanceStrategy];
   const [pageSpeed, seoSuggestions] = await Promise.all([
-    fetchPerformanceReport(input.url, { strategies, timeoutMs: PERFORMANCE_TIMEOUT_MS }),
+    input.includePerformance === false
+      ? Promise.resolve(createEmptyPerformanceReport())
+      : fetchPerformanceReport(input.url, { strategies, timeoutMs: PERFORMANCE_TIMEOUT_MS }),
     input.includeSeoSuggestions === false
       ? Promise.resolve({ suggestedTitle: '', suggestedDescription: '' })
       : maybeGenerateSeoSuggestions(input.title, input.metaDescription, input.h1s, input.bodyText || ''),

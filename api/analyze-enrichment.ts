@@ -20,7 +20,7 @@ export default async function handler(req: any, res: any) {
   }
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body ?? {};
-  const { url, title = '', metaDescription = '', h1s = [], bodyText = '', includeSeoSuggestions, performanceStrategy } = body;
+  const { url, title = '', metaDescription = '', h1s = [], bodyText = '', includeSeoSuggestions, includePerformance, performanceStrategy } = body;
 
   if (!url || typeof url !== 'string') {
     return res.status(400).json({ error: 'URL is required' });
@@ -34,6 +34,7 @@ export default async function handler(req: any, res: any) {
       metaDescription: typeof metaDescription === 'string' ? metaDescription : '',
       h1s: Array.isArray(h1s) ? h1s.filter((item) => typeof item === 'string') : [],
       bodyText: typeof bodyText === 'string' ? bodyText : '',
+      includePerformance: includePerformance !== false,
       includeSeoSuggestions: includeSeoSuggestions !== false,
       performanceStrategy: normalizePerformanceStrategy(performanceStrategy),
     });
