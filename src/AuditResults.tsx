@@ -359,7 +359,11 @@ function getFriendlyPerformanceError(error: string | null | undefined) {
   const normalized = message.toLowerCase();
 
   if (normalized.includes('timed out')) {
-    return 'The deeper speed analysis timed out while testing this page.';
+    return 'The deeper speed analysis was not ready for this scan.';
+  }
+
+  if (normalized.includes('not returned in time')) {
+    return 'The deeper speed analysis was not ready for this scan.';
   }
 
   if (normalized.includes('quota') || normalized.includes('429')) {
@@ -383,6 +387,15 @@ function getFriendlyPerformanceError(error: string | null | undefined) {
   }
 
   return 'The deeper speed analysis could not analyze this page right now.';
+}
+
+function shouldShowPerformanceErrorBanner(error: string | null | undefined) {
+  const normalized = String(error || '').trim().toLowerCase();
+  if (!normalized) return false;
+  if (normalized.includes('timed out') || normalized.includes('not returned in time')) {
+    return false;
+  }
+  return true;
 }
 
 function formatTrafficCount(value: number) {
@@ -1577,6 +1590,7 @@ export default function AuditResults({
   const isActiveCruxLoading = cruxLoadingByDevice[deviceTab];
   const isActivePerformanceLoading = isLoadingEnrichment && !activePageSpeed && !activePageSpeedError;
   const friendlyPerformanceError = getFriendlyPerformanceError(activePageSpeedError);
+  const showPerformanceErrorBanner = shouldShowPerformanceErrorBanner(activePageSpeedError);
   const seoScore = deriveSeoScore(siteData);
   const technicalScore = deriveTechnicalScore(siteData);
   const socialScore = deriveSocialScore(siteData);
@@ -3590,7 +3604,7 @@ export default function AuditResults({
                 Loading deeper performance details...
               </div>
             )}
-            {activePageSpeedError && (
+            {activePageSpeedError && showPerformanceErrorBanner && (
               <div className="mt-4 inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-100 text-amber-800 text-sm">
                 <AlertCircle className="w-4 h-4" />
                 {friendlyPerformanceError || `Some detailed ${deviceTab} performance data could not be loaded for this scan.`}

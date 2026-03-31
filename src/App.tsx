@@ -327,7 +327,7 @@ export default function App() {
     const apiMessage = parsedBody?.error?.trim();
 
     if (status === 504) {
-      return `The deeper ${deviceLabel} speed details timed out during this scan.`;
+      return `The deeper ${deviceLabel} speed details were not ready for this scan.`;
     }
 
     if (status >= 500) {

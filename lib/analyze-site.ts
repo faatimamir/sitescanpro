@@ -8,9 +8,9 @@ import type { SiteData } from '../src/types.ts';
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36';
 const MAIN_TIMEOUT_MS = 15000;
-const OPTIONAL_TIMEOUT_MS = 4000;
-const LINK_TIMEOUT_MS = 5000;
-const PERFORMANCE_TIMEOUT_MS = 50000;
+const OPTIONAL_TIMEOUT_MS = 40000;
+const LINK_TIMEOUT_MS = 50000;
+const PERFORMANCE_TIMEOUT_MS = 500000;
 const PERFORMANCE_CACHE_TTL_MS = 10 * 60 * 1000;
 const MAX_CONTENT_LENGTH = 5 * 1024 * 1024;
 const xmlParser = new XMLParser({
@@ -485,7 +485,7 @@ async function fetchPerformanceReport(url: string, options: { strategies?: Perfo
 
   const getErrorMessage = (error: any) => {
     if (error?.code === 'ECONNABORTED') {
-      return `Timed out after ${Math.round(timeoutMs / 1000)}s`;
+      return 'Detailed performance data was not returned in time for this scan.';
     }
     return error?.response?.data?.error?.message || error?.message || 'Unknown performance API error';
   };
