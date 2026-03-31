@@ -18,10 +18,12 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
   const publicPath = path.join(process.cwd(), 'public');
+  const distPath = path.join(process.cwd(), 'dist');
   const inlineBannerContainerId = 'container-3dbfab62c8a04b022a98b2058790f817';
   const inlineBannerScriptUrl = 'https://pl28932747.effectivegatecpm.com/3dbfab62c8a04b022a98b2058790f817/invoke.js';
   const socialBarScriptUrl = 'https://pl28932835.effectivegatecpm.com/03/26/6c/03266cadd5c23f680f43dbd3aa0445f1.js';
   const smartLinkUrl = 'https://www.effectivegatecpm.com/pe3a2qjm?key=2296f9acc5ba63d04f5d7b61cf79bf76';
+  const staticRoots = [publicPath, distPath];
   const autoAdSection = `        <section class="section ad-panel">
           <div class="card panel ad-slot">
             <div class="ad-stack">
@@ -52,6 +54,36 @@ async function startServer() {
 `;
 
   app.use(express.json({ limit: '1mb' }));
+
+  const hasStaticIndexPage = (requestPath: string) => {
+    const relativePath = requestPath.replace(/^\/+/, '');
+    return staticRoots.some((root) => existsSync(path.join(root, relativePath, 'index.html')));
+  };
+
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    if (req.path.startsWith('/api/')) return next();
+
+    const requestPath = decodeURIComponent(req.path);
+    const query = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+
+    if (requestPath === '/index.html') {
+      res.redirect(308, `/${query}`);
+      return;
+    }
+
+    if (requestPath.endsWith('/index.html')) {
+      res.redirect(308, `${requestPath.slice(0, -'index.html'.length)}${query}`);
+      return;
+    }
+
+    if (requestPath !== '/' && !requestPath.endsWith('/') && hasStaticIndexPage(requestPath)) {
+      res.redirect(308, `${requestPath}/${query}`);
+      return;
+    }
+
+    next();
+  });
 
   app.post('/api/analyze-url', async (req, res) => {
     const { url } = req.body ?? {};
@@ -123,7 +155,6 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(publicPath));
     app.use(express.static(distPath));
     app.get('*', (_req, res) => {

@@ -5,13 +5,44 @@
       "maxDuration": 60
     }
   },
-  "routes": [
+  "headers": [
     {
-      "handle": "filesystem"
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "sitescanpro-six.vercel.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
     },
     {
-      "src": "/(.*)",
-      "dest": "/index.html"
+      "source": "/:path*/index.html",
+      "destination": "/:path*/",
+      "permanent": true
+    },
+    {
+      "source": "/:path((?!api/)(?!.*\\.[^/]+$).+[^/])",
+      "destination": "/:path/",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/:path((?!api/).*)",
+      "destination": "/index.html"
     }
   ]
 }
