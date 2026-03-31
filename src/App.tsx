@@ -361,6 +361,9 @@ export default function App() {
     };
   };
 
+  const getMissingPerformanceStrategies = (pageSpeed: SiteData['pageSpeed']) =>
+    (['desktop', 'mobile'] as DeferredStrategy[]).filter((strategy) => !pageSpeed[strategy]);
+
   const waitForRetry = (delayMs: number) =>
     new Promise<void>((resolve) => {
       window.setTimeout(resolve, delayMs);
@@ -406,46 +409,16 @@ export default function App() {
     return parsedBody;
   };
 
-  const loadDeferredEnrichment = async (data: SiteData, requestId: number) => {
+  const loadDeferredEnrichment = async (data: SiteData, requestId: number, strategies: DeferredStrategy[]) => {
+    if (strategies.length === 0) return;
+
     enrichmentAbortRef.current?.abort();
     const controller = new AbortController();
     enrichmentAbortRef.current = controller;
     setIsLoadingEnrichment(true);
 
     try {
-      const loadSeoSuggestions = async () => {
-        try {
-          const parsedBody = await requestDeferredEnrichment(
-            data,
-            'desktop',
-            { includePerformance: false, includeSeoSuggestions: true },
-            controller.signal
-          );
-
-          if (!parsedBody || latestAnalyzeRequestRef.current !== requestId) {
-            return;
-          }
-
-          setSiteData((current) => {
-            if (!current || current.url !== data.url) return current;
-            return {
-              ...current,
-              seoQuality: {
-                ...current.seoQuality,
-                suggestedTitle: parsedBody.seoQuality?.suggestedTitle || current.seoQuality.suggestedTitle,
-                suggestedDescription: parsedBody.seoQuality?.suggestedDescription || current.seoQuality.suggestedDescription,
-              },
-            };
-          });
-        } catch (err: any) {
-          if (err?.name === 'AbortError') {
-            throw err;
-          }
-          console.error('Deferred SEO suggestions failed', err);
-        }
-      };
-
-      const loadStage = async (strategy: DeferredStrategy, includeSeoSuggestions: boolean) => {
+      const loadStage = async (strategy: DeferredStrategy) => {
         const shouldRetry = (error: any) => {
           const message = String(error?.message || '').toLowerCase();
           return error?.status === 504 || message.includes('timed out');
@@ -456,7 +429,7 @@ export default function App() {
             const parsedBody = await requestDeferredEnrichment(
               data,
               strategy,
-              { includePerformance: true, includeSeoSuggestions },
+              { includePerformance: true, includeSeoSuggestions: false },
               controller.signal
             );
 
@@ -469,11 +442,6 @@ export default function App() {
               return {
                 ...current,
                 pageSpeed: mergeDeferredPageSpeed(current.pageSpeed, parsedBody.pageSpeed),
-                seoQuality: {
-                  ...current.seoQuality,
-                  suggestedTitle: parsedBody.seoQuality?.suggestedTitle || current.seoQuality.suggestedTitle,
-                  suggestedDescription: parsedBody.seoQuality?.suggestedDescription || current.seoQuality.suggestedDescription,
-                },
               };
             });
             return;
@@ -511,16 +479,13 @@ export default function App() {
         }
       };
 
-      const seoSuggestionsPromise = loadSeoSuggestions();
+      for (const strategy of strategies) {
+        await loadStage(strategy);
 
-      await loadStage('desktop', false);
-
-      if (controller.signal.aborted || latestAnalyzeRequestRef.current !== requestId) {
-        return;
+        if (controller.signal.aborted || latestAnalyzeRequestRef.current !== requestId) {
+          return;
+        }
       }
-
-      await loadStage('mobile', false);
-      await seoSuggestionsPromise;
     } catch (err: any) {
       if (err?.name === 'AbortError') return;
       console.error('Deferred enrichment failed', err);
@@ -546,6 +511,7 @@ export default function App() {
     setSiteData(null);
     enrichmentAbortRef.current?.abort();
     latestAnalyzeRequestRef.current += 1;
+    const requestId = latestAnalyzeRequestRef.current;
     setProgress(10);
     setStatus('Connecting to website...');
 
@@ -582,10 +548,28 @@ export default function App() {
 
       setProgress(100);
       setStatus('Full audit ready!');
-      setSiteData(data);
+      const missingStrategies = getMissingPerformanceStrategies(data.pageSpeed);
+      const nextData =
+        missingStrategies.length > 0
+          ? {
+              ...data,
+              pageSpeed: {
+                ...data.pageSpeed,
+                errors: {
+                  mobile: missingStrategies.includes('mobile') ? null : data.pageSpeed.errors?.mobile ?? null,
+                  desktop: missingStrategies.includes('desktop') ? null : data.pageSpeed.errors?.desktop ?? null,
+                },
+              },
+            }
+          : data;
+
+      setSiteData(nextData);
       setActiveTab('overview');
       setDeviceTab('desktop');
       setSocialTab('og');
+      if (missingStrategies.length > 0) {
+        void loadDeferredEnrichment(nextData, requestId, missingStrategies);
+      }
     } catch (err: any) {
       console.error(err);
       setError(err.message || 'An unexpected error occurred.');
