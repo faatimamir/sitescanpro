@@ -143,6 +143,39 @@ type Props = {
   getScoreLabel: (score: number) => string;
 };
 
+type SearchConsoleSnapshot = {
+  configured: boolean;
+  connected: boolean;
+  matched: boolean;
+  property: string | null;
+  propertyType: 'domain' | 'url-prefix' | null;
+  dateRange: {
+    startDate: string;
+    endDate: string;
+  } | null;
+  summary: {
+    clicks: number;
+    impressions: number;
+    ctr: number;
+    position: number;
+  } | null;
+  topQueries: Array<{
+    query: string;
+    clicks: number;
+    impressions: number;
+    ctr: number;
+    position: number;
+  }>;
+  pageQueries: Array<{
+    query: string;
+    clicks: number;
+    impressions: number;
+    ctr: number;
+    position: number;
+  }>;
+  error: string | null;
+};
+
 const tabs: { id: TabType; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'overview', label: 'Overview', icon: Layout },
   { id: 'performance', label: 'Performance', icon: Zap },
@@ -306,6 +339,18 @@ function getFriendlyPerformanceError(error: string | null | undefined) {
   }
 
   return 'The deeper speed analysis could not analyze this page right now.';
+}
+
+function formatTrafficCount(value: number) {
+  return new Intl.NumberFormat('en-US').format(Math.round(value));
+}
+
+function formatTrafficPercent(value: number) {
+  return `${(value * 100).toFixed(1)}%`;
+}
+
+function formatAveragePosition(value: number) {
+  return value > 0 ? value.toFixed(1) : '-';
 }
 
 type TooltipInfo = {
@@ -1302,6 +1347,9 @@ export default function AuditResults({
 }: Props) {
   const [findingsFilter, setFindingsFilter] = React.useState<FindingsFilter>('all');
   const [isDownloadingPdf, setIsDownloadingPdf] = React.useState(false);
+  const [searchConsoleSnapshot, setSearchConsoleSnapshot] = React.useState<SearchConsoleSnapshot | null>(null);
+  const [isLoadingSearchConsole, setIsLoadingSearchConsole] = React.useState(false);
+  const [searchConsoleReloadToken, setSearchConsoleReloadToken] = React.useState(0);
   const desktopScore = calculateScore(siteData);
   const mobileScore = calculateMobileScore(siteData);
   const activePageSpeed = deviceTab === 'desktop' ? siteData.pageSpeed.desktop : siteData.pageSpeed.mobile;
@@ -1358,6 +1406,279 @@ export default function AuditResults({
     3
   );
   const pdfClosingGuide = performanceGuides[0] || overviewGuides[0] || issueGuideLibrary.technicalSeoChecklist;
+
+  React.useEffect(() => {
+    const handleSearchConsoleMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.data?.type === 'search-console-connected') {
+        setSearchConsoleReloadToken((current) => current + 1);
+      }
+    };
+
+    window.addEventListener('message', handleSearchConsoleMessage);
+    return () => {
+      window.removeEventListener('message', handleSearchConsoleMessage);
+    };
+  }, []);
+
+  React.useEffect(() => {
+    if (activeTab !== 'seo') return;
+
+    const controller = new AbortController();
+    let cancelled = false;
+
+    const loadSearchConsoleSnapshot = async () => {
+      setIsLoadingSearchConsole(true);
+
+      try {
+        const response = await fetch(`/api/search-console-snapshot?url=${encodeURIComponent(siteData.url)}`, {
+          signal: controller.signal,
+        });
+        const data = (await response.json()) as SearchConsoleSnapshot | { error?: string };
+
+        if (cancelled) return;
+
+        if (!response.ok) {
+          setSearchConsoleSnapshot({
+            configured: true,
+            connected: false,
+            matched: false,
+            property: null,
+            propertyType: null,
+            dateRange: null,
+            summary: null,
+            topQueries: [],
+            pageQueries: [],
+            error: (data as { error?: string }).error || 'Traffic insights could not be loaded right now.',
+          });
+          return;
+        }
+
+        setSearchConsoleSnapshot(data as SearchConsoleSnapshot);
+      } catch (error: any) {
+        if (controller.signal.aborted || cancelled) return;
+        setSearchConsoleSnapshot({
+          configured: true,
+          connected: false,
+          matched: false,
+          property: null,
+          propertyType: null,
+          dateRange: null,
+          summary: null,
+          topQueries: [],
+          pageQueries: [],
+          error: error?.message || 'Traffic insights could not be loaded right now.',
+        });
+      } finally {
+        if (!cancelled) {
+          setIsLoadingSearchConsole(false);
+        }
+      }
+    };
+
+    void loadSearchConsoleSnapshot();
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [activeTab, siteData.url, searchConsoleReloadToken]);
+
+  const openSearchConsoleConnect = () => {
+    const popup = window.open('/api/search-console-connect', 'search-console-connect', 'width=560,height=760');
+    if (!popup) {
+      window.location.href = '/api/search-console-connect';
+    }
+  };
+
+  const disconnectSearchConsole = async () => {
+    try {
+      await fetch('/api/search-console-disconnect', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+    } finally {
+      setSearchConsoleReloadToken((current) => current + 1);
+    }
+  };
+
+  const renderSearchConsoleInsights = () => {
+    const snapshot = searchConsoleSnapshot;
+
+    return (
+      <SectionCard
+        title="Traffic Insights"
+        icon={BarChart3}
+        aside={
+          snapshot?.matched && snapshot.propertyType ? (
+            <span className="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
+              {snapshot.propertyType === 'domain' ? 'Domain Property' : 'URL Prefix'}
+            </span>
+          ) : null
+        }
+      >
+        {isLoadingSearchConsole && !snapshot ? (
+          <div className="flex items-center gap-3 rounded-2xl bg-gray-50 p-4">
+            <Loader2 className="h-5 w-5 animate-spin text-emerald-600" />
+            <p className="text-sm text-gray-600">Loading traffic insights for this site...</p>
+          </div>
+        ) : !snapshot?.configured ? (
+          <div className="rounded-2xl border border-gray-100 bg-gray-50 p-5">
+            <p className="text-sm font-semibold text-gray-800">Traffic insights can appear here once Search Console connection is enabled for this app.</p>
+            <p className="mt-2 text-sm leading-7 text-gray-500">
+              After that, users can connect their verified property and see clicks, impressions, average position, and top queries inside the SEO tab.
+            </p>
+          </div>
+        ) : !snapshot.connected ? (
+          <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-5">
+            <p className="text-sm font-semibold text-gray-900">Connect Search Console to show real traffic and keyword data for this site.</p>
+            <p className="mt-2 text-sm leading-7 text-gray-600">
+              This adds clicks, impressions, average ranking position, and the top search queries that already bring visitors in.
+            </p>
+            <button
+              type="button"
+              onClick={openSearchConsoleConnect}
+              className="mt-4 inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700"
+            >
+              Connect Search Console
+              <ExternalLink className="h-4 w-4" />
+            </button>
+          </div>
+        ) : !snapshot.matched ? (
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-amber-100 bg-amber-50 p-5">
+              <p className="text-sm font-semibold text-gray-900">Search Console is connected, but no verified property matched this scanned URL yet.</p>
+              <p className="mt-2 text-sm leading-7 text-gray-600">
+                Make sure the connected Google account has access to this exact site or its domain property, then refresh the report.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => setSearchConsoleReloadToken((current) => current + 1)}
+                className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50"
+              >
+                Refresh insights
+              </button>
+              <button
+                type="button"
+                onClick={disconnectSearchConsole}
+                className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-bold text-gray-600 transition hover:bg-gray-50"
+              >
+                Disconnect
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl bg-gray-50 p-4">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Matched property</p>
+                <p className="mt-2 break-all text-sm font-semibold text-gray-800">{snapshot.property}</p>
+                {snapshot.dateRange && (
+                  <p className="mt-2 text-xs text-gray-500">
+                    Last 28 days: {snapshot.dateRange.startDate} to {snapshot.dateRange.endDate}
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSearchConsoleReloadToken((current) => current + 1)}
+                  className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50"
+                >
+                  Refresh insights
+                </button>
+                <button
+                  type="button"
+                  onClick={disconnectSearchConsole}
+                  className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-bold text-gray-600 transition hover:bg-gray-50"
+                >
+                  Disconnect
+                </button>
+              </div>
+            </div>
+
+            {snapshot.error && (
+              <div className="rounded-2xl border border-amber-100 bg-amber-50 p-4 text-sm text-amber-800">{snapshot.error}</div>
+            )}
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {[
+                { label: 'Clicks', value: formatTrafficCount(snapshot.summary?.clicks || 0) },
+                { label: 'Impressions', value: formatTrafficCount(snapshot.summary?.impressions || 0) },
+                { label: 'CTR', value: formatTrafficPercent(snapshot.summary?.ctr || 0) },
+                { label: 'Avg Position', value: formatAveragePosition(snapshot.summary?.position || 0) },
+              ].map((item) => (
+                <div key={item.label} className="rounded-2xl bg-gray-50 p-4">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{item.label}</p>
+                  <p className="mt-3 text-2xl font-black text-gray-900">{item.value}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+              <div className="rounded-2xl bg-gray-50 p-4">
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Top Queries</p>
+                  <span className="text-[10px] font-semibold text-gray-400">{snapshot.topQueries.length} shown</span>
+                </div>
+                <div className="space-y-2">
+                  {snapshot.topQueries.length > 0 ? (
+                    snapshot.topQueries.map((row) => (
+                      <div key={`top-query-${row.query}`} className="rounded-xl border border-gray-100 bg-white p-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <p className="min-w-0 flex-1 text-sm font-bold text-gray-800">{row.query}</p>
+                          <span className="rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-700">
+                            Pos {formatAveragePosition(row.position)}
+                          </span>
+                        </div>
+                        <p className="mt-2 text-xs text-gray-500">
+                          {formatTrafficCount(row.clicks)} clicks | {formatTrafficCount(row.impressions)} impressions | {formatTrafficPercent(row.ctr)} CTR
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-sm text-gray-500">No query data was returned for this time range.</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-gray-50 p-4">
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Queries For This Page</p>
+                  <span className="text-[10px] font-semibold text-gray-400">{snapshot.pageQueries.length} shown</span>
+                </div>
+                <div className="space-y-2">
+                  {snapshot.pageQueries.length > 0 ? (
+                    snapshot.pageQueries.map((row) => (
+                      <div key={`page-query-${row.query}`} className="rounded-xl border border-gray-100 bg-white p-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <p className="min-w-0 flex-1 text-sm font-bold text-gray-800">{row.query}</p>
+                          <span className="rounded-full bg-blue-50 px-2 py-1 text-[10px] font-bold text-blue-700">
+                            Pos {formatAveragePosition(row.position)}
+                          </span>
+                        </div>
+                        <p className="mt-2 text-xs text-gray-500">
+                          {formatTrafficCount(row.clicks)} clicks | {formatTrafficCount(row.impressions)} impressions | {formatTrafficPercent(row.ctr)} CTR
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-sm text-gray-500">
+                      No page-specific query rows were returned for this exact URL yet. Property-level top queries are still shown on the left.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </SectionCard>
+    );
+  };
 
   const buildStyledPdfReport = async () => {
     if (isDownloadingPdf) return;
@@ -3075,6 +3396,8 @@ export default function AuditResults({
             </div>
           </SectionCard>
         </div>
+
+        {renderSearchConsoleInsights()}
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           <SectionCard title="Crawlability & Indexing" icon={Globe}>

@@ -4,6 +4,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import { analyzeSite, fetchDeferredAuditData } from './lib/analyze-site.js';
+import {
+  handleSearchConsoleCallback,
+  handleSearchConsoleConnect,
+  handleSearchConsoleDisconnect,
+  handleSearchConsoleSnapshot,
+} from './lib/search-console.js';
 
 function getErrorMessage(error: unknown) {
   if (error instanceof Error) return error.message;
@@ -141,6 +147,11 @@ async function startServer() {
       });
     }
   });
+
+  app.get('/api/search-console-connect', async (req, res) => handleSearchConsoleConnect(req, res));
+  app.get('/api/search-console-callback', async (req, res) => handleSearchConsoleCallback(req, res));
+  app.get('/api/search-console-snapshot', async (req, res) => handleSearchConsoleSnapshot(req, res));
+  app.post('/api/search-console-disconnect', async (req, res) => handleSearchConsoleDisconnect(req, res));
 
   if (process.env.NODE_ENV !== 'production') {
     app.use((req, res, next) => {
