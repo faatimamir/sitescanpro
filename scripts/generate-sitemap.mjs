@@ -7,6 +7,15 @@ const rootIndexPath = path.join(rootDir, 'index.html');
 const sitemapPath = path.join(publicDir, 'sitemap.xml');
 const siteOrigin = (process.env.SITE_ORIGIN || 'https://www.sitescanpro.org').replace(/\/+$/, '');
 
+function escapeXml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
 function walkIndexFiles(dir) {
   const entries = readdirSync(dir, { withFileTypes: true });
   const files = [];
@@ -35,6 +44,38 @@ function readRobotsContent(html) {
   if (contentFirstMatch) return contentFirstMatch[1].toLowerCase();
 
   return '';
+}
+
+function toAbsoluteImageUrl(src) {
+  const trimmed = src.trim();
+  if (!trimmed || trimmed.startsWith('data:') || trimmed.startsWith('blob:')) return null;
+
+  if (trimmed.startsWith('/')) {
+    return `${siteOrigin}${trimmed}`;
+  }
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed.startsWith(siteOrigin) ? trimmed : null;
+  }
+
+  return null;
+}
+
+function extractImageUrls(html) {
+  const imageUrls = new Set();
+  const imgSrcRegex = /<img[^>]*src=["']([^"']+)["'][^>]*>/gi;
+  const ogImageRegex = /<meta[^>]*property=["']og:image["'][^>]*content=["']([^"']+)["'][^>]*>/gi;
+  const metaImageRegex = /<meta[^>]*name=["']twitter:image["'][^>]*content=["']([^"']+)["'][^>]*>/gi;
+
+  for (const regex of [imgSrcRegex, ogImageRegex, metaImageRegex]) {
+    let match;
+    while ((match = regex.exec(html)) !== null) {
+      const absoluteUrl = toAbsoluteImageUrl(match[1]);
+      if (absoluteUrl) imageUrls.add(absoluteUrl);
+    }
+  }
+
+  return [...imageUrls];
 }
 
 function isIndexableHtml(filePath) {
@@ -73,16 +114,25 @@ function toLastMod(filePath) {
 
 function buildSitemapXml(pages) {
   const urlEntries = pages
-    .map((page) => `  <url>
-    <loc>${siteOrigin}${page.route}</loc>
-    <lastmod>${page.lastmod}</lastmod>
-    <changefreq>${page.changefreq}</changefreq>
-    <priority>${page.priority}</priority>
-  </url>`)
+    .map((page) => {
+      const imageEntries = page.images
+        .map((imageUrl) => `    <image:image>
+      <image:loc>${escapeXml(imageUrl)}</image:loc>
+    </image:image>`)
+        .join('\n');
+
+      return `  <url>
+    <loc>${escapeXml(`${siteOrigin}${page.route}`)}</loc>
+    <lastmod>${escapeXml(page.lastmod)}</lastmod>
+    <changefreq>${escapeXml(page.changefreq)}</changefreq>
+    <priority>${escapeXml(page.priority)}</priority>
+${imageEntries ? `${imageEntries}\n` : ''}  </url>`;
+    })
     .join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urlEntries}
 </urlset>
 `;
@@ -95,12 +145,18 @@ if (!existsSync(publicDir) || !existsSync(rootIndexPath)) {
 const pageFiles = [rootIndexPath, ...walkIndexFiles(publicDir)];
 const pages = pageFiles
   .filter((filePath) => isIndexableHtml(filePath))
-  .map((filePath) => ({
-    route: toRoute(filePath),
-    lastmod: toLastMod(filePath),
-    changefreq: getChangefreq(toRoute(filePath)),
-    priority: getPriority(toRoute(filePath)),
-  }))
+  .map((filePath) => {
+    const route = toRoute(filePath);
+    const html = readFileSync(filePath, 'utf8');
+
+    return {
+      route,
+      lastmod: toLastMod(filePath),
+      changefreq: getChangefreq(route),
+      priority: getPriority(route),
+      images: extractImageUrls(html),
+    };
+  })
   .sort((a, b) => {
     if (a.route === '/') return -1;
     if (b.route === '/') return 1;

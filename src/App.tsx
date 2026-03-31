@@ -847,7 +847,7 @@ export default function App() {
                 <div className="px-4 pb-4 lg:py-6 lg:pr-6">
                   <div className="rounded-[2rem] border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-slate-50 p-3 shadow-inner">
                     <img
-                      src="/visuals/screenshot-overview.png"
+                      src="/visuals/free-website-audit-tool-overview.png"
                       alt="SiteScan Pro overview showing performance, SEO, technical, and social summary scores."
                       className="block w-full rounded-[1.35rem] border border-white/80 shadow-lg"
                     />

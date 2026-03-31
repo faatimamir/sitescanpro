@@ -62,6 +62,13 @@ async function startServer() {
 
   app.use(express.json({ limit: '1mb' }));
 
+  app.use((req, res, next) => {
+    if ((req.method === 'GET' || req.method === 'HEAD') && !req.path.startsWith('/api/')) {
+      res.setHeader('X-Robots-Tag', 'max-image-preview:large');
+    }
+    next();
+  });
+
   const hasStaticIndexPage = (requestPath: string) => {
     const relativePath = requestPath.replace(/^\/+/, '');
     return staticRoots.some((root) => existsSync(path.join(root, relativePath, 'index.html')));

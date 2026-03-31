@@ -1,159 +1,238 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.sitescanpro.org/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/broken-link-checker/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/contact/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/free-audit/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/best-free-website-audit-tools/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/free-website-audit-tool-overview.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/fix-broken-links/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/free-website-health-checker/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/free-website-health-checker-report.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/free-website-seo-checker/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/free-website-seo-checker-report.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/get-indexed-on-google/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/google-ai-overviews-ai-mode-2026/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/google-trends-content-ideas-2026/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/how-to-choose-a-website-audit-tool/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/how-to-fix-slow-website/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/how-to-get-seen-on-google-2026/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/improve-core-web-vitals/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/search-console-ai-powered-configuration-2026/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/technical-seo-audit-tool-beginners/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/technical-seo-audit-report.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/technical-seo-checklist/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/website-audit-checklist-small-business/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/website-audit-tool-small-business/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/free-website-audit-tool-overview.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/why-sitemap-matters/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/technical-seo-checker/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/terms-of-service/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/website-audit-tool/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/website-performance-audit/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
   </url>
 </urlset>
