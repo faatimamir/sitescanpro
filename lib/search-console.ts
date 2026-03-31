@@ -18,6 +18,19 @@ type SearchConsoleQueryRow = SearchConsoleSummary & {
   query: string;
 };
 
+type SearchConsoleInspection = {
+  verdict: 'PASS' | 'FAIL' | 'NEUTRAL' | 'PARTIAL' | 'VERDICT_UNSPECIFIED' | null;
+  coverageState: string | null;
+  indexingState: string | null;
+  robotsTxtState: string | null;
+  pageFetchState: string | null;
+  lastCrawlTime: string | null;
+  googleCanonical: string | null;
+  userCanonical: string | null;
+  crawledAs: 'DESKTOP' | 'MOBILE' | 'CRAWLING_USER_AGENT_UNSPECIFIED' | null;
+  inspectionResultLink: string | null;
+};
+
 type SearchConsoleSnapshot = {
   configured: boolean;
   connected: boolean;
@@ -31,6 +44,7 @@ type SearchConsoleSnapshot = {
   summary: SearchConsoleSummary | null;
   topQueries: SearchConsoleQueryRow[];
   pageQueries: SearchConsoleQueryRow[];
+  inspection: SearchConsoleInspection | null;
   error: string | null;
 };
 
@@ -38,6 +52,7 @@ const SEARCH_CONSOLE_SCOPE = 'https://www.googleapis.com/auth/webmasters.readonl
 const SEARCH_CONSOLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SEARCH_CONSOLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const SEARCH_CONSOLE_SITES_URL = 'https://www.googleapis.com/webmasters/v3/sites';
+const SEARCH_CONSOLE_INSPECTION_URL = 'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect';
 const SESSION_COOKIE_NAME = 'ssp_sc_session';
 const STATE_COOKIE_NAME = 'ssp_sc_state';
 
@@ -311,6 +326,26 @@ async function querySearchAnalytics(accessToken: string, property: string, body:
   return response.data || {};
 }
 
+async function inspectUrl(accessToken: string, property: string, inspectionUrl: string) {
+  const response = await axios.post(
+    SEARCH_CONSOLE_INSPECTION_URL,
+    {
+      inspectionUrl,
+      siteUrl: property,
+      languageCode: 'en-US',
+    },
+    {
+      timeout: 20000,
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+    }
+  );
+
+  return response.data || {};
+}
+
 function toSummary(row: any): SearchConsoleSummary {
   return {
     clicks: typeof row?.clicks === 'number' ? row.clicks : 0,
@@ -332,6 +367,26 @@ function toQueryRows(rows: any[]): SearchConsoleQueryRow[] {
     }));
 }
 
+function toInspection(result: any): SearchConsoleInspection | null {
+  const inspection = result?.inspectionResult;
+  const indexStatus = inspection?.indexStatusResult;
+
+  if (!inspection && !indexStatus) return null;
+
+  return {
+    verdict: typeof indexStatus?.verdict === 'string' ? indexStatus.verdict : null,
+    coverageState: typeof indexStatus?.coverageState === 'string' ? indexStatus.coverageState : null,
+    indexingState: typeof indexStatus?.indexingState === 'string' ? indexStatus.indexingState : null,
+    robotsTxtState: typeof indexStatus?.robotsTxtState === 'string' ? indexStatus.robotsTxtState : null,
+    pageFetchState: typeof indexStatus?.pageFetchState === 'string' ? indexStatus.pageFetchState : null,
+    lastCrawlTime: typeof indexStatus?.lastCrawlTime === 'string' ? indexStatus.lastCrawlTime : null,
+    googleCanonical: typeof indexStatus?.googleCanonical === 'string' ? indexStatus.googleCanonical : null,
+    userCanonical: typeof indexStatus?.userCanonical === 'string' ? indexStatus.userCanonical : null,
+    crawledAs: typeof indexStatus?.crawledAs === 'string' ? indexStatus.crawledAs : null,
+    inspectionResultLink: typeof inspection?.inspectionResultLink === 'string' ? inspection.inspectionResultLink : null,
+  };
+}
+
 async function buildSnapshot(accessToken: string, scannedUrl: string): Promise<SearchConsoleSnapshot> {
   const dateRange = getDefaultDateRange();
   const siteEntries = await listAccessibleSites(accessToken);
@@ -348,12 +403,13 @@ async function buildSnapshot(accessToken: string, scannedUrl: string): Promise<S
       summary: null,
       topQueries: [],
       pageQueries: [],
+      inspection: null,
       error: 'No verified Search Console property matched this scanned URL.',
     };
   }
 
   const normalizedUrl = normalizeUrl(scannedUrl);
-  const [summaryResponse, topQueriesResponse, pageQueriesResponse] = await Promise.all([
+  const [summaryResponse, topQueriesResponse, pageQueriesResponse, inspectionResponse] = await Promise.all([
     querySearchAnalytics(accessToken, matched.property, {
       ...dateRange,
       rowLimit: 1,
@@ -379,6 +435,7 @@ async function buildSnapshot(accessToken: string, scannedUrl: string): Promise<S
         },
       ],
     }).catch(() => ({ rows: [] })),
+    inspectUrl(accessToken, matched.property, normalizedUrl).catch(() => null),
   ]);
 
   return {
@@ -396,6 +453,7 @@ async function buildSnapshot(accessToken: string, scannedUrl: string): Promise<S
     },
     topQueries: toQueryRows(Array.isArray(topQueriesResponse?.rows) ? topQueriesResponse.rows : []),
     pageQueries: toQueryRows(Array.isArray(pageQueriesResponse?.rows) ? pageQueriesResponse.rows : []),
+    inspection: toInspection(inspectionResponse),
     error: null,
   };
 }
@@ -580,6 +638,7 @@ export async function handleSearchConsoleSnapshot(req: any, res: any) {
         summary: null,
         topQueries: [],
         pageQueries: [],
+        inspection: null,
         error: null,
       } satisfies SearchConsoleSnapshot);
     }
@@ -595,6 +654,7 @@ export async function handleSearchConsoleSnapshot(req: any, res: any) {
         summary: null,
         topQueries: [],
         pageQueries: [],
+        inspection: null,
         error: null,
       } satisfies SearchConsoleSnapshot);
     }
@@ -612,6 +672,7 @@ export async function handleSearchConsoleSnapshot(req: any, res: any) {
       summary: null,
       topQueries: [],
       pageQueries: [],
+      inspection: null,
       error: 'Traffic insights could not be loaded right now.',
     } satisfies SearchConsoleSnapshot);
   }

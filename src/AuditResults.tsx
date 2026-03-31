@@ -173,6 +173,50 @@ type SearchConsoleSnapshot = {
     ctr: number;
     position: number;
   }>;
+  inspection: {
+    verdict: 'PASS' | 'FAIL' | 'NEUTRAL' | 'PARTIAL' | 'VERDICT_UNSPECIFIED' | null;
+    coverageState: string | null;
+    indexingState: string | null;
+    robotsTxtState: string | null;
+    pageFetchState: string | null;
+    lastCrawlTime: string | null;
+    googleCanonical: string | null;
+    userCanonical: string | null;
+    crawledAs: 'DESKTOP' | 'MOBILE' | 'CRAWLING_USER_AGENT_UNSPECIFIED' | null;
+    inspectionResultLink: string | null;
+  } | null;
+  error: string | null;
+};
+
+type CruxMetricSnapshot = {
+  id: 'lcp' | 'inp' | 'cls' | 'ttfb';
+  label: string;
+  unit: 'ms' | 'score';
+  p75: number | null;
+  status: 'good' | 'needs-improvement' | 'poor' | 'unknown';
+  goodShare: number | null;
+  needsShare: number | null;
+  poorShare: number | null;
+  trend: 'improving' | 'stable' | 'worsening' | 'unknown';
+  history: Array<{
+    label: string;
+    p75: number | null;
+  }>;
+};
+
+type CruxSnapshot = {
+  configured: boolean;
+  found: boolean;
+  device: DeviceTab;
+  scope: 'url' | 'origin' | null;
+  scopeLabel: string | null;
+  periodLabel: string | null;
+  metrics: {
+    lcp: CruxMetricSnapshot | null;
+    inp: CruxMetricSnapshot | null;
+    cls: CruxMetricSnapshot | null;
+    ttfb: CruxMetricSnapshot | null;
+  };
   error: string | null;
 };
 
@@ -351,6 +395,131 @@ function formatTrafficPercent(value: number) {
 
 function formatAveragePosition(value: number) {
   return value > 0 ? value.toFixed(1) : '-';
+}
+
+function formatCruxMetricValue(metric: CruxMetricSnapshot | null) {
+  if (!metric || metric.p75 == null) return 'Unavailable';
+
+  if (metric.id === 'cls') {
+    return metric.p75.toFixed(metric.p75 < 0.1 ? 3 : 2);
+  }
+
+  if (metric.id === 'lcp' && metric.p75 >= 1000) {
+    return `${(metric.p75 / 1000).toFixed(1)}s`;
+  }
+
+  return `${Math.round(metric.p75)}ms`;
+}
+
+function formatCruxShare(value: number | null) {
+  if (value == null) return '-';
+  return `${Math.round(value * 100)}%`;
+}
+
+function getCruxStatusMeta(status: CruxMetricSnapshot['status']) {
+  switch (status) {
+    case 'good':
+      return {
+        label: 'Good',
+        tone: 'bg-emerald-100 text-emerald-700',
+        valueTone: 'text-emerald-600',
+      };
+    case 'needs-improvement':
+      return {
+        label: 'Needs Work',
+        tone: 'bg-amber-100 text-amber-700',
+        valueTone: 'text-amber-600',
+      };
+    case 'poor':
+      return {
+        label: 'Poor',
+        tone: 'bg-red-100 text-red-700',
+        valueTone: 'text-red-600',
+      };
+    default:
+      return {
+        label: 'Unavailable',
+        tone: 'bg-gray-100 text-gray-600',
+        valueTone: 'text-gray-500',
+      };
+  }
+}
+
+function getCruxTrendMeta(trend: CruxMetricSnapshot['trend']) {
+  switch (trend) {
+    case 'improving':
+      return {
+        label: 'Improving',
+        tone: 'text-emerald-700',
+      };
+    case 'worsening':
+      return {
+        label: 'Worsening',
+        tone: 'text-red-700',
+      };
+    case 'stable':
+      return {
+        label: 'Stable',
+        tone: 'text-blue-700',
+      };
+    default:
+      return {
+        label: 'Limited history',
+        tone: 'text-gray-500',
+      };
+  }
+}
+
+function formatInspectionDate(value: string | null) {
+  if (!value) return 'Unavailable';
+
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    }).format(new Date(value));
+  } catch {
+    return value;
+  }
+}
+
+function humanizeInspectionValue(value: string | null | undefined) {
+  if (!value) return 'Unavailable';
+  return value
+    .toLowerCase()
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function getInspectionVerdictMeta(verdict: NonNullable<SearchConsoleSnapshot['inspection']>['verdict']) {
+  switch (verdict) {
+    case 'PASS':
+      return {
+        label: 'Indexed',
+        tone: 'bg-emerald-100 text-emerald-700',
+      };
+    case 'PARTIAL':
+      return {
+        label: 'Partially Indexed',
+        tone: 'bg-blue-100 text-blue-700',
+      };
+    case 'NEUTRAL':
+      return {
+        label: 'Neutral',
+        tone: 'bg-amber-100 text-amber-700',
+      };
+    case 'FAIL':
+      return {
+        label: 'Not Indexed',
+        tone: 'bg-red-100 text-red-700',
+      };
+    default:
+      return {
+        label: 'Unavailable',
+        tone: 'bg-gray-100 text-gray-600',
+      };
+  }
 }
 
 type TooltipInfo = {
@@ -795,6 +964,50 @@ function MetricTile({
       <p className={cn(valueClassName, tone.value)}>{value}</p>
       <p className="mt-2 text-xs leading-relaxed text-gray-500">{assessment.note}</p>
       {hint && <p className="mt-1 text-xs leading-relaxed text-gray-500">{hint}</p>}
+    </div>
+  );
+}
+
+function CruxHistoryBars({ metric }: { metric: CruxMetricSnapshot }) {
+  const recentHistory = metric.history.filter((item) => item.p75 != null).slice(-8);
+  const maxValue = Math.max(...recentHistory.map((item) => item.p75 || 0), 0);
+
+  if (recentHistory.length === 0) {
+    return <p className="text-xs text-gray-400">Not enough recent history yet.</p>;
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex h-16 items-end gap-1.5">
+        {recentHistory.map((item) => {
+          const valueLabel = item.p75 == null ? 'Unavailable' : formatCruxMetricValue({ ...metric, p75: item.p75, history: [] });
+          const height = maxValue > 0 && item.p75 != null ? Math.max(16, Math.round((item.p75 / maxValue) * 64)) : 16;
+
+          return (
+            <div key={`${metric.id}-${item.label}`} className="flex min-w-0 flex-1 flex-col items-center gap-2">
+              <div
+                title={`${item.label}: ${valueLabel}`}
+                className={cn(
+                  'w-full rounded-t-xl',
+                  metric.status === 'good'
+                    ? 'bg-emerald-400/90'
+                    : metric.status === 'needs-improvement'
+                    ? 'bg-amber-400/90'
+                    : metric.status === 'poor'
+                    ? 'bg-red-400/90'
+                    : 'bg-gray-300'
+                )}
+                style={{ height }}
+              />
+              <span className="text-[10px] font-semibold text-gray-400">{item.label}</span>
+            </div>
+          );
+        })}
+      </div>
+      <div className="flex items-center justify-between gap-3 text-[11px]">
+        <span className={cn('font-bold uppercase tracking-wide', getCruxTrendMeta(metric.trend).tone)}>{getCruxTrendMeta(metric.trend).label}</span>
+        <span className="text-gray-500">Last {recentHistory.length} weeks</span>
+      </div>
     </div>
   );
 }
@@ -1350,11 +1563,18 @@ export default function AuditResults({
   const [searchConsoleSnapshot, setSearchConsoleSnapshot] = React.useState<SearchConsoleSnapshot | null>(null);
   const [isLoadingSearchConsole, setIsLoadingSearchConsole] = React.useState(false);
   const [searchConsoleReloadToken, setSearchConsoleReloadToken] = React.useState(0);
+  const [cruxSnapshots, setCruxSnapshots] = React.useState<Partial<Record<DeviceTab, CruxSnapshot>>>({});
+  const [cruxLoadingByDevice, setCruxLoadingByDevice] = React.useState<Record<DeviceTab, boolean>>({
+    desktop: false,
+    mobile: false,
+  });
   const desktopScore = calculateScore(siteData);
   const mobileScore = calculateMobileScore(siteData);
   const activePageSpeed = deviceTab === 'desktop' ? siteData.pageSpeed.desktop : siteData.pageSpeed.mobile;
   const activePerformanceScore = deviceTab === 'desktop' ? desktopScore : mobileScore;
   const activePageSpeedError = siteData.pageSpeed.errors?.[deviceTab] || null;
+  const activeCruxSnapshot = cruxSnapshots[deviceTab] || null;
+  const isActiveCruxLoading = cruxLoadingByDevice[deviceTab];
   const isActivePerformanceLoading = isLoadingEnrichment && !activePageSpeed && !activePageSpeedError;
   const friendlyPerformanceError = getFriendlyPerformanceError(activePageSpeedError);
   const seoScore = deriveSeoScore(siteData);
@@ -1449,6 +1669,7 @@ export default function AuditResults({
             summary: null,
             topQueries: [],
             pageQueries: [],
+            inspection: null,
             error: (data as { error?: string }).error || 'Traffic insights could not be loaded right now.',
           });
           return;
@@ -1467,6 +1688,7 @@ export default function AuditResults({
           summary: null,
           topQueries: [],
           pageQueries: [],
+          inspection: null,
           error: error?.message || 'Traffic insights could not be loaded right now.',
         });
       } finally {
@@ -1483,6 +1705,100 @@ export default function AuditResults({
       controller.abort();
     };
   }, [activeTab, siteData.url, searchConsoleReloadToken]);
+
+  React.useEffect(() => {
+    setCruxSnapshots({});
+    setCruxLoadingByDevice({
+      desktop: false,
+      mobile: false,
+    });
+  }, [siteData.url]);
+
+  React.useEffect(() => {
+    if (activeTab !== 'performance') return;
+    if (cruxSnapshots[deviceTab]) return;
+
+    const controller = new AbortController();
+    let cancelled = false;
+
+    const loadCruxSnapshot = async () => {
+      setCruxLoadingByDevice((current) => ({
+        ...current,
+        [deviceTab]: true,
+      }));
+
+      try {
+        const response = await fetch(`/api/crux-insights?url=${encodeURIComponent(siteData.url)}&device=${deviceTab}`, {
+          signal: controller.signal,
+        });
+        const payload = (await response.json()) as CruxSnapshot | { error?: string };
+
+        if (cancelled) return;
+
+        if (!response.ok) {
+          setCruxSnapshots((current) => ({
+            ...current,
+            [deviceTab]: {
+              configured: true,
+              found: false,
+              device: deviceTab,
+              scope: null,
+              scopeLabel: null,
+              periodLabel: null,
+              metrics: {
+                lcp: null,
+                inp: null,
+                cls: null,
+                ttfb: null,
+              },
+              error: (payload as { error?: string }).error || 'Chrome visitor data could not be loaded right now.',
+            },
+          }));
+          return;
+        }
+
+        setCruxSnapshots((current) => ({
+          ...current,
+          [deviceTab]: payload as CruxSnapshot,
+        }));
+      } catch (error: any) {
+        if (controller.signal.aborted || cancelled) return;
+
+        setCruxSnapshots((current) => ({
+          ...current,
+          [deviceTab]: {
+            configured: true,
+            found: false,
+            device: deviceTab,
+            scope: null,
+            scopeLabel: null,
+            periodLabel: null,
+            metrics: {
+              lcp: null,
+              inp: null,
+              cls: null,
+              ttfb: null,
+            },
+            error: error?.message || 'Chrome visitor data could not be loaded right now.',
+          },
+        }));
+      } finally {
+        if (!cancelled) {
+          setCruxLoadingByDevice((current) => ({
+            ...current,
+            [deviceTab]: false,
+          }));
+        }
+      }
+    };
+
+    void loadCruxSnapshot();
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [activeTab, siteData.url, deviceTab, cruxSnapshots]);
 
   const openSearchConsoleConnect = () => {
     const popup = window.open('/api/search-console-connect', 'search-console-connect', 'width=560,height=760');
@@ -1605,6 +1921,75 @@ export default function AuditResults({
               <div className="rounded-2xl border border-amber-100 bg-amber-50 p-4 text-sm text-amber-800">{snapshot.error}</div>
             )}
 
+            {snapshot.inspection && (
+              <div className="rounded-2xl bg-gray-50 p-4">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Index Status</p>
+                    <p className="mt-2 text-sm text-gray-500">This reflects the current Search Console inspection result for the scanned page.</p>
+                  </div>
+                  <span
+                    className={cn(
+                      'rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wide',
+                      getInspectionVerdictMeta(snapshot.inspection.verdict).tone
+                    )}
+                  >
+                    {getInspectionVerdictMeta(snapshot.inspection.verdict).label}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="rounded-2xl border border-gray-100 bg-white p-4">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Coverage</p>
+                    <p className="mt-3 text-sm font-semibold text-gray-900">{humanizeInspectionValue(snapshot.inspection.coverageState)}</p>
+                  </div>
+                  <div className="rounded-2xl border border-gray-100 bg-white p-4">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Indexing State</p>
+                    <p className="mt-3 text-sm font-semibold text-gray-900">{humanizeInspectionValue(snapshot.inspection.indexingState)}</p>
+                  </div>
+                  <div className="rounded-2xl border border-gray-100 bg-white p-4">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Last Crawl</p>
+                    <p className="mt-3 text-sm font-semibold text-gray-900">{formatInspectionDate(snapshot.inspection.lastCrawlTime)}</p>
+                  </div>
+                  <div className="rounded-2xl border border-gray-100 bg-white p-4">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Robots Status</p>
+                    <p className="mt-3 text-sm font-semibold text-gray-900">{humanizeInspectionValue(snapshot.inspection.robotsTxtState)}</p>
+                  </div>
+                  <div className="rounded-2xl border border-gray-100 bg-white p-4">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Fetch Status</p>
+                    <p className="mt-3 text-sm font-semibold text-gray-900">{humanizeInspectionValue(snapshot.inspection.pageFetchState)}</p>
+                  </div>
+                  <div className="rounded-2xl border border-gray-100 bg-white p-4">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Crawled As</p>
+                    <p className="mt-3 text-sm font-semibold text-gray-900">{humanizeInspectionValue(snapshot.inspection.crawledAs)}</p>
+                  </div>
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
+                  <div className="rounded-2xl border border-gray-100 bg-white p-4">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Google Canonical</p>
+                    <p className="mt-3 break-all text-sm text-gray-700">{snapshot.inspection.googleCanonical || 'Unavailable'}</p>
+                  </div>
+                  <div className="rounded-2xl border border-gray-100 bg-white p-4">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">User Canonical</p>
+                    <p className="mt-3 break-all text-sm text-gray-700">{snapshot.inspection.userCanonical || 'Unavailable'}</p>
+                  </div>
+                </div>
+
+                {snapshot.inspection.inspectionResultLink && (
+                  <a
+                    href={snapshot.inspection.inspectionResultLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50"
+                  >
+                    Open in Search Console
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                )}
+              </div>
+            )}
+
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {[
                 { label: 'Clicks', value: formatTrafficCount(snapshot.summary?.clicks || 0) },
@@ -1673,6 +2058,119 @@ export default function AuditResults({
                   )}
                 </div>
               </div>
+            </div>
+          </div>
+        )}
+      </SectionCard>
+    );
+  };
+
+  const renderCruxInsights = () => {
+    const snapshot = activeCruxSnapshot;
+    const metrics = snapshot
+      ? [snapshot.metrics.lcp, snapshot.metrics.inp, snapshot.metrics.cls, snapshot.metrics.ttfb].filter((item): item is CruxMetricSnapshot => Boolean(item))
+      : [];
+
+    return (
+      <SectionCard
+        title="Chrome Visitor Data"
+        icon={Cpu}
+        aside={
+          snapshot?.found && snapshot.scope ? (
+            <span className="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
+              {snapshot.scope === 'url' ? 'URL-level data' : 'Site-wide data'}
+            </span>
+          ) : null
+        }
+      >
+        {isActiveCruxLoading && !snapshot ? (
+          <div className="flex items-center gap-3 rounded-2xl bg-gray-50 p-4">
+            <Loader2 className="h-5 w-5 animate-spin text-emerald-600" />
+            <p className="text-sm text-gray-600">Loading real Chrome visitor data for this device...</p>
+          </div>
+        ) : !snapshot?.configured ? (
+          <div className="rounded-2xl border border-gray-100 bg-gray-50 p-5">
+            <p className="text-sm font-semibold text-gray-900">Real Chrome visitor data is not enabled in this app yet.</p>
+            <p className="mt-2 text-sm leading-7 text-gray-600">
+              Once the app key is connected, this section can show real-user speed signals like LCP, INP, CLS, and recent history without asking users to log in.
+            </p>
+          </div>
+        ) : !snapshot.found ? (
+          <div className="rounded-2xl border border-amber-100 bg-amber-50 p-5">
+            <p className="text-sm font-semibold text-gray-900">{snapshot.error || 'No real Chrome visitor data is available for this page yet.'}</p>
+            <p className="mt-2 text-sm leading-7 text-gray-600">
+              This usually means there are not enough public Chrome samples for this page or site yet. The rest of the audit still uses the live crawl data above.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl bg-gray-50 p-4">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Data source</p>
+                <p className="mt-2 break-all text-sm font-semibold text-gray-800">{snapshot.scopeLabel}</p>
+                <p className="mt-2 text-xs text-gray-500">
+                  {snapshot.scope === 'url'
+                    ? 'This page has enough real Chrome traffic to show page-level field data.'
+                    : 'This page is using site-wide field data because page-level samples were not available.'}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-white bg-white px-4 py-3 text-right shadow-sm">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Latest data window</p>
+                <p className="mt-2 text-sm font-semibold text-gray-800">{snapshot.periodLabel || 'Recent 28-day data'}</p>
+              </div>
+            </div>
+
+            {snapshot.error && <div className="rounded-2xl border border-amber-100 bg-amber-50 p-4 text-sm text-amber-800">{snapshot.error}</div>}
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {metrics.map((metric) => {
+                const statusMeta = getCruxStatusMeta(metric.status);
+
+                return (
+                  <div key={metric.id} className="rounded-2xl bg-gray-50 p-4">
+                    <div className="mb-3 flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{metric.label}</p>
+                        <span className={cn('mt-2 inline-flex rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wide', statusMeta.tone)}>
+                          {statusMeta.label}
+                        </span>
+                      </div>
+                      <span className={cn('text-3xl font-black', statusMeta.valueTone)}>{formatCruxMetricValue(metric)}</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 text-center">
+                      <div className="rounded-xl bg-white px-2 py-2">
+                        <p className="text-[10px] font-bold uppercase tracking-wide text-gray-400">Good</p>
+                        <p className="mt-1 text-sm font-bold text-emerald-700">{formatCruxShare(metric.goodShare)}</p>
+                      </div>
+                      <div className="rounded-xl bg-white px-2 py-2">
+                        <p className="text-[10px] font-bold uppercase tracking-wide text-gray-400">Needs</p>
+                        <p className="mt-1 text-sm font-bold text-amber-700">{formatCruxShare(metric.needsShare)}</p>
+                      </div>
+                      <div className="rounded-xl bg-white px-2 py-2">
+                        <p className="text-[10px] font-bold uppercase tracking-wide text-gray-400">Poor</p>
+                        <p className="mt-1 text-sm font-bold text-red-700">{formatCruxShare(metric.poorShare)}</p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+              {metrics.map((metric) => (
+                <div key={`history-${metric.id}`} className="rounded-2xl bg-gray-50 p-4">
+                  <div className="mb-4 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{metric.label} Trend</p>
+                      <p className="mt-2 text-sm font-semibold text-gray-900">Recent Chrome visitor history for this device.</p>
+                    </div>
+                    <span className={cn('text-xs font-bold uppercase tracking-wide', getCruxTrendMeta(metric.trend).tone)}>
+                      {getCruxTrendMeta(metric.trend).label}
+                    </span>
+                  </div>
+                  <CruxHistoryBars metric={metric} />
+                </div>
+              ))}
             </div>
           </div>
         )}
@@ -3125,6 +3623,8 @@ export default function AuditResults({
           <p className="text-sm text-gray-600 font-medium">Useful context for a content-heavy page.</p>
         </div>
       </div>
+
+      {renderCruxInsights()}
 
       <HelpfulGuidesPanel
         title="How To Fix The Performance Issues Found"

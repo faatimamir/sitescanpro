@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import { analyzeSite, fetchDeferredAuditData } from './lib/analyze-site.js';
+import { handleCruxInsights } from './lib/crux.js';
 import {
   handleSearchConsoleCallback,
   handleSearchConsoleConnect,
@@ -152,6 +153,7 @@ async function startServer() {
   app.get('/api/search-console-callback', async (req, res) => handleSearchConsoleCallback(req, res));
   app.get('/api/search-console-snapshot', async (req, res) => handleSearchConsoleSnapshot(req, res));
   app.post('/api/search-console-disconnect', async (req, res) => handleSearchConsoleDisconnect(req, res));
+  app.get('/api/crux-insights', async (req, res) => handleCruxInsights(req, res));
 
   if (process.env.NODE_ENV !== 'production') {
     app.use((req, res, next) => {
