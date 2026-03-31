@@ -105,6 +105,18 @@ type PageSpeedReport = NonNullable<SiteData['pageSpeed']['desktop']>;
 type FindingsFilter = 'all' | 'issues' | 'critical' | 'good';
 type FindingSeverity = 'critical' | 'recommended' | 'good';
 type OutreachFit = 'high' | 'medium' | 'low';
+type GuideLink = {
+  id: string;
+  title: string;
+  href: string;
+  description: string;
+};
+type FindingEntry = {
+  id: string;
+  severity: FindingSeverity;
+  text: string;
+  guides: GuideLink[];
+};
 
 type OutreachProfile = {
   score: number;
@@ -149,6 +161,98 @@ const socialPlatformLetters: Record<string, { label: string; tone: string }> = {
   Pinterest: { label: 'P', tone: 'text-red-700' },
   GitHub: { label: 'G', tone: 'text-gray-800' },
 };
+
+const issueGuideLibrary: Record<string, GuideLink> = {
+  slowWebsite: {
+    id: 'slow-website',
+    title: 'How to Fix a Slow Website',
+    href: '/resources/how-to-fix-slow-website/',
+    description: 'Useful when load time, page weight, or heavy frontend assets are slowing the site down.',
+  },
+  coreWebVitals: {
+    id: 'core-web-vitals',
+    title: 'How to Improve Core Web Vitals',
+    href: '/resources/improve-core-web-vitals/',
+    description: 'A practical guide for LCP, CLS, blocking time, and the fixes that usually help first.',
+  },
+  brokenLinks: {
+    id: 'broken-links',
+    title: 'How to Find and Fix Broken Links',
+    href: '/resources/fix-broken-links/',
+    description: 'Best for internal and external link problems, trust issues, and redirect cleanup.',
+  },
+  technicalSeoChecklist: {
+    id: 'technical-seo-checklist',
+    title: 'Technical SEO Checklist for Small Websites',
+    href: '/resources/technical-seo-checklist/',
+    description: 'Covers metadata, canonicals, robots, sitemap, headings, and structured-data basics.',
+  },
+  indexedOnGoogle: {
+    id: 'indexed-on-google',
+    title: 'How to Get a Website Indexed on Google',
+    href: '/resources/get-indexed-on-google/',
+    description: 'Helpful for noindex, crawlability, canonical, and discovery-related issues.',
+  },
+  sitemapMatters: {
+    id: 'sitemap-matters',
+    title: 'Why Sitemap.xml Matters for Small Websites',
+    href: '/resources/why-sitemap-matters/',
+    description: 'Useful when sitemap discovery or page coverage looks weak.',
+  },
+  auditChecklist: {
+    id: 'audit-checklist',
+    title: 'Website Audit Checklist for Small Business Sites',
+    href: '/resources/website-audit-checklist-small-business/',
+    description: 'A broader checklist for trust, visibility, speed, metadata, and site-health basics.',
+  },
+};
+
+const issueGuideMatchers: { pattern: RegExp; guideIds: string[] }[] = [
+  {
+    pattern:
+      /performance|slow|page is heavy|heavy|largest contentful paint|lcp|cls|tbt|fcp|speed index|blocking time|unused javascript|unused css|render-blocking|server response|byte weight|network requests|cache|caching|javascript asset|stylesheet|resource|image asset|minified/i,
+    guideIds: ['slowWebsite', 'coreWebVitals'],
+  },
+  {
+    pattern: /broken link|links are broken|link health|outbound link/i,
+    guideIds: ['brokenLinks', 'technicalSeoChecklist'],
+  },
+  {
+    pattern: /noindex|indexable|canonical|robots\.txt|crawlability|crawl|indexing/i,
+    guideIds: ['indexedOnGoogle', 'technicalSeoChecklist'],
+  },
+  {
+    pattern: /sitemap/i,
+    guideIds: ['sitemapMatters', 'indexedOnGoogle'],
+  },
+  {
+    pattern: /meta description|title|heading|h1|alt text|structured data|schema|open graph|twitter card|metadata/i,
+    guideIds: ['technicalSeoChecklist', 'auditChecklist'],
+  },
+  {
+    pattern: /https|http to https|security|content-security-policy|csp|hsts|x-frame-options|x-content-type-options|host versions|www and non-www/i,
+    guideIds: ['auditChecklist', 'technicalSeoChecklist'],
+  },
+];
+
+function dedupeGuides(guides: GuideLink[]) {
+  const seen = new Set<string>();
+  return guides.filter((guide) => {
+    if (seen.has(guide.id)) return false;
+    seen.add(guide.id);
+    return true;
+  });
+}
+
+function getGuidesForIssue(text: string, max = 2) {
+  return dedupeGuides(
+    issueGuideMatchers.flatMap((matcher) => (matcher.pattern.test(text) ? matcher.guideIds.map((guideId) => issueGuideLibrary[guideId]).filter(Boolean) : []))
+  ).slice(0, max);
+}
+
+function getGuidesForTexts(texts: Array<string | null | undefined>, max = 3) {
+  return dedupeGuides(texts.filter(Boolean).flatMap((text) => getGuidesForIssue(String(text), max))).slice(0, max);
+}
 
 type TooltipInfo = {
   title: string;
@@ -990,6 +1094,60 @@ function SectionCard({
   );
 }
 
+function GuideLinkRow({ guides }: { guides: GuideLink[] }) {
+  if (guides.length === 0) return null;
+
+  return (
+    <div className="mt-3 flex flex-wrap gap-2">
+      {guides.map((guide) => (
+        <a
+          key={guide.id}
+          href={guide.href}
+          className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3 py-2 text-[11px] font-black uppercase tracking-[0.16em] text-emerald-700 transition hover:border-emerald-300 hover:bg-emerald-50"
+        >
+          {guide.title}
+          <ExternalLink className="h-3.5 w-3.5" />
+        </a>
+      ))}
+    </div>
+  );
+}
+
+function HelpfulGuidesPanel({
+  title,
+  intro,
+  guides,
+}: {
+  title: string;
+  intro: string;
+  guides: GuideLink[];
+}) {
+  if (guides.length === 0) return null;
+
+  return (
+    <SectionCard title={title} icon={FileText}>
+      <p className="max-w-3xl text-sm leading-relaxed text-gray-500">{intro}</p>
+      <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {guides.map((guide) => (
+          <a
+            key={guide.id}
+            href={guide.href}
+            className="rounded-2xl border border-gray-100 bg-gray-50 p-5 transition hover:border-emerald-200 hover:bg-emerald-50"
+          >
+            <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-700">Helpful guide</p>
+            <p className="mt-3 text-lg font-bold text-gray-900">{guide.title}</p>
+            <p className="mt-3 text-sm leading-relaxed text-gray-600">{guide.description}</p>
+            <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-emerald-700">
+              Read guide
+              <ExternalLink className="h-4 w-4" />
+            </span>
+          </a>
+        ))}
+      </div>
+    </SectionCard>
+  );
+}
+
 function FindingBucket({
   title,
   items,
@@ -997,7 +1155,7 @@ function FindingBucket({
   tone,
 }: {
   title: string;
-  items: string[];
+  items: FindingEntry[];
   emptyText: string;
   tone: 'critical' | 'recommended' | 'good';
 }) {
@@ -1028,9 +1186,12 @@ function FindingBucket({
       <div className="space-y-3">
         {items.length > 0 ? (
           items.slice(0, 6).map((item) => (
-            <div key={item} className="flex items-start gap-3 rounded-2xl bg-white/80 p-3">
-              {styles.icon}
-              <p className="text-sm leading-relaxed text-gray-700">{item}</p>
+            <div key={item.id} className="rounded-2xl bg-white/80 p-3">
+              <div className="flex items-start gap-3">
+                {styles.icon}
+                <p className="text-sm leading-relaxed text-gray-700">{item.text}</p>
+              </div>
+              <GuideLinkRow guides={item.guides} />
             </div>
           ))
         ) : (
@@ -1104,17 +1265,42 @@ export default function AuditResults({
   const brokenLinkSamples = siteData.linkHealth.samples.filter(
     (item) => !(typeof item.status === 'number' && item.status >= 200 && item.status < 400)
   );
-  const findings = [
-    ...auditReview.critical.map((text, index) => ({ id: `critical-${index}`, severity: 'critical' as FindingSeverity, text })),
-    ...auditReview.recommended.map((text, index) => ({ id: `recommended-${index}`, severity: 'recommended' as FindingSeverity, text })),
-    ...auditReview.good.map((text, index) => ({ id: `good-${index}`, severity: 'good' as FindingSeverity, text })),
-  ];
+  const criticalFindings: FindingEntry[] = auditReview.critical.map((text, index) => ({
+    id: `critical-${index}`,
+    severity: 'critical',
+    text,
+    guides: getGuidesForIssue(text),
+  }));
+  const recommendedFindings: FindingEntry[] = auditReview.recommended.map((text, index) => ({
+    id: `recommended-${index}`,
+    severity: 'recommended',
+    text,
+    guides: getGuidesForIssue(text),
+  }));
+  const goodFindings: FindingEntry[] = auditReview.good.map((text, index) => ({
+    id: `good-${index}`,
+    severity: 'good',
+    text,
+    guides: getGuidesForIssue(text),
+  }));
+  const findings: FindingEntry[] = [...criticalFindings, ...recommendedFindings, ...goodFindings];
   const filteredFindings =
     findingsFilter === 'all'
       ? findings
       : findings.filter((item) =>
           findingsFilter === 'issues' ? item.severity !== 'good' : findingsFilter === 'critical' ? item.severity === 'critical' : item.severity === 'good'
         );
+  const overviewGuides = getGuidesForTexts([...auditReview.critical, ...auditReview.recommended], 4);
+  const performanceGuides = getGuidesForTexts(
+    [
+      activePerformanceScore < 90 ? 'Performance score is poor.' : null,
+      siteData.stats.responseTime > 800 ? 'Server response is slow.' : null,
+      siteData.stats.pageSize > 1024 * 1024 ? 'Page is heavy.' : null,
+      ...(activePageSpeed?.opportunities.map((item) => `${item.title} ${item.description}`) ?? []),
+      ...(activePageSpeed?.diagnostics.map((item) => `${item.title} ${item.description}`) ?? []),
+    ],
+    3
+  );
 
   const buildStyledPdfReport = async () => {
     if (isDownloadingPdf) return;
@@ -2387,23 +2573,29 @@ export default function AuditResults({
         </SectionCard>
       </div>
 
+      <HelpfulGuidesPanel
+        title="Helpful Guides For This Scan"
+        intro="These reads are chosen from the issues found in this audit, so users can click straight into a relevant fix instead of guessing what to do next."
+        guides={overviewGuides}
+      />
+
       {findingsFilter === 'all' ? (
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           <FindingBucket
             title="Critical Issues"
-            items={auditReview.critical}
+            items={criticalFindings}
             emptyText="No critical rule-based issues stood out in this scan."
             tone="critical"
           />
           <FindingBucket
             title="Recommended Next"
-            items={auditReview.recommended}
+            items={recommendedFindings}
             emptyText="Nothing major is waiting in the recommended bucket."
             tone="recommended"
           />
           <FindingBucket
             title="Already Healthy"
-            items={auditReview.good}
+            items={goodFindings}
             emptyText="The scan did not surface any strong healthy signals yet."
             tone="good"
           />
@@ -2428,14 +2620,19 @@ export default function AuditResults({
                         : 'border-emerald-100 bg-emerald-50'
                   )}
                 >
-                  {item.severity === 'critical' ? (
-                    <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-600" />
-                  ) : item.severity === 'recommended' ? (
-                    <ChevronRight className="mt-0.5 h-4 w-4 flex-shrink-0 text-blue-600" />
-                  ) : (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600" />
-                  )}
-                  <p className="text-sm leading-relaxed text-gray-700">{item.text}</p>
+                  <div className="flex-1">
+                    <div className="flex items-start gap-3">
+                      {item.severity === 'critical' ? (
+                        <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-600" />
+                      ) : item.severity === 'recommended' ? (
+                        <ChevronRight className="mt-0.5 h-4 w-4 flex-shrink-0 text-blue-600" />
+                      ) : (
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600" />
+                      )}
+                      <p className="text-sm leading-relaxed text-gray-700">{item.text}</p>
+                    </div>
+                    <GuideLinkRow guides={item.guides} />
+                  </div>
                 </div>
               ))
             ) : (
@@ -2549,6 +2746,12 @@ export default function AuditResults({
           <p className="text-sm text-gray-600 font-medium">Useful context for a content-heavy page.</p>
         </div>
       </div>
+
+      <HelpfulGuidesPanel
+        title="How To Fix The Performance Issues Found"
+        intro="If this site feels slow, these guides give users a clear next step and keep them learning inside your own content instead of searching elsewhere."
+        guides={performanceGuides}
+      />
 
       {activePageSpeed ? (
         <>
