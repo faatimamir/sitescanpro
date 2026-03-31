@@ -722,6 +722,13 @@ export default function App() {
               </div>
             </section>
 
+            <SponsoredAdBlock
+              variant="compact"
+              title="A low-friction sponsored pick for site owners"
+              description="This extra placement sits between content sections, uses a simple sponsored card, and avoids loading another heavy banner script."
+              ctaLabel="View sponsored offer"
+            />
+
             <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
               <div className="max-w-3xl">
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Learn SEO basics</p>
@@ -789,7 +796,12 @@ export default function App() {
               </div>
             </section>
 
-            <SponsoredAdBlock description="Sponsored offers are placed near the end of the homepage so the main audit tool and guides stay easy to browse." />
+            <SponsoredAdBlock
+              variant="full"
+              title="Sponsored tools and offers"
+              description="The heavier banner stays close to the bottom of the homepage and lazy-loads near the viewport so the audit tool and guides stay easier to browse first."
+              ctaLabel="View sponsored offer"
+            />
           </div>
         )}
       </main>

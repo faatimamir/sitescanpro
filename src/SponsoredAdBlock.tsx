@@ -4,18 +4,56 @@ const auditBannerContainerId = 'container-3dbfab62c8a04b022a98b2058790f817';
 const auditBannerScriptSrc = 'https://pl28932747.effectivegatecpm.com/3dbfab62c8a04b022a98b2058790f817/invoke.js';
 const auditSocialBarScriptSrc = 'https://pl28932835.effectivegatecpm.com/03/26/6c/03266cadd5c23f680f43dbd3aa0445f1.js';
 const auditDesktopBannerScriptSrc = 'https://www.highperformanceformat.com/559c9217d12903a1579318d7e2fefb6d/invoke.js';
+const auditSmartLinkUrl = 'https://www.effectivegatecpm.com/pe3a2qjm?key=2296f9acc5ba63d04f5d7b61cf79bf76';
+
+type SponsoredAdVariant = 'full' | 'compact';
 
 type Props = {
   description?: string;
+  title?: string;
+  ctaLabel?: string;
+  variant?: SponsoredAdVariant;
+  loadSocialBar?: boolean;
 };
 
 export default function SponsoredAdBlock({
+  title = 'Sponsored recommendation',
   description = 'Extra website-growth offers placed at the end of the page so the main experience stays easy to read.',
+  ctaLabel = 'Check offer',
+  variant = 'full',
+  loadSocialBar = false,
 }: Props) {
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
   const inlineBannerRef = React.useRef<HTMLDivElement | null>(null);
   const desktopBannerRef = React.useRef<HTMLDivElement | null>(null);
+  const [shouldLoadScripts, setShouldLoadScripts] = React.useState(variant !== 'full');
 
   React.useEffect(() => {
+    if (variant !== 'full') return;
+
+    const adContainer = containerRef.current;
+    if (!adContainer || typeof IntersectionObserver === 'undefined') {
+      setShouldLoadScripts(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoadScripts(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '240px 0px' }
+    );
+
+    observer.observe(adContainer);
+    return () => observer.disconnect();
+  }, [variant]);
+
+  React.useEffect(() => {
+    if (variant !== 'full' || !shouldLoadScripts) return;
+
     const inlineBannerMount = inlineBannerRef.current;
     if (inlineBannerMount && !inlineBannerMount.querySelector(`script[src="${auditBannerScriptSrc}"]`)) {
       const inlineScript = document.createElement('script');
@@ -52,18 +90,43 @@ export default function SponsoredAdBlock({
       desktopBannerMount.appendChild(iframeScript);
     }
 
-    if (!document.querySelector(`script[src="${auditSocialBarScriptSrc}"]`)) {
+    if (loadSocialBar && !document.querySelector(`script[src="${auditSocialBarScriptSrc}"]`)) {
       const socialScript = document.createElement('script');
       socialScript.src = auditSocialBarScriptSrc;
       socialScript.dataset.sitescanSocialBar = 'true';
       document.body.appendChild(socialScript);
     }
-  }, []);
+  }, [loadSocialBar, shouldLoadScripts, variant]);
+
+  if (variant === 'compact') {
+    return (
+      <div className="rounded-[2rem] border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-white p-6 shadow-sm">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.24em] text-emerald-700">Sponsored</p>
+            <h3 className="mt-3 text-xl font-bold text-gray-900">{title}</h3>
+            <p className="mt-3 text-sm leading-7 text-gray-600">{description}</p>
+          </div>
+          <div className="flex flex-shrink-0 items-center">
+            <a
+              href={auditSmartLinkUrl}
+              target="_blank"
+              rel="nofollow sponsored noopener noreferrer"
+              className="inline-flex items-center justify-center rounded-full border border-emerald-200 bg-white px-5 py-3 text-sm font-bold text-emerald-700 transition hover:border-emerald-300 hover:bg-emerald-100"
+            >
+              {ctaLabel}
+            </a>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="rounded-[2rem] border border-gray-100 bg-white p-6 shadow-xl">
+    <div ref={containerRef} className="rounded-[2rem] border border-gray-100 bg-white p-6 shadow-xl">
       <div className="mb-4">
         <p className="text-xs font-bold uppercase tracking-[0.24em] text-gray-400">Sponsored</p>
+        <h3 className="mt-2 text-lg font-bold text-gray-900">{title}</h3>
         <p className="mt-2 text-sm text-gray-500">{description}</p>
       </div>
       <div className="rounded-2xl border border-gray-100 bg-gray-50 p-4">
@@ -71,6 +134,17 @@ export default function SponsoredAdBlock({
           <div id={auditBannerContainerId} className="flex w-full justify-center" />
         </div>
         <div ref={desktopBannerRef} className="mt-4 hidden min-h-[90px] items-center justify-center overflow-hidden md:flex" />
+      </div>
+      <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs leading-relaxed text-gray-400">This placement loads only when it scrolls near view to keep the main experience lighter.</p>
+        <a
+          href={auditSmartLinkUrl}
+          target="_blank"
+          rel="nofollow sponsored noopener noreferrer"
+          className="inline-flex items-center justify-center rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-emerald-700 transition hover:bg-emerald-100"
+        >
+          {ctaLabel}
+        </a>
       </div>
     </div>
   );

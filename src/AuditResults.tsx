@@ -3638,7 +3638,12 @@ export default function AuditResults({
         {activeTab === 'social' && renderSocial()}
       </motion.div>
 
-      {/* <SponsoredAdBlock description="Extra website-growth offers are placed at the very end of the report so the audit stays useful and easy to scan first." /> */}
+      <SponsoredAdBlock
+        variant="compact"
+        title="One optional sponsored recommendation after the audit"
+        description="It appears only at the very end of the report so the website findings stay front and center for users and clients."
+        ctaLabel="Open sponsored offer"
+      />
     </motion.div>
   );
 }
