@@ -1,0 +1,270 @@
+(function () {
+  function slugify(value) {
+    return value
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .trim()
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-');
+  }
+
+  function createElement(tagName, className, textContent) {
+    const element = document.createElement(tagName);
+    if (className) element.className = className;
+    if (typeof textContent === 'string') element.textContent = textContent;
+    return element;
+  }
+
+  function ensureHeadingIds(headings) {
+    const used = new Set();
+
+    headings.forEach((heading) => {
+      let baseId = heading.id || slugify(heading.textContent || '');
+      if (!baseId) {
+        baseId = 'section';
+      }
+
+      let candidate = baseId;
+      let counter = 2;
+      while (used.has(candidate)) {
+        candidate = baseId + '-' + counter;
+        counter += 1;
+      }
+
+      used.add(candidate);
+      heading.id = candidate;
+
+      if (!heading.querySelector('.heading-anchor')) {
+        const anchor = createElement('a', 'heading-anchor', '#');
+        anchor.href = '#' + candidate;
+        anchor.setAttribute('aria-label', 'Copy link to this section');
+        heading.appendChild(anchor);
+      }
+    });
+  }
+
+  function buildMetaCard(article, headings) {
+    const wordCount = article.textContent.trim().split(/\s+/).filter(Boolean).length;
+    const readMinutes = Math.max(1, Math.round(wordCount / 220));
+    const metaCard = createElement('section', 'card panel blog-meta-card');
+    const eyebrow = createElement('p', 'eyebrow', 'Article Snapshot');
+    const heading = createElement('h3', '', 'Read, skim, and track your progress');
+    const intro = createElement(
+      'p',
+      '',
+      'These quick details make the article easier to scan and help readers stay engaged longer.'
+    );
+    const stats = createElement('div', 'blog-pill-row');
+
+    [
+      readMinutes + ' min read',
+      headings.filter((item) => item.tagName === 'H2').length + ' sections',
+      Math.max(1, Math.round(wordCount / 100)) + ' key points',
+    ].forEach((label) => {
+      stats.appendChild(createElement('span', 'blog-pill', label));
+    });
+
+    metaCard.appendChild(eyebrow);
+    metaCard.appendChild(heading);
+    metaCard.appendChild(intro);
+    metaCard.appendChild(stats);
+    return metaCard;
+  }
+
+  function buildTocCard(headings) {
+    const tocCard = createElement('section', 'card panel toc-card');
+    const eyebrow = createElement('p', 'eyebrow', 'In This Guide');
+    const heading = createElement('h3', '', 'Jump to the part you need');
+    const list = createElement('nav', 'toc-links');
+
+    headings
+      .filter((item) => item.tagName === 'H2')
+      .forEach((item) => {
+        const link = createElement('a', 'toc-link', item.textContent.replace('#', '').trim());
+        link.href = '#' + item.id;
+        link.dataset.targetId = item.id;
+        list.appendChild(link);
+      });
+
+    tocCard.appendChild(eyebrow);
+    tocCard.appendChild(heading);
+    tocCard.appendChild(list);
+    return tocCard;
+  }
+
+  function buildChecklistCard(headings) {
+    const checklistHeadings = headings.filter((item) => item.tagName === 'H2').slice(0, 8);
+    const storageKey = 'ssp-blog-checklist:' + window.location.pathname;
+    const saved = (() => {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey) || '{}');
+      } catch {
+        return {};
+      }
+    })();
+
+    const checklistCard = createElement('section', 'card panel checklist-card');
+    const eyebrow = createElement('p', 'eyebrow', 'Reader Checklist');
+    const heading = createElement('h3', '', 'Mark the sections you finished');
+    const intro = createElement('p', '', 'This gives readers a simple sense of progress and makes longer guides feel more useful.');
+    const list = createElement('div', 'checklist-items');
+
+    checklistHeadings.forEach((item) => {
+      const label = createElement('label', 'checklist-item');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = Boolean(saved[item.id]);
+      checkbox.addEventListener('change', function () {
+        saved[item.id] = checkbox.checked;
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(saved));
+        } catch {
+          // Ignore local storage issues.
+        }
+      });
+
+      const text = createElement('span', '', item.textContent.replace('#', '').trim());
+      label.appendChild(checkbox);
+      label.appendChild(text);
+      list.appendChild(label);
+    });
+
+    checklistCard.appendChild(eyebrow);
+    checklistCard.appendChild(heading);
+    checklistCard.appendChild(intro);
+    checklistCard.appendChild(list);
+    return checklistCard;
+  }
+
+  function buildAuditCard() {
+    const auditCard = createElement('section', 'card panel audit-cta-card');
+    const eyebrow = createElement('p', 'eyebrow', 'Try It Live');
+    const heading = createElement('h3', '', 'Turn this advice into a real site check');
+    const intro = createElement(
+      'p',
+      '',
+      'Readers can open the audit tool right away and compare the guide against their own website.'
+    );
+    const actions = createElement('div', 'actions');
+
+    const primary = createElement('a', 'button button-primary', 'Run free audit');
+    primary.href = '/';
+
+    const secondary = createElement('a', 'button button-secondary', 'Browse all guides');
+    secondary.href = '/resources/';
+
+    actions.appendChild(primary);
+    actions.appendChild(secondary);
+    auditCard.appendChild(eyebrow);
+    auditCard.appendChild(heading);
+    auditCard.appendChild(intro);
+    auditCard.appendChild(actions);
+    return auditCard;
+  }
+
+  function addQuickTakeaways(article, headings) {
+    const introParagraph = article.querySelector('h1 + p');
+    if (!introParagraph) return;
+
+    const takeaways = headings
+      .filter((item) => item.tagName === 'H2')
+      .slice(0, 4)
+      .map((item) => item.textContent.replace('#', '').trim());
+
+    if (!takeaways.length) return;
+
+    const card = createElement('section', 'blog-takeaways');
+    const title = createElement('p', 'blog-takeaways-title', 'Quick takeaways');
+    const list = createElement('ul', 'blog-takeaways-list');
+
+    takeaways.forEach((item) => {
+      const listItem = createElement('li', '', item);
+      list.appendChild(listItem);
+    });
+
+    card.appendChild(title);
+    card.appendChild(list);
+    introParagraph.insertAdjacentElement('afterend', card);
+  }
+
+  function addProgressBar(article) {
+    const shell = createElement('div', 'article-progress');
+    const bar = createElement('div', 'article-progress-bar');
+    shell.appendChild(bar);
+    document.body.appendChild(shell);
+
+    function update() {
+      const rect = article.getBoundingClientRect();
+      const articleTop = window.scrollY + rect.top;
+      const articleHeight = Math.max(article.offsetHeight - window.innerHeight, 1);
+      const progress = Math.min(1, Math.max(0, (window.scrollY - articleTop + 120) / articleHeight));
+      bar.style.transform = 'scaleX(' + progress + ')';
+    }
+
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+  }
+
+  function wireActiveSection(headings, tocLinks) {
+    if (!('IntersectionObserver' in window) || !tocLinks.length) return;
+
+    const linkMap = new Map();
+    tocLinks.forEach((link) => linkMap.set(link.dataset.targetId, link));
+
+    const observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          tocLinks.forEach((link) => link.classList.remove('is-active'));
+          const link = linkMap.get(entry.target.id);
+          if (link) link.classList.add('is-active');
+        });
+      },
+      {
+        rootMargin: '-30% 0px -55% 0px',
+        threshold: 0,
+      }
+    );
+
+    headings
+      .filter((item) => item.tagName === 'H2')
+      .forEach((heading) => observer.observe(heading));
+  }
+
+  function init() {
+    const main = document.querySelector('main.container.hero');
+    const article = main && main.querySelector('article.prose');
+    if (!main || !article) return;
+
+    const headings = Array.from(article.querySelectorAll('h2, h3'));
+    if (!headings.length) return;
+
+    ensureHeadingIds(headings);
+    addQuickTakeaways(article, headings);
+    addProgressBar(article);
+
+    if (!main.querySelector('.article-layout')) {
+      const layout = createElement('div', 'article-layout');
+      const sidebar = createElement('aside', 'article-sidebar');
+
+      main.insertBefore(layout, article);
+      layout.appendChild(article);
+      layout.appendChild(sidebar);
+
+      sidebar.appendChild(buildMetaCard(article, headings));
+      sidebar.appendChild(buildTocCard(headings));
+      sidebar.appendChild(buildChecklistCard(headings));
+      sidebar.appendChild(buildAuditCard());
+
+      const tocLinks = Array.from(sidebar.querySelectorAll('.toc-link'));
+      wireActiveSection(headings, tocLinks);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

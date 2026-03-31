@@ -410,6 +410,16 @@ function formatAveragePosition(value: number) {
   return value > 0 ? value.toFixed(1) : '-';
 }
 
+function formatOpenPageRankValue(value: number | null) {
+  if (value == null || Number.isNaN(value)) return 'Unavailable';
+  return `${value.toFixed(2)}/10`;
+}
+
+function formatOpenPageRankRank(value: number | null) {
+  if (value == null || Number.isNaN(value)) return 'Unavailable';
+  return new Intl.NumberFormat('en-US').format(Math.round(value));
+}
+
 function formatCruxMetricValue(metric: CruxMetricSnapshot | null) {
   if (!metric || metric.p75 == null) return 'Unavailable';
 
@@ -495,6 +505,10 @@ function formatInspectionDate(value: string | null) {
   } catch {
     return value;
   }
+}
+
+function formatAuthorityDate(value: string | null) {
+  return value || 'Recent update unavailable';
 }
 
 function humanizeInspectionValue(value: string | null | undefined) {
@@ -3175,6 +3189,34 @@ export default function AuditResults({
         ['Network domain', siteData.hosting.asDomain || 'Unavailable'],
       ]);
 
+      addTitle('Authority Snapshot', 15);
+      addKeyValueRows([
+        [
+          'OpenPageRank',
+          !siteData.authority.openPageRank.configured
+            ? 'Not enabled'
+            : siteData.authority.openPageRank.available
+              ? formatOpenPageRankValue(siteData.authority.openPageRank.pageRankDecimal)
+              : 'Unavailable',
+        ],
+        [
+          'Rounded score',
+          !siteData.authority.openPageRank.configured
+            ? 'Not enabled'
+            : siteData.authority.openPageRank.pageRankInteger == null
+              ? 'Unavailable'
+              : `${siteData.authority.openPageRank.pageRankInteger}/10`,
+        ],
+        [
+          'Rank',
+          !siteData.authority.openPageRank.configured
+            ? 'Not enabled'
+            : formatOpenPageRankRank(siteData.authority.openPageRank.rank),
+        ],
+        ['Checked domain', siteData.authority.openPageRank.domain || hostnameLabel],
+        ['Last updated', formatAuthorityDate(siteData.authority.openPageRank.lastUpdated)],
+      ]);
+
       const filename = `${hostnameLabel.replace(/[^a-z0-9-]+/gi, '-').toLowerCase()}-sitescan-report.pdf`;
       doc.save(filename);
     } catch (error) {
@@ -3318,6 +3360,77 @@ export default function AuditResults({
           </div>
         </SectionCard>
       </div>
+
+      <SectionCard title="Authority Snapshot" icon={TrendingUp}>
+        {!siteData.authority.openPageRank.configured ? (
+          <div className="rounded-2xl border border-gray-100 bg-gray-50 p-5">
+            <p className="text-sm font-semibold text-gray-900">OpenPageRank is not enabled in this app yet.</p>
+            <p className="mt-2 text-sm leading-7 text-gray-600">
+              Once the API key is connected, this section can show a domain-level authority score and rank for the scanned website.
+            </p>
+          </div>
+        ) : !siteData.authority.openPageRank.available ? (
+          <div className="rounded-2xl border border-amber-100 bg-amber-50 p-5">
+            <p className="text-sm font-semibold text-gray-900">
+              {siteData.authority.openPageRank.error || 'OpenPageRank data was not available for this domain.'}
+            </p>
+            <p className="mt-2 text-sm leading-7 text-gray-600">
+              This is a domain-level third-party authority signal, so it may be missing for newer or less-established domains.
+            </p>
+            <a
+              href={siteData.authority.openPageRank.attributionUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-emerald-700"
+            >
+              What is OpenPageRank?
+              <ExternalLink className="h-4 w-4" />
+            </a>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="rounded-2xl bg-gray-50 p-4">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">OpenPageRank</p>
+                <p className="mt-3 text-2xl font-black text-gray-900">{formatOpenPageRankValue(siteData.authority.openPageRank.pageRankDecimal)}</p>
+              </div>
+              <div className="rounded-2xl bg-gray-50 p-4">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Rounded Score</p>
+                <p className="mt-3 text-2xl font-black text-gray-900">
+                  {siteData.authority.openPageRank.pageRankInteger == null ? 'Unavailable' : `${siteData.authority.openPageRank.pageRankInteger}/10`}
+                </p>
+              </div>
+              <div className="rounded-2xl bg-gray-50 p-4">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Rank</p>
+                <p className="mt-3 text-2xl font-black text-gray-900">{formatOpenPageRankRank(siteData.authority.openPageRank.rank)}</p>
+              </div>
+              <div className="rounded-2xl bg-gray-50 p-4">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Checked Domain</p>
+                <p className="mt-3 break-all text-sm font-semibold text-gray-800">{siteData.authority.openPageRank.domain || 'Unavailable'}</p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-gray-100 bg-gray-50 p-4">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Data Note</p>
+              <p className="mt-3 text-sm leading-relaxed text-gray-600">
+                This is a third-party domain authority signal, not a Google ranking score. It is most useful as rough context when comparing domains over time.
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
+                <span className="font-semibold text-gray-700">Last updated: {formatAuthorityDate(siteData.authority.openPageRank.lastUpdated)}</span>
+                <a
+                  href={siteData.authority.openPageRank.attributionUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 font-bold text-emerald-700"
+                >
+                  Powered by OpenPageRank
+                  <ExternalLink className="h-4 w-4" />
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
+      </SectionCard>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <SectionCard title="Priority Actions" icon={AlertCircle}>

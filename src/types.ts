@@ -31,6 +31,19 @@ export interface SiteData {
     asn: string;
     asDomain: string;
   };
+  authority: {
+    openPageRank: {
+      configured: boolean;
+      available: boolean;
+      domain: string;
+      pageRankInteger: number | null;
+      pageRankDecimal: number | null;
+      rank: number | null;
+      lastUpdated: string | null;
+      error: string | null;
+      attributionUrl: string;
+    };
+  };
   indexing: {
     metaRobots: string;
     xRobotsTag: string;

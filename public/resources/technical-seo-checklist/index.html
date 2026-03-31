@@ -64,8 +64,8 @@
           <p class="eyebrow">Technical SEO</p>
           <h1>Technical SEO Checklist for Small Websites</h1>
           <p>
-            Technical SEO does not need to feel huge when your site is still small. The goal is to make your pages easy to crawl, easy to understand, and easy
-            to trust.
+            Technical SEO does not need to feel huge when your site is still small. The goal is to make pages easy to crawl, easy to understand, and easy to
+            trust before you worry about more advanced SEO layers.
           </p>
 
           <h2>1. Make sure important pages are indexable</h2>
@@ -73,16 +73,30 @@
             Check whether important pages are blocked by `noindex`, weak canonicals, or accidental crawl restrictions. If search engines cannot confidently
             index a page, stronger content alone may not be enough.
           </p>
+          <p>
+            This is one of the most common reasons new or redesigned sites underperform. Teams keep publishing, but the core discovery signals are still weak
+            or contradictory.
+          </p>
 
           <h2>2. Publish robots.txt and sitemap.xml</h2>
           <p>
             A valid robots file helps clarify crawl behavior, and a sitemap helps search engines discover important URLs faster. Even simple sites benefit from
             clear crawl guidance.
           </p>
+          <ul class="list">
+            <li>Keep the sitemap current and accessible</li>
+            <li>Reference the sitemap inside robots.txt</li>
+            <li>Avoid blocking important sections by accident</li>
+            <li>Make sure the sitemap only lists canonical URLs</li>
+          </ul>
 
           <h2>3. Clean up titles, descriptions, and headings</h2>
           <p>
             Strong title tags, clear meta descriptions, and sensible heading structure make it easier for search engines and people to understand page intent.
+          </p>
+          <p>
+            On smaller sites, this is often where quick wins live. Weak titles, generic descriptions, or messy headings can make good pages look unfinished
+            and harder to trust.
           </p>
 
           <h2>4. Add structured data where it helps</h2>
@@ -90,10 +104,35 @@
             Structured data is not a ranking shortcut, but it can help search engines understand whether a page represents a business, service, article, or
             software product.
           </p>
+          <p>
+            Use it where it adds clarity, not everywhere by default. Clear, accurate schema is more useful than stuffing a page with irrelevant markup.
+          </p>
 
           <h2>5. Review internal links and broken destinations</h2>
           <p>
             A page can be technically indexable and still underperform if internal links are weak or users hit dead destinations while navigating the site.
+          </p>
+          <p>
+            Internal links help discovery, reinforce page importance, and guide users to the next step. Broken or weak internal linking often limits
+            visibility even when the page itself looks fine.
+          </p>
+
+          <h2>6. Check canonical consistency</h2>
+          <p>
+            Important pages should point to themselves unless there is a deliberate canonical target. Mixed signals between trailing slashes, index.html
+            variants, HTTP/HTTPS, or www/non-www versions can confuse search engines and weaken coverage.
+          </p>
+
+          <h2>7. Confirm the technical basics that support trust</h2>
+          <p>
+            HTTPS, security headers, favicon setup, language tags, and crawlable navigation are not glamorous, but they make the site feel more complete and
+            reduce avoidable technical friction.
+          </p>
+
+          <h2>8. Re-check the pages that matter most</h2>
+          <p>
+            Do not treat every page equally. Re-check the homepage, service pages, top blog posts, and conversion pages first. Those are the places where
+            small technical issues can have the biggest visibility and trust impact.
           </p>
 
           <h2>Next step</h2>
@@ -106,8 +145,24 @@
             You can also read <a href="/resources/get-indexed-on-google/">How to Get a Website Indexed on Google</a> and
             <a href="/resources/why-sitemap-matters/"> Why Sitemap.xml Matters for Small Websites</a> for the next layer of discovery basics.
           </p>
+
+          <div class="faq">
+            <details>
+              <summary>What technical SEO issue should a small site fix first?</summary>
+              <p>Start with indexability, canonical consistency, and crawl basics. If important pages cannot be discovered or indexed cleanly, other SEO work becomes much harder to benefit from.</p>
+            </details>
+            <details>
+              <summary>Do I need schema on every page?</summary>
+              <p>No. Add structured data where it clearly matches the page type and improves search-engine understanding.</p>
+            </details>
+            <details>
+              <summary>Why do internal links matter so much on small sites?</summary>
+              <p>They help search engines discover pages, understand page relationships, and treat important URLs as more central to the site.</p>
+            </details>
+          </div>
         </article>
       </main>
     </div>
+    <script defer src="/blog-interactive.js"></script>
   </body>
 </html>

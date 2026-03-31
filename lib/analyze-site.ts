@@ -11,6 +11,7 @@ const MAIN_TIMEOUT_MS = 15000;
 const OPTIONAL_TIMEOUT_MS = 40000;
 const LINK_TIMEOUT_MS = 50000;
 const PERFORMANCE_TIMEOUT_MS = 500000;
+const OPENPAGERANK_TIMEOUT_MS = 6000;
 const PERFORMANCE_CACHE_TTL_MS = 10 * 60 * 1000;
 const MAX_CONTENT_LENGTH = 5 * 1024 * 1024;
 const xmlParser = new XMLParser({
@@ -115,6 +116,10 @@ function readHeader(headers: Record<string, unknown>, name: string) {
   const direct = headers[name] ?? headers[name.toLowerCase()];
   if (Array.isArray(direct)) return direct.join(', ');
   return typeof direct === 'string' ? direct : '';
+}
+
+function normalizeAuthorityHostname(hostname: string) {
+  return hostname.replace(/^www\./i, '').toLowerCase();
 }
 
 function getFinalUrl(response: any, fallback: string) {
@@ -430,6 +435,67 @@ async function fetchHostingInfo(hostname: string): Promise<SiteData['hosting']> 
   }
 }
 
+async function fetchOpenPageRank(hostname: string): Promise<SiteData['authority']['openPageRank']> {
+  const apiKey = process.env.OPENPAGERANK_API_KEY || '';
+  const domain = normalizeAuthorityHostname(hostname);
+  const attributionUrl = 'https://www.domcop.com/openpagerank/what-is-openpagerank';
+
+  if (!apiKey) {
+    return {
+      configured: false,
+      available: false,
+      domain,
+      pageRankInteger: null,
+      pageRankDecimal: null,
+      rank: null,
+      lastUpdated: null,
+      error: null,
+      attributionUrl,
+    };
+  }
+
+  try {
+    const query = new URLSearchParams({ 'domains[0]': domain }).toString();
+    const response = await axios.get(`https://openpagerank.com/api/v1.0/getPageRank?${query}`, {
+      timeout: OPENPAGERANK_TIMEOUT_MS,
+      headers: {
+        'API-OPR': apiKey,
+      },
+    });
+
+    const row = Array.isArray(response.data?.response) ? response.data.response[0] : null;
+    const statusCode = typeof row?.status_code === 'number' ? row.status_code : null;
+    const pageRankInteger = typeof row?.page_rank_integer === 'number' ? row.page_rank_integer : null;
+    const pageRankDecimal = typeof row?.page_rank_decimal === 'number' ? row.page_rank_decimal : null;
+    const rank = row?.rank == null || row.rank === '' ? null : Number(row.rank);
+    const error = typeof row?.error === 'string' && row.error.trim() ? row.error.trim() : null;
+
+    return {
+      configured: true,
+      available: statusCode === 200 && (pageRankInteger !== null || pageRankDecimal !== null || rank !== null),
+      domain: typeof row?.domain === 'string' && row.domain ? row.domain : domain,
+      pageRankInteger,
+      pageRankDecimal,
+      rank: Number.isFinite(rank) ? rank : null,
+      lastUpdated: typeof response.data?.last_updated === 'string' ? response.data.last_updated : null,
+      error,
+      attributionUrl,
+    };
+  } catch (error: any) {
+    return {
+      configured: true,
+      available: false,
+      domain,
+      pageRankInteger: null,
+      pageRankDecimal: null,
+      rank: null,
+      lastUpdated: null,
+      error: error?.response?.data?.error?.message || error?.message || 'OpenPageRank data could not be loaded.',
+      attributionUrl,
+    };
+  }
+}
+
 async function maybeGenerateSeoSuggestions(title: string, metaDescription: string, h1s: string[], bodyText: string) {
   if (!process.env.GEMINI_API_KEY) {
     return { suggestedTitle: '', suggestedDescription: '' };
@@ -713,11 +779,13 @@ export async function analyzeSite(url: string, options: AnalyzeSiteOptions = {})
   const seoSuggestionsPromise = includeSeoSuggestions
     ? maybeGenerateSeoSuggestions(title, metaDescription, h1s, bodyText)
     : Promise.resolve({ suggestedTitle: '', suggestedDescription: '' });
-  const [httpToHttpsRedirect, hostRedirectAligned, preview, hosting] = await Promise.all([
+  const hostname = new URL(finalUrl).hostname;
+  const [httpToHttpsRedirect, hostRedirectAligned, preview, hosting, openPageRank] = await Promise.all([
     checkHttpToHttpsRedirect(finalUrl),
     checkHostRedirectAlignment(finalUrl),
     fetchSitePreview(finalUrl),
-    fetchHostingInfo(new URL(finalUrl).hostname),
+    fetchHostingInfo(hostname),
+    fetchOpenPageRank(hostname),
   ]);
 
   const robotsInfo = {
@@ -999,6 +1067,9 @@ export async function analyzeSite(url: string, options: AnalyzeSiteOptions = {})
     },
     preview,
     hosting,
+    authority: {
+      openPageRank,
+    },
     indexing: {
       metaRobots,
       xRobotsTag,

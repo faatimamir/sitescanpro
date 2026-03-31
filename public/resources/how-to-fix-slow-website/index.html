@@ -64,26 +64,39 @@
           <p class="eyebrow">Performance</p>
           <h1>How to Fix a Slow Website</h1>
           <p>
-            Fixing a slow website is easier when you stop treating all performance issues as equal. Most smaller sites have a few obvious blockers doing most of
-            the damage.
+            Fixing a slow website gets easier once you stop treating every speed problem as equally important. Most smaller sites have a short list of blockers
+            doing most of the damage, so the real job is to find the biggest delays first and fix them in the right order.
           </p>
 
-          <h2>Start with the heaviest pages</h2>
+          <h2>Start with the pages that matter most</h2>
           <p>
-            The homepage, key landing pages, and top blog posts usually deserve attention first. A heavy page that receives most of your visits is a better
-            target than a slow page no one sees.
+            Start with the homepage, main service pages, and blog posts that already bring traffic or leads. A slow page that no one sees can wait. A slow
+            page that carries most of your traffic usually deserves attention first.
           </p>
+          <ul class="list">
+            <li>Homepage or main sales page</li>
+            <li>Pages used in ads, email campaigns, or lead generation</li>
+            <li>Posts with strong impressions but weak engagement</li>
+            <li>Pages that users must visit before converting</li>
+          </ul>
 
           <h2>Reduce image weight early</h2>
           <p>
-            Oversized hero images and large screenshots are some of the most common reasons smaller sites feel slow. Compress them, resize them, and avoid
-            loading huge images when a  er version would do the job.
+            Oversized hero images, screenshots, and decorative graphics are some of the most common reasons smaller sites feel slow. Compress them, resize
+            them, and avoid loading a huge image when a smaller file would look almost the same to users.
+          </p>
+          <p>
+            In many cases, image delivery is the fastest win because one heavy hero section can hurt both load speed and the way the page feels on mobile.
           </p>
 
           <h2>Cut unnecessary requests and scripts</h2>
           <p>
-            Too many third-party scripts, trackers, font files, or   front-end extras can slow down an otherwise simple page. Remove what is not helping
-            users.
+            Too many third-party scripts, trackers, font files, widgets, or front-end extras can slow down an otherwise simple page. If a script is not
+            clearly helping users or conversions, it should be a candidate for removal or delay.
+          </p>
+          <p>
+            This is especially common on small WordPress sites, marketing pages, and templates that keep loading extra plugins long after the page is already
+            visually complete.
           </p>
 
           <h2>Review server response and page weight together</h2>
@@ -91,14 +104,65 @@
             A page can feel slow because the server responds slowly, because the page is too heavy, or both. Looking at both helps you avoid fixing only half
             the problem.
           </p>
+          <p>
+            If you only optimize images but the server is still slow, the page may still feel frustrating. If you only improve hosting but keep a bloated
+            frontend, the page may still load poorly.
+          </p>
+
+          <h2>Prioritize fixes in this order</h2>
+          <p>
+            For many smaller websites, this order gives the clearest wins first:
+          </p>
+          <ol>
+            <li>Slow server response or weak hosting behavior</li>
+            <li>Oversized images and heavy page weight</li>
+            <li>Too many third-party scripts and requests</li>
+            <li>Render-blocking CSS or JavaScript</li>
+            <li>Layout-shift and mobile interaction issues</li>
+          </ol>
+
+          <h2>Common mistakes that keep sites slow</h2>
+          <p>
+            Many sites stay slow because the fixes are cosmetic instead of structural. Replacing one image or installing another plugin rarely solves the core
+            issue if the page is overloaded from the start.
+          </p>
+          <ul class="list">
+            <li>Uploading very large PNG screenshots when smaller WebP files would work</li>
+            <li>Keeping plugins or widgets that no one actually uses</li>
+            <li>Loading multiple analytics or ad scripts without a reason</li>
+            <li>Using large font libraries for a very small design benefit</li>
+            <li>Ignoring mobile because desktop feels "good enough"</li>
+          </ul>
+
+          <h2>Measure the same page after every change</h2>
+          <p>
+            After each fix, compare the same URL again instead of guessing. Watch whether response time drops, total page weight falls, request count
+            decreases, and key performance metrics improve. That helps you avoid random changes and tells you which fixes actually made the site better.
+          </p>
 
           <h2>Next step</h2>
           <p>
             Use the <a href="/website-performance-audit/">Website Performance Audit</a> to review page weight, requests, and Core Web Vitals, or read
             <a href="/resources/improve-core-web-vitals/"> How to Improve Core Web Vitals</a> for the metric-specific view.
           </p>
+
+          <div class="faq">
+            <details>
+              <summary>What usually makes a small website slow?</summary>
+              <p>Heavy images, too many third-party scripts, slow hosting, and bloated themes or plugins are the most common reasons.</p>
+            </details>
+            <details>
+              <summary>Should I fix mobile speed before desktop?</summary>
+              <p>Usually yes. Mobile issues often hurt user experience faster, and smaller devices expose layout, interaction, and weight problems more clearly.</p>
+            </details>
+            <details>
+              <summary>Can a site feel slow even if the design looks simple?</summary>
+              <p>Yes. A simple-looking page can still load many hidden requests, trackers, scripts, and oversized assets behind the scenes.</p>
+            </details>
+          </div>
         </article>
       </main>
     </div>
+    <script defer src="/blog-interactive.js"></script>
   </body>
 </html>
