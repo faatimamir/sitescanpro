@@ -725,7 +725,6 @@ export default function App() {
             <SponsoredAdBlock
               variant="compact"
               title="A low-friction sponsored pick for site owners"
-              description="This extra placement sits between content sections, uses a simple sponsored card, and avoids loading another heavy banner script."
               ctaLabel="View sponsored offer"
             />
 
@@ -799,7 +798,6 @@ export default function App() {
             <SponsoredAdBlock
               variant="full"
               title="Sponsored tools and offers"
-              description="The heavier banner stays close to the bottom of the homepage and lazy-loads near the viewport so the audit tool and guides stay easier to browse first."
               ctaLabel="View sponsored offer"
             />
           </div>

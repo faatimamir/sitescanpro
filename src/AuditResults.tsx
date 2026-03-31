@@ -254,6 +254,56 @@ function getGuidesForTexts(texts: Array<string | null | undefined>, max = 3) {
   return dedupeGuides(texts.filter(Boolean).flatMap((text) => getGuidesForIssue(String(text), max))).slice(0, max);
 }
 
+function getGuideButtonLabel(guide: GuideLink) {
+  switch (guide.id) {
+    case 'slow-website':
+      return 'Fix slow pages';
+    case 'core-web-vitals':
+      return 'Improve vitals';
+    case 'broken-links':
+      return 'Fix broken links';
+    case 'indexed-on-google':
+      return 'Improve indexing';
+    case 'sitemap-matters':
+      return 'Fix sitemap setup';
+    case 'technical-seo-checklist':
+      return 'Open SEO checklist';
+    case 'audit-checklist':
+      return 'Open audit checklist';
+    default:
+      return 'Read guide';
+  }
+}
+
+function getFriendlyPerformanceError(error: string | null | undefined) {
+  const message = String(error || '').trim();
+  if (!message) return '';
+
+  const normalized = message.toLowerCase();
+
+  if (normalized.includes('timed out')) {
+    return 'Google PageSpeed timed out while testing this website.';
+  }
+
+  if (normalized.includes('quota') || normalized.includes('429')) {
+    return 'Google PageSpeed is temporarily rate-limited right now.';
+  }
+
+  if (normalized.includes('accessnotconfigured') || normalized.includes('forbidden') || normalized.includes('permission')) {
+    return 'Google PageSpeed could not be used for this scan right now.';
+  }
+
+  if (normalized.includes('invalid url')) {
+    return 'This page URL could not be tested by Google PageSpeed.';
+  }
+
+  if (normalized.includes('lighthouse returned error')) {
+    return 'Google PageSpeed could not complete a Lighthouse test for this page.';
+  }
+
+  return 'Google PageSpeed could not analyze this page right now.';
+}
+
 type TooltipInfo = {
   title: string;
   why: string;
@@ -1253,6 +1303,7 @@ export default function AuditResults({
   const activePageSpeed = deviceTab === 'desktop' ? siteData.pageSpeed.desktop : siteData.pageSpeed.mobile;
   const activePerformanceScore = deviceTab === 'desktop' ? desktopScore : mobileScore;
   const activePageSpeedError = siteData.pageSpeed.errors?.[deviceTab] || null;
+  const friendlyPerformanceError = getFriendlyPerformanceError(activePageSpeedError);
   const seoScore = deriveSeoScore(siteData);
   const technicalScore = deriveTechnicalScore(siteData);
   const socialScore = deriveSocialScore(siteData);
@@ -1301,6 +1352,7 @@ export default function AuditResults({
     ],
     3
   );
+  const pdfClosingGuide = performanceGuides[0] || overviewGuides[0] || issueGuideLibrary.technicalSeoChecklist;
 
   const buildStyledPdfReport = async () => {
     if (isDownloadingPdf) return;
@@ -1627,51 +1679,53 @@ export default function AuditResults({
       };
 
       const addClosingBanner = () => {
-        const bannerHeight = 132;
+        const bannerHeight = 144;
         ensureSpace(bannerHeight + 12);
 
         doc.setFillColor(...palette.ink);
         doc.roundedRect(marginX, cursorY, contentWidth, bannerHeight, 24, 24, 'F');
 
         doc.setFillColor(...palette.emeraldSoft);
-        doc.roundedRect(marginX + 18, cursorY + 18, 92, 22, 11, 11, 'F');
+        doc.roundedRect(marginX + 18, cursorY + 18, 108, 22, 11, 11, 'F');
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(9);
         doc.setTextColor(...palette.emerald);
-        doc.text('SPONSORED', marginX + 64, cursorY + 33, { align: 'center' });
+        doc.text('NEXT STEP', marginX + 72, cursorY + 33, { align: 'center' });
 
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(18);
         doc.setTextColor(255, 255, 255);
-        doc.text('Need help turning this report into fixes?', marginX + 18, cursorY + 60);
+        const bannerTitleLines = wrapPdfLines(`Recommended read: ${pdfClosingGuide.title}`, contentWidth - 210, { maxLines: 2 });
+        doc.text(bannerTitleLines, marginX + 18, cursorY + 60);
 
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(10.5);
         doc.setTextColor(226, 232, 240);
-        const bannerLines = doc.splitTextToSize(
-          'Explore the free audit, browse practical SEO resources, or open the sponsored offer for extra website-growth ideas.',
-          contentWidth - 210
+        const bannerLines = wrapPdfLines(
+          `Based on this scan, this is the most relevant guide to help explain the issue and the next fixes. ${pdfClosingGuide.description}`,
+          contentWidth - 210,
+          { maxLines: 3 }
         );
-        doc.text(bannerLines, marginX + 18, cursorY + 82);
+        doc.text(bannerLines, marginX + 18, cursorY + 68 + bannerTitleLines.length * 16);
 
         const buttonX = pageWidth - marginX - 152;
-        const buttonY = cursorY + 42;
+        const buttonY = cursorY + 48;
         doc.setFillColor(...palette.emerald);
         doc.roundedRect(buttonX, buttonY, 130, 34, 17, 17, 'F');
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(11);
         doc.setTextColor(255, 255, 255);
-        doc.text('Open Offer', buttonX + 65, buttonY + 22, { align: 'center' });
-        doc.link(buttonX, buttonY, 130, 34, { url: sponsoredOfferUrl });
+        doc.text(getGuideButtonLabel(pdfClosingGuide), buttonX + 65, buttonY + 22, { align: 'center' });
+        doc.link(buttonX, buttonY, 130, 34, { url: `${window.location.origin}${pdfClosingGuide.href}` });
 
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(9.5);
         doc.setTextColor(255, 255, 255);
-        doc.textWithLink('Free audit', marginX + 18, cursorY + 114, { url: followUpUrl });
-        doc.text('|', marginX + 72, cursorY + 114);
-        doc.textWithLink('Resources', marginX + 82, cursorY + 114, { url: resourcesUrl });
-        doc.text('|', marginX + 146, cursorY + 114);
-        doc.textWithLink(officialEmail, marginX + 156, cursorY + 114, { url: `mailto:${officialEmail}` });
+        doc.textWithLink('Free audit', marginX + 18, cursorY + 124, { url: followUpUrl });
+        doc.text('|', marginX + 72, cursorY + 124);
+        doc.textWithLink('Resources', marginX + 82, cursorY + 124, { url: resourcesUrl });
+        doc.text('|', marginX + 146, cursorY + 124);
+        doc.textWithLink(officialEmail, marginX + 156, cursorY + 124, { url: `mailto:${officialEmail}` });
 
         cursorY += bannerHeight + 12;
       };
@@ -1692,7 +1746,6 @@ export default function AuditResults({
       const officialEmail = 'get@sitescanpro.org';
       const followUpUrl = `${window.location.origin}/free-audit/`;
       const resourcesUrl = `${window.location.origin}/resources/`;
-      const sponsoredOfferUrl = 'https://www.effectivegatecpm.com/pe3a2qjm?key=2296f9acc5ba63d04f5d7b61cf79bf76';
       const previewImageData = await loadImageAsDataUrl(siteData.preview.screenshotUrl || siteData.social.ogImage || '');
       const previewFormat = previewImageData?.startsWith('data:image/jpeg')
         ? 'JPEG'
@@ -2421,7 +2474,7 @@ export default function AuditResults({
             <p className="text-sm font-semibold text-gray-800 break-words">{siteData.hosting.asDomain || 'Unavailable'}</p>
             {!siteData.hosting.org && (
               <p className="mt-3 text-xs leading-relaxed text-gray-500">
-                Add `IPINFO_TOKEN` in `.env` if you want provider and location details to be richer.
+                Provider and location details were limited for this scan.
               </p>
             )}
           </div>
@@ -2680,7 +2733,7 @@ export default function AuditResults({
                     ? 'The core audit is ready, and the deeper performance data is still loading in the background.'
                     : activePageSpeed
                     ? 'This tab focuses on detailed speed, stability, and responsiveness signals.'
-                    : 'No detailed performance report was returned, so you are seeing crawl-based fallback metrics.'}
+                    : 'Some deeper speed details were not available for this scan, so you are seeing the essential crawl-based metrics.'}
                 </p>
               </div>
               <div className="flex bg-gray-100 p-1 rounded-xl">
@@ -2705,7 +2758,7 @@ export default function AuditResults({
                 ? 'You can keep reviewing the report now. Category scores, vitals, diagnostics, and opportunities will appear here as soon as the deferred check finishes.'
                 : activePageSpeed
                 ? 'You now get category scores, core metrics, deeper diagnostics, opportunities, and a resource summary for the selected device.'
-                : 'Add your performance API key in `.env` to populate the deeper performance sections below.'}
+                : 'You can still use the response time, page weight, and the linked guides below to understand the main speed issues.'}
             </p>
             {isLoadingEnrichment && (
               <div className="mt-4 inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-blue-50 border border-blue-100 text-blue-800 text-sm">
@@ -2716,7 +2769,7 @@ export default function AuditResults({
             {activePageSpeedError && (
               <div className="mt-4 inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-100 text-amber-800 text-sm">
                 <AlertCircle className="w-4 h-4" />
-                {deviceTab} performance data unavailable: {activePageSpeedError}
+                {friendlyPerformanceError || `Some detailed ${deviceTab} performance data could not be loaded for this scan.`}
               </div>
             )}
             <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-gray-500">
@@ -2907,9 +2960,9 @@ export default function AuditResults({
           </SectionCard>
         </>
       ) : (
-        <SectionCard title="Detailed Performance Data Unavailable" icon={AlertCircle}>
+        <SectionCard title="Detailed Performance Insights Not Available" icon={AlertCircle}>
           <p className="text-gray-500 leading-relaxed">
-            The deeper performance sections are empty because no detailed report was returned for this scan. Once your performance API key is configured in `.env`, this tab will populate with category scores, vitals, opportunities, diagnostics, and resource summary.
+            {friendlyPerformanceError || 'We could not load the deeper PageSpeed-style breakdown for this scan, but the audit still includes useful speed signals like response time, page size, and issue-based guidance.'}
           </p>
         </SectionCard>
       )}
@@ -3842,10 +3895,8 @@ export default function AuditResults({
       </motion.div>
 
       <SponsoredAdBlock
-        variant="compact"
-        title="One optional sponsored recommendation after the audit"
-        description="It appears only at the very end of the report so the website findings stay front and center for users and clients."
-        ctaLabel="Open sponsored offer"
+        variant="full"
+        minimal
       />
     </motion.div>
   );

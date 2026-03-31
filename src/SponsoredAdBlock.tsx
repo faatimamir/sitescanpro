@@ -14,14 +14,16 @@ type Props = {
   ctaLabel?: string;
   variant?: SponsoredAdVariant;
   loadSocialBar?: boolean;
+  minimal?: boolean;
 };
 
 export default function SponsoredAdBlock({
-  title = 'Sponsored recommendation',
-  description = 'Extra website-growth offers placed at the end of the page so the main experience stays easy to read.',
-  ctaLabel = 'Check offer',
+  title = 'Recommended tools',
+  description = '',
+  ctaLabel = 'Learn more',
   variant = 'full',
   loadSocialBar = false,
+  minimal = false,
 }: Props) {
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const inlineBannerRef = React.useRef<HTMLDivElement | null>(null);
@@ -104,8 +106,8 @@ export default function SponsoredAdBlock({
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-emerald-700">Sponsored</p>
-            <h3 className="mt-3 text-xl font-bold text-gray-900">{title}</h3>
-            <p className="mt-3 text-sm leading-7 text-gray-600">{description}</p>
+            {title ? <h3 className="mt-3 text-xl font-bold text-gray-900">{title}</h3> : null}
+            {description ? <p className="mt-3 text-sm leading-7 text-gray-600">{description}</p> : null}
           </div>
           <div className="flex flex-shrink-0 items-center">
             <a
@@ -122,21 +124,38 @@ export default function SponsoredAdBlock({
     );
   }
 
+  if (minimal) {
+    return (
+      <div ref={containerRef} className="rounded-[2rem] border border-gray-100 bg-white p-4 shadow-xl">
+        <div className="mb-3">
+          <p className="text-xs font-bold uppercase tracking-[0.24em] text-gray-400">Sponsored</p>
+        </div>
+        <div className="rounded-2xl border border-gray-100 bg-gray-50 p-4">
+          <div ref={inlineBannerRef} className="flex min-h-[140px] items-center justify-center">
+            <div id={auditBannerContainerId} className="flex w-full justify-center" />
+          </div>
+          <div ref={desktopBannerRef} className="mt-4 hidden min-h-[90px] items-center justify-center overflow-hidden md:flex" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div ref={containerRef} className="rounded-[2rem] border border-gray-100 bg-white p-6 shadow-xl">
-      <div className="mb-4">
-        <p className="text-xs font-bold uppercase tracking-[0.24em] text-gray-400">Sponsored</p>
-        <h3 className="mt-2 text-lg font-bold text-gray-900">{title}</h3>
-        <p className="mt-2 text-sm text-gray-500">{description}</p>
-      </div>
+      {(title || description) && (
+        <div className="mb-4">
+          <p className="text-xs font-bold uppercase tracking-[0.24em] text-gray-400">Sponsored</p>
+          {title ? <h3 className="mt-2 text-lg font-bold text-gray-900">{title}</h3> : null}
+          {description ? <p className="mt-2 text-sm text-gray-500">{description}</p> : null}
+        </div>
+      )}
       <div className="rounded-2xl border border-gray-100 bg-gray-50 p-4">
         <div ref={inlineBannerRef} className="flex min-h-[140px] items-center justify-center">
           <div id={auditBannerContainerId} className="flex w-full justify-center" />
         </div>
         <div ref={desktopBannerRef} className="mt-4 hidden min-h-[90px] items-center justify-center overflow-hidden md:flex" />
       </div>
-      <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs leading-relaxed text-gray-400">This placement loads only when it scrolls near view to keep the main experience lighter.</p>
+      <div className="mt-4 flex justify-end">
         <a
           href={auditSmartLinkUrl}
           target="_blank"
