@@ -19,9 +19,9 @@ type DeferredRequestOptions = {
 
 const keywordPills = [
   'Free website health checker',
+  'Best free website audit tools',
   'Technical SEO audit tool',
-  'Google indexing checks',
-  'Broken link and speed report',
+  'Website audit tool for small business',
 ];
 
 const auditAreas = [
@@ -115,6 +115,31 @@ const landingPages = [
 
 const resourcePages = [
   {
+    title: 'Best Free Website Audit Tools for Small Websites (2026)',
+    href: '/resources/best-free-website-audit-tools/',
+    description: 'A practical comparison guide for choosing a free audit tool, crawler, Google tool, or speed checker without guessing.',
+  },
+  {
+    title: 'Free Website Health Checker: What to Look For Before You Trust One',
+    href: '/resources/free-website-health-checker/',
+    description: 'A practical guide to what a real website health checker should test before you trust the score.',
+  },
+  {
+    title: 'Free Website SEO Checker: What It Should Actually Test',
+    href: '/resources/free-website-seo-checker/',
+    description: 'A simple guide to what a free website SEO checker should really cover beyond a single score.',
+  },
+  {
+    title: 'Technical SEO Audit Tool for Beginners: What to Check First',
+    href: '/resources/technical-seo-audit-tool-beginners/',
+    description: 'A beginner-friendly guide to reading technical SEO checks in the right order without getting overwhelmed.',
+  },
+  {
+    title: 'Website Audit Tools for Small Business Websites: What Matters Most',
+    href: '/resources/website-audit-tool-small-business/',
+    description: 'A small-business guide to choosing an audit tool that is actually useful before paying for bigger SEO software.',
+  },
+  {
     title: 'How to Show Up in Google AI Overviews and AI Mode in 2026',
     href: '/resources/google-ai-overviews-ai-mode-2026/',
     description: 'A timely guide based on official Google AI search guidance for AI Overviews, AI Mode, indexing, and snippets.',
@@ -182,6 +207,34 @@ const resourcePages = [
 ];
 
 const latestResourceHighlights = [
+  {
+    title: 'Best Free Website Audit Tools for Small Websites (2026)',
+    href: '/resources/best-free-website-audit-tools/',
+    dateLabel: 'March 31, 2026',
+    category: 'Comparison',
+    description: 'A practical comparison page built to target search intent around free website audit tools and related alternatives.',
+  },
+  {
+    title: 'Free Website Health Checker: What to Look For Before You Trust One',
+    href: '/resources/free-website-health-checker/',
+    dateLabel: 'March 31, 2026',
+    category: 'Website Health',
+    description: 'A stronger search-intent guide for people looking for a free website health checker that is actually useful.',
+  },
+  {
+    title: 'Free Website SEO Checker: What It Should Actually Test',
+    href: '/resources/free-website-seo-checker/',
+    dateLabel: 'March 31, 2026',
+    category: 'SEO Checker',
+    description: 'A clean search-intent page for people looking for a free website SEO checker without enterprise complexity.',
+  },
+  {
+    title: 'Technical SEO Audit Tool for Beginners: What to Check First',
+    href: '/resources/technical-seo-audit-tool-beginners/',
+    dateLabel: 'March 31, 2026',
+    category: 'Beginner SEO',
+    description: 'A simple, readable guide for people searching technical SEO audit tool queries without wanting advanced jargon first.',
+  },
   {
     title: 'How to Show Up in Google AI Overviews and AI Mode in 2026',
     href: '/resources/google-ai-overviews-ai-mode-2026/',
