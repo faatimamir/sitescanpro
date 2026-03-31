@@ -546,15 +546,17 @@ export default function App() {
     setSiteData(null);
     enrichmentAbortRef.current?.abort();
     latestAnalyzeRequestRef.current += 1;
-    const requestId = latestAnalyzeRequestRef.current;
     setProgress(10);
     setStatus('Connecting to website...');
 
     try {
+      setProgress(20);
+      setStatus('Running full site audit...');
+
       const fetchResponse = await fetch('/api/analyze-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: formattedUrl, includePerformance: false, includeSeoSuggestions: false }),
+        body: JSON.stringify({ url: formattedUrl, includePerformance: true, includeSeoSuggestions: true }),
       });
       const responseText = await fetchResponse.text();
       let parsedBody: SiteData | { error?: string } | null = null;
@@ -573,18 +575,17 @@ export default function App() {
         throw new Error(getFriendlyApiError(fetchResponse.status, responseText));
       }
 
-      setProgress(50);
-      setStatus('Extracting page details...');
+      setProgress(80);
+      setStatus('Building the full report...');
 
       const data = parsedBody as SiteData;
 
       setProgress(100);
-      setStatus('Core audit ready!');
+      setStatus('Full audit ready!');
       setSiteData(data);
       setActiveTab('overview');
       setDeviceTab('desktop');
       setSocialTab('og');
-      void loadDeferredEnrichment(data, requestId);
     } catch (err: any) {
       console.error(err);
       setError(err.message || 'An unexpected error occurred.');
