@@ -6,7 +6,7 @@ const auditSocialBarScriptSrc = 'https://pl28932835.effectivegatecpm.com/03/26/6
 const auditDesktopBannerScriptSrc = 'https://www.highperformanceformat.com/559c9217d12903a1579318d7e2fefb6d/invoke.js';
 const auditSmartLinkUrl = 'https://www.effectivegatecpm.com/pe3a2qjm?key=2296f9acc5ba63d04f5d7b61cf79bf76';
 
-type SponsoredAdVariant = 'full' | 'compact' | 'direct' | 'sidebar';
+type SponsoredAdVariant = 'full' | 'compact' | 'direct' | 'sidebar' | 'railDirect' | 'offer';
 
 type Props = {
   description?: string;
@@ -30,10 +30,12 @@ export default function SponsoredAdBlock({
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const inlineBannerRef = React.useRef<HTMLDivElement | null>(null);
   const desktopBannerRef = React.useRef<HTMLDivElement | null>(null);
-  const [shouldLoadScripts, setShouldLoadScripts] = React.useState((variant === 'compact' || variant === 'sidebar') || eager);
+  const [shouldLoadScripts, setShouldLoadScripts] = React.useState(
+    variant === 'compact' || variant === 'sidebar' || variant === 'offer' || eager
+  );
 
   React.useEffect(() => {
-    if (variant === 'compact' || variant === 'sidebar' || eager) return;
+    if (variant === 'compact' || variant === 'sidebar' || variant === 'offer' || eager) return;
 
     const adContainer = containerRef.current;
     if (!adContainer || typeof IntersectionObserver === 'undefined') {
@@ -56,7 +58,7 @@ export default function SponsoredAdBlock({
   }, [eager, variant]);
 
   React.useEffect(() => {
-    if (variant === 'compact' || variant === 'sidebar' || !shouldLoadScripts) return;
+    if (variant === 'compact' || variant === 'sidebar' || variant === 'offer' || !shouldLoadScripts) return;
 
     const inlineBannerMount = inlineBannerRef.current;
     if (inlineBannerMount && !inlineBannerMount.querySelector(`script[src="${auditBannerScriptSrc}"]`)) {
@@ -140,6 +142,33 @@ export default function SponsoredAdBlock({
         >
           {ctaLabel}
         </a>
+      </div>
+    );
+  }
+
+  if (variant === 'offer') {
+    return (
+      <a
+        href={auditSmartLinkUrl}
+        target="_blank"
+        rel="nofollow sponsored noopener noreferrer"
+        className="group block rounded-[2rem] border border-emerald-100 bg-gradient-to-br from-white via-emerald-50/70 to-emerald-100/40 p-5 shadow-sm transition hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl"
+      >
+        {title ? <h3 className="text-lg font-bold leading-tight text-gray-900 transition group-hover:text-emerald-700">{title}</h3> : null}
+        {description ? <p className="mt-3 text-sm leading-6 text-gray-600">{description}</p> : null}
+        <span className="mt-5 inline-flex items-center justify-center rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-bold text-emerald-700 transition group-hover:bg-emerald-100">
+          {ctaLabel}
+        </span>
+      </a>
+    );
+  }
+
+  if (variant === 'railDirect') {
+    return (
+      <div ref={containerRef} className="rounded-[2rem] border border-gray-100 bg-white p-3 shadow-xl">
+        <div ref={inlineBannerRef} className="flex min-h-[250px] w-full items-center justify-center overflow-hidden rounded-[1.5rem] bg-gray-50">
+          <div id={auditBannerContainerId} className="flex w-full justify-center" />
+        </div>
       </div>
     );
   }
