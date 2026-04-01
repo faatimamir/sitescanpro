@@ -15,6 +15,7 @@ type Props = {
   variant?: SponsoredAdVariant;
   loadSocialBar?: boolean;
   minimal?: boolean;
+  eager?: boolean;
 };
 
 export default function SponsoredAdBlock({
@@ -24,14 +25,15 @@ export default function SponsoredAdBlock({
   variant = 'full',
   loadSocialBar = false,
   minimal = false,
+  eager = false,
 }: Props) {
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const inlineBannerRef = React.useRef<HTMLDivElement | null>(null);
   const desktopBannerRef = React.useRef<HTMLDivElement | null>(null);
-  const [shouldLoadScripts, setShouldLoadScripts] = React.useState(variant === 'compact');
+  const [shouldLoadScripts, setShouldLoadScripts] = React.useState(variant === 'compact' || eager);
 
   React.useEffect(() => {
-    if (variant === 'compact') return;
+    if (variant === 'compact' || eager) return;
 
     const adContainer = containerRef.current;
     if (!adContainer || typeof IntersectionObserver === 'undefined') {
@@ -51,7 +53,7 @@ export default function SponsoredAdBlock({
 
     observer.observe(adContainer);
     return () => observer.disconnect();
-  }, [variant]);
+  }, [eager, variant]);
 
   React.useEffect(() => {
     if (variant === 'compact' || !shouldLoadScripts) return;
