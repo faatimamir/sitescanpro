@@ -838,6 +838,14 @@ export default function App() {
           </React.Suspense>
         )}
 
+        {siteData && !isAnalyzing && (
+          <div className="pointer-events-none fixed right-4 top-[360px] z-20 hidden 2xl:block 3xl:right-8">
+            <div className="pointer-events-auto w-[160px]">
+              <SponsoredAdBlock variant="railDirect" eager />
+            </div>
+          </div>
+        )}
+
         {!siteData && !isAnalyzing && (
           <>
           <div className="mx-auto max-w-5xl space-y-8">
