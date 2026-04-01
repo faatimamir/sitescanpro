@@ -4,9 +4,12 @@ const auditBannerContainerId = 'container-3dbfab62c8a04b022a98b2058790f817';
 const auditBannerScriptSrc = 'https://pl28932747.effectivegatecpm.com/3dbfab62c8a04b022a98b2058790f817/invoke.js';
 const auditSocialBarScriptSrc = 'https://pl28932835.effectivegatecpm.com/03/26/6c/03266cadd5c23f680f43dbd3aa0445f1.js';
 const auditDesktopBannerScriptSrc = 'https://www.highperformanceformat.com/559c9217d12903a1579318d7e2fefb6d/invoke.js';
-const auditSmartLinkUrl = 'https://www.effectivegatecpm.com/pe3a2qjm?key=2296f9acc5ba63d04f5d7b61cf79bf76';
+const auditSmartLinkUrl = 'https://thrillingdeepcutlery.com/q3x34uxfn?key=6c6838a7163ee008995b2fcf7d2ade5e';
+const auditSideMiniScriptSrc = 'https://thrillingdeepcutlery.com/e168e6a17a394ee80aaa171c811b55ad/invoke.js';
+const auditSideRailScriptSrc = 'https://thrillingdeepcutlery.com/93efc7fa82794860391fa1c4704ee285/invoke.js';
+const auditInlineMediumScriptSrc = 'https://thrillingdeepcutlery.com/6f37b8dd70ce3cda21f9ddc9ee04d4b1/invoke.js';
 
-type SponsoredAdVariant = 'full' | 'compact' | 'direct' | 'sidebar' | 'railDirect' | 'offer';
+type SponsoredAdVariant = 'full' | 'compact' | 'direct' | 'sidebar' | 'railDirect' | 'offer' | 'directWide' | 'sideMiniDirect';
 
 type Props = {
   description?: string;
@@ -17,6 +20,35 @@ type Props = {
   minimal?: boolean;
   eager?: boolean;
 };
+
+type IframeAdOptions = {
+  key: string;
+  format: string;
+  height: number;
+  width: number;
+  params: Record<string, string>;
+};
+
+function injectIframeAd(
+  mount: HTMLDivElement | null,
+  dataAttr: string,
+  options: IframeAdOptions,
+  scriptSrc: string
+) {
+  if (!mount || mount.querySelector(`script[${dataAttr}="true"]`)) return;
+
+  const adWindow = window as Window & {
+    atOptions?: IframeAdOptions;
+  };
+
+  adWindow.atOptions = options;
+
+  const iframeScript = document.createElement('script');
+  iframeScript.async = true;
+  iframeScript.src = scriptSrc;
+  iframeScript.setAttribute(dataAttr, 'true');
+  mount.appendChild(iframeScript);
+}
 
 export default function SponsoredAdBlock({
   title = 'Recommended tools',
@@ -59,6 +91,54 @@ export default function SponsoredAdBlock({
 
   React.useEffect(() => {
     if (variant === 'compact' || variant === 'sidebar' || variant === 'offer' || !shouldLoadScripts) return;
+
+    if (variant === 'sideMiniDirect') {
+      injectIframeAd(
+        desktopBannerRef.current,
+        'data-sitescan-side-mini',
+        {
+          key: 'e168e6a17a394ee80aaa171c811b55ad',
+          format: 'iframe',
+          height: 50,
+          width: 320,
+          params: {},
+        },
+        auditSideMiniScriptSrc
+      );
+      return;
+    }
+
+    if (variant === 'railDirect') {
+      injectIframeAd(
+        desktopBannerRef.current,
+        'data-sitescan-side-rail',
+        {
+          key: '93efc7fa82794860391fa1c4704ee285',
+          format: 'iframe',
+          height: 600,
+          width: 160,
+          params: {},
+        },
+        auditSideRailScriptSrc
+      );
+      return;
+    }
+
+    if (variant === 'directWide') {
+      injectIframeAd(
+        desktopBannerRef.current,
+        'data-sitescan-inline-medium',
+        {
+          key: '6f37b8dd70ce3cda21f9ddc9ee04d4b1',
+          format: 'iframe',
+          height: 60,
+          width: 468,
+          params: {},
+        },
+        auditInlineMediumScriptSrc
+      );
+      return;
+    }
 
     const inlineBannerMount = inlineBannerRef.current;
     if (inlineBannerMount && !inlineBannerMount.querySelector(`script[src="${auditBannerScriptSrc}"]`)) {
@@ -165,10 +245,24 @@ export default function SponsoredAdBlock({
 
   if (variant === 'railDirect') {
     return (
+      <div ref={containerRef} className="overflow-hidden rounded-[1.75rem] border border-gray-100 bg-white p-3 shadow-lg">
+        <div ref={desktopBannerRef} className="flex min-h-[600px] w-full items-start justify-center overflow-hidden rounded-[1.25rem] bg-gray-50" />
+      </div>
+    );
+  }
+
+  if (variant === 'sideMiniDirect') {
+    return (
+      <div ref={containerRef} className="overflow-hidden rounded-[1.5rem] border border-gray-100 bg-white p-2 shadow-lg">
+        <div ref={desktopBannerRef} className="flex min-h-[50px] w-full items-center justify-center overflow-hidden rounded-[1rem] bg-gray-50" />
+      </div>
+    );
+  }
+
+  if (variant === 'directWide') {
+    return (
       <div ref={containerRef} className="rounded-[2rem] border border-gray-100 bg-white p-3 shadow-xl">
-        <div ref={inlineBannerRef} className="flex min-h-[250px] w-full items-center justify-center overflow-hidden rounded-[1.5rem] bg-gray-50">
-          <div id={auditBannerContainerId} className="flex w-full justify-center" />
-        </div>
+        <div ref={desktopBannerRef} className="flex min-h-[60px] w-full items-center justify-center overflow-hidden rounded-[1.5rem] bg-gray-50" />
       </div>
     );
   }

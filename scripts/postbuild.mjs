@@ -19,7 +19,7 @@ const faviconTag = '    <link rel="icon" type="image/svg+xml" href="/favicon.svg
 const inlineBannerContainerId = 'container-3dbfab62c8a04b022a98b2058790f817';
 const inlineBannerScriptUrl = 'https://pl28932747.effectivegatecpm.com/3dbfab62c8a04b022a98b2058790f817/invoke.js';
 const socialBarScriptUrl = 'https://pl28932835.effectivegatecpm.com/03/26/6c/03266cadd5c23f680f43dbd3aa0445f1.js';
-const smartLinkUrl = 'https://www.effectivegatecpm.com/pe3a2qjm?key=2296f9acc5ba63d04f5d7b61cf79bf76';
+const smartLinkUrl = 'https://thrillingdeepcutlery.com/q3x34uxfn?key=6c6838a7163ee008995b2fcf7d2ade5e';
 const autoAdSection = `        <section class="section ad-panel">
           <div class="card panel ad-slot">
             <div class="ad-stack">

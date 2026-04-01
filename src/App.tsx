@@ -950,11 +950,7 @@ export default function App() {
               </div>
               </section>
 
-              <SponsoredAdBlock
-                variant="compact"
-                title="A low-friction sponsored pick for site owners"
-                ctaLabel="View sponsored offer"
-              />
+              <SponsoredAdBlock variant="directWide" eager />
 
               <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
               <div className="max-w-3xl">
@@ -1023,28 +1019,14 @@ export default function App() {
               </div>
               </section>
 
-              <SponsoredAdBlock
-                variant="full"
-                title="Sponsored tools and offers"
-                ctaLabel="View sponsored offer"
-              />
+              <SponsoredAdBlock variant="directWide" eager />
             </div>
 
-            <aside className="hidden w-[300px] shrink-0 self-start pt-6 xl:block">
-              <div className="sticky top-28 space-y-4">
+            <aside className="hidden w-[336px] shrink-0 self-start pt-6 xl:block">
+              <div className="sticky top-28 space-y-3">
                 <SponsoredAdBlock variant="railDirect" eager />
-                <SponsoredAdBlock
-                  variant="offer"
-                  title="More tools for website owners"
-                  description="Open a partner offer while you review the sample audit and planning guides."
-                  ctaLabel="Open offer"
-                />
-                <SponsoredAdBlock
-                  variant="offer"
-                  title="Extra sponsored pick"
-                  description="Use the spare right-side space for one more monetized placement without squeezing the main content."
-                  ctaLabel="View deal"
-                />
+                <SponsoredAdBlock variant="sideMiniDirect" eager />
+                <SponsoredAdBlock variant="sideMiniDirect" eager />
               </div>
             </aside>
           </div>
@@ -1073,7 +1055,7 @@ export default function App() {
           </div>
           <div className="mt-5 flex justify-center">
             <a
-              href="https://www.effectivegatecpm.com/pe3a2qjm?key=2296f9acc5ba63d04f5d7b61cf79bf76"
+              href="https://thrillingdeepcutlery.com/q3x34uxfn?key=6c6838a7163ee008995b2fcf7d2ade5e"
               target="_blank"
               rel="nofollow sponsored noopener noreferrer"
               className="inline-flex items-center justify-center rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-700 transition hover:bg-emerald-100"
