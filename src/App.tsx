@@ -644,8 +644,13 @@ export default function App() {
             </div>
             <span className="font-bold text-xl tracking-tight">SiteScan<span className="text-emerald-600">Pro</span></span>
           </div>
-          <div className="text-xs font-bold text-gray-400 uppercase tracking-widest bg-gray-100 px-3 py-1 rounded-full">
-            Free Audit Tool
+          <div className="flex items-center justify-end">
+            <div className="hidden xl:block">
+              <SponsoredAdBlock variant="sideMiniDirect" eager />
+            </div>
+            <div className="text-xs font-bold text-gray-400 uppercase tracking-widest bg-gray-100 px-3 py-1 rounded-full xl:hidden">
+              Free Audit Tool
+            </div>
           </div>
         </div>
       </header>
