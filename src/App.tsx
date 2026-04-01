@@ -1031,8 +1031,20 @@ export default function App() {
             </div>
 
             <aside className="hidden w-[300px] shrink-0 self-start pt-6 xl:block">
-              <div className="sticky top-28 overflow-hidden rounded-[2rem] border border-gray-100 bg-white p-4 shadow-xl">
-                <SponsoredAdBlock variant="direct" eager />
+              <div className="sticky top-28 space-y-4">
+                <SponsoredAdBlock variant="railDirect" eager />
+                <SponsoredAdBlock
+                  variant="offer"
+                  title="More tools for website owners"
+                  description="Open a partner offer while you review the sample audit and planning guides."
+                  ctaLabel="Open offer"
+                />
+                <SponsoredAdBlock
+                  variant="offer"
+                  title="Extra sponsored pick"
+                  description="Use the spare right-side space for one more monetized placement without squeezing the main content."
+                  ctaLabel="View deal"
+                />
               </div>
             </aside>
           </div>
