@@ -651,8 +651,7 @@ export default function App() {
       </header>
 
       <main className="px-4 py-12">
-        <div className="mx-auto flex max-w-[1480px] items-start justify-center gap-6">
-          <div className="min-w-0 w-full max-w-5xl">
+        <div className="mx-auto max-w-5xl">
         <div className="text-center mb-12">
           <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-4xl md:text-6xl font-bold mb-6 tracking-tight">
             Free Website Audit Tool <br />
@@ -835,8 +834,9 @@ export default function App() {
         )}
 
         {!siteData && !isAnalyzing && (
-          <div className="space-y-8">
-            <section className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-xl">
+          <div className="mx-auto flex max-w-[1480px] items-start justify-center gap-6">
+            <div className="min-w-0 w-full max-w-5xl space-y-8">
+              <section className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-xl">
               <div className="grid gap-8 lg:grid-cols-[0.92fr_1.08fr] lg:items-center">
                 <div className="p-8 lg:p-10">
                   <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">See the report first</p>
@@ -866,9 +866,9 @@ export default function App() {
                   </div>
                 </div>
               </div>
-            </section>
+              </section>
 
-            <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
+              <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
               <div className="max-w-3xl">
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">What SiteScanPro checks</p>
                 <h2 className="text-3xl font-bold tracking-tight text-gray-900">A free technical SEO audit, website health checker, and Google indexing report</h2>
@@ -885,9 +885,9 @@ export default function App() {
                   </article>
                 ))}
               </div>
-            </section>
+              </section>
 
-            <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
+              <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
               <div className="max-w-3xl">
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Who it helps</p>
                 <h2 className="text-3xl font-bold tracking-tight text-gray-900">Built for teams that need a beginner-friendly technical SEO checker</h2>
@@ -900,9 +900,9 @@ export default function App() {
                   </article>
                 ))}
               </div>
-            </section>
+              </section>
 
-            <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
+              <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
               <div className="max-w-3xl">
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Explore pages</p>
                 <h2 className="text-3xl font-bold tracking-tight text-gray-900">Landing pages built for more specific search intent</h2>
@@ -920,9 +920,9 @@ export default function App() {
                   </a>
                 ))}
               </div>
-            </section>
+              </section>
 
-            <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
+              <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
               <div className="max-w-3xl">
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Latest</p>
                 <h2 className="text-3xl font-bold tracking-tight text-gray-900">Fresh resources built around current Google trends</h2>
@@ -948,15 +948,15 @@ export default function App() {
                   </a>
                 ))}
               </div>
-            </section>
+              </section>
 
-            <SponsoredAdBlock
-              variant="compact"
-              title="A low-friction sponsored pick for site owners"
-              ctaLabel="View sponsored offer"
-            />
+              <SponsoredAdBlock
+                variant="compact"
+                title="A low-friction sponsored pick for site owners"
+                ctaLabel="View sponsored offer"
+              />
 
-            <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
+              <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
               <div className="max-w-3xl">
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Learn SEO basics</p>
                 <h2 className="text-3xl font-bold tracking-tight text-gray-900">Helpful pages that can rank for easier, longer-tail searches</h2>
@@ -974,9 +974,9 @@ export default function App() {
                   </a>
                 ))}
               </div>
-            </section>
+              </section>
 
-            <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
+              <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
               <div className="max-w-3xl">
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Why people choose it</p>
                 <h2 className="text-3xl font-bold tracking-tight text-gray-900">A simple alternative when you need a fast technical SEO audit</h2>
@@ -1006,9 +1006,9 @@ export default function App() {
                   </p>
                 </article>
               </div>
-            </section>
+              </section>
 
-            <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl" id="faq">
+              <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl" id="faq">
               <div className="max-w-3xl">
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">FAQ</p>
                 <h2 className="text-3xl font-bold tracking-tight text-gray-900">Common questions about SiteScanPro</h2>
@@ -1021,24 +1021,22 @@ export default function App() {
                   </article>
                 ))}
               </div>
-            </section>
+              </section>
 
-            <SponsoredAdBlock
-              variant="full"
-              title="Sponsored tools and offers"
-              ctaLabel="View sponsored offer"
-            />
-          </div>
-        )}
-          </div>
+              <SponsoredAdBlock
+                variant="full"
+                title="Sponsored tools and offers"
+                ctaLabel="View sponsored offer"
+              />
+            </div>
 
-          {!siteData && !isAnalyzing && (
-            <aside className="hidden w-[300px] shrink-0 self-start pt-20 xl:block">
-              <div className="sticky top-32 overflow-hidden rounded-[2rem] border border-gray-100 bg-white p-4 shadow-xl">
+            <aside className="hidden w-[300px] shrink-0 self-start pt-6 xl:block">
+              <div className="sticky top-28 overflow-hidden rounded-[2rem] border border-gray-100 bg-white p-4 shadow-xl">
                 <SponsoredAdBlock variant="direct" eager />
               </div>
             </aside>
-          )}
+          </div>
+        )}
         </div>
       </main>
 
