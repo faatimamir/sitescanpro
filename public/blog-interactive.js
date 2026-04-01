@@ -144,6 +144,47 @@
     return wrapper;
   }
 
+  function buildTopStripAd() {
+    const wrapper = createElement('section', 'blog-top-strip-ad');
+    const shell = createElement('div', 'blog-top-strip-shell');
+    const slot = createElement('div', 'blog-top-strip-slot');
+    const fallback = createElement('a', 'blog-top-strip-fallback');
+    const fallbackCopy = createElement('div', 'blog-top-strip-fallback-copy');
+    const fallbackEyebrow = createElement('span', 'blog-top-strip-fallback-eyebrow', 'Partner');
+    const fallbackTitle = createElement('span', 'blog-top-strip-fallback-title', 'Open sponsored offer');
+    const fallbackAction = createElement('span', 'blog-top-strip-fallback-action', 'Visit');
+
+    fallback.href = auditSmartLinkUrl;
+    fallback.target = '_blank';
+    fallback.rel = 'nofollow sponsored noopener noreferrer';
+    fallback.hidden = true;
+
+    fallbackCopy.appendChild(fallbackEyebrow);
+    fallbackCopy.appendChild(fallbackTitle);
+    fallback.appendChild(fallbackCopy);
+    fallback.appendChild(fallbackAction);
+
+    shell.appendChild(slot);
+    shell.appendChild(fallback);
+    wrapper.appendChild(shell);
+
+    injectIframeAd(
+      slot,
+      fallback,
+      {
+        key: 'e168e6a17a394ee80aaa171c811b55ad',
+        format: 'iframe',
+        height: 50,
+        width: 320,
+        params: {},
+      },
+      blogBannerMiniScriptSrc,
+      'data-sitescan-blog-top-strip'
+    );
+
+    return wrapper;
+  }
+
   function buildFloatingRailAd() {
     const wrapper = createElement('aside', 'blog-floating-rail');
     const shell = createElement('div', 'blog-floating-rail-shell');
@@ -351,6 +392,15 @@
     anchor.insertAdjacentElement('afterend', buildTopBannerAd());
   }
 
+  function addTopStripAd(main) {
+    if (main.querySelector('.blog-top-strip-ad')) return;
+
+    const firstCard = main.querySelector('article.prose, .article-layout');
+    if (!firstCard) return;
+
+    main.insertBefore(buildTopStripAd(), firstCard);
+  }
+
   function addFloatingRailAd() {
     if (!window.matchMedia('(min-width: 1600px)').matches) return;
     if (document.querySelector('.blog-floating-rail')) return;
@@ -412,6 +462,7 @@
     if (!headings.length) return;
 
     ensureHeadingIds(headings);
+    addTopStripAd(main);
     addQuickTakeaways(article, headings);
     addTopBannerAd(article);
     addFloatingRailAd();
