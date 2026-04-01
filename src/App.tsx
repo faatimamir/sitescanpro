@@ -795,12 +795,13 @@ export default function App() {
                 </div>
               </div>
 
-              <SponsoredAdBlock
-                variant="compact"
-                title="A sponsored offer while your audit runs"
-                description="This opens in a new tab, so the scan can keep running here."
-                ctaLabel="View sponsored offer"
-              />
+              <div className="rounded-3xl border border-emerald-100 bg-white/95 p-5 shadow-xl">
+                <div className="mb-4 text-center sm:text-left">
+                  <p className="text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Sponsored</p>
+                  <p className="mt-2 text-sm text-gray-500">This direct banner loads while the audit keeps running.</p>
+                </div>
+                <SponsoredAdBlock variant="direct" eager />
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
