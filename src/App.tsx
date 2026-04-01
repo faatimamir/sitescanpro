@@ -840,8 +840,7 @@ export default function App() {
 
         {!siteData && !isAnalyzing && (
           <>
-          <div className="mx-auto flex max-w-[1680px] items-start justify-between gap-6 xl:gap-12">
-            <div className="min-w-0 w-full max-w-5xl space-y-8">
+          <div className="mx-auto max-w-5xl space-y-8">
               <section className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-xl">
               <div className="grid gap-8 lg:grid-cols-[0.92fr_1.08fr] lg:items-center">
                 <div className="p-8 lg:p-10">
@@ -956,7 +955,7 @@ export default function App() {
               </div>
               </section>
 
-              <div className="flex justify-center lg:justify-end">
+              <div className="flex justify-center">
                 <SponsoredAdBlock variant="sideMiniDirect" eager />
               </div>
 
@@ -1027,16 +1026,14 @@ export default function App() {
               </div>
               </section>
 
-              <div className="flex justify-center lg:justify-end">
+              <div className="flex justify-center">
                 <SponsoredAdBlock variant="sideMiniDirect" eager />
               </div>
+          </div>
+          <div className="pointer-events-none fixed right-4 top-[360px] z-20 hidden 2xl:block 3xl:right-8">
+            <div className="pointer-events-auto w-[160px]">
+              <SponsoredAdBlock variant="railDirect" eager />
             </div>
-
-            <aside className="hidden w-[320px] shrink-0 self-start xl:ml-10 xl:block xl:translate-x-4 2xl:ml-14 2xl:translate-x-8">
-              <div className="sticky top-24">
-                <SponsoredAdBlock variant="railDirect" eager />
-              </div>
-            </aside>
           </div>
           <div className="mx-auto mt-8 max-w-5xl">
             <div className="rounded-3xl border border-gray-100 bg-white px-6 py-8 shadow-xl">
