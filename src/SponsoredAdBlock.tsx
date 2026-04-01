@@ -29,6 +29,10 @@ type IframeAdOptions = {
   params: Record<string, string>;
 };
 
+type DirectFallbackSize = 'wide' | 'mini' | 'rail';
+
+let iframeAdQueue = Promise.resolve();
+
 function injectIframeAd(
   mount: HTMLDivElement | null,
   dataAttr: string,
@@ -37,17 +41,99 @@ function injectIframeAd(
 ) {
   if (!mount || mount.querySelector(`script[${dataAttr}="true"]`)) return;
 
-  const adWindow = window as Window & {
-    atOptions?: IframeAdOptions;
-  };
+  iframeAdQueue = iframeAdQueue.then(
+    () =>
+      new Promise<void>((resolve) => {
+        if (!mount.isConnected) {
+          resolve();
+          return;
+        }
 
-  adWindow.atOptions = options;
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          resolve();
+        };
 
-  const iframeScript = document.createElement('script');
-  iframeScript.async = true;
-  iframeScript.src = scriptSrc;
-  iframeScript.setAttribute(dataAttr, 'true');
-  mount.appendChild(iframeScript);
+        const configScript = document.createElement('script');
+        configScript.text = `atOptions = ${JSON.stringify(options)};`;
+
+        const iframeScript = document.createElement('script');
+        iframeScript.async = false;
+        iframeScript.src = scriptSrc;
+        iframeScript.setAttribute(dataAttr, 'true');
+        iframeScript.onload = finish;
+        iframeScript.onerror = finish;
+
+        mount.appendChild(configScript);
+        mount.appendChild(iframeScript);
+        window.setTimeout(finish, 4000);
+      })
+  );
+}
+
+function mountHasIframeCreative(mount: HTMLDivElement | null) {
+  if (!mount) return false;
+  return Boolean(mount.querySelector('iframe, img, ins, object, embed, canvas'));
+}
+
+function DirectAdFallback({ size }: { size: DirectFallbackSize }) {
+  if (size === 'rail') {
+    return (
+      <a
+        href={auditSmartLinkUrl}
+        target="_blank"
+        rel="nofollow sponsored noopener noreferrer"
+        className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[24px] border border-emerald-100 bg-[radial-gradient(circle_at_top,_rgba(16,185,129,0.2),_transparent_42%),linear-gradient(180deg,_#f7fffb_0%,_#ecfdf5_55%,_#d1fae5_100%)] p-5 text-left shadow-[0_18px_44px_rgba(15,23,42,0.08)]"
+      >
+        <span className="inline-flex w-fit rounded-full border border-emerald-200 bg-white/90 px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-emerald-700">
+          Partner
+        </span>
+        <div>
+          <p className="text-2xl font-black leading-tight text-slate-900">Open this featured offer</p>
+          <p className="mt-3 text-sm leading-6 text-slate-600">If the banner does not load, this backup link keeps the ad space working.</p>
+        </div>
+        <span className="inline-flex w-fit items-center rounded-full bg-emerald-600 px-4 py-2 text-sm font-black text-white shadow-sm transition hover:bg-emerald-700">
+          Open now
+        </span>
+      </a>
+    );
+  }
+
+  if (size === 'wide') {
+    return (
+      <a
+        href={auditSmartLinkUrl}
+        target="_blank"
+        rel="nofollow sponsored noopener noreferrer"
+        className="absolute inset-0 flex items-center justify-between gap-3 overflow-hidden rounded-[18px] border border-emerald-100 bg-[linear-gradient(90deg,_#f0fdf4_0%,_#ffffff_45%,_#d1fae5_100%)] px-4 text-left shadow-[0_14px_34px_rgba(15,23,42,0.06)]"
+      >
+        <div className="min-w-0">
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-700">Partner</p>
+          <p className="mt-1 truncate text-sm font-black text-slate-900">Open the featured sponsor offer</p>
+        </div>
+        <span className="inline-flex shrink-0 items-center rounded-full bg-emerald-600 px-3 py-2 text-xs font-black text-white">
+          Visit
+        </span>
+      </a>
+    );
+  }
+
+  return (
+    <a
+      href={auditSmartLinkUrl}
+      target="_blank"
+      rel="nofollow sponsored noopener noreferrer"
+      className="absolute inset-0 flex items-center justify-between gap-3 overflow-hidden rounded-[18px] border border-emerald-100 bg-[linear-gradient(90deg,_#f0fdf4_0%,_#ffffff_45%,_#d1fae5_100%)] px-4 text-left shadow-[0_14px_34px_rgba(15,23,42,0.06)]"
+    >
+      <div className="min-w-0">
+        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-700">Partner</p>
+        <p className="mt-1 truncate text-xs font-black text-slate-900">Open sponsored offer</p>
+      </div>
+      <span className="inline-flex shrink-0 items-center rounded-full bg-emerald-600 px-3 py-2 text-[11px] font-black text-white">Open</span>
+    </a>
+  );
 }
 
 export default function SponsoredAdBlock({
@@ -62,9 +148,11 @@ export default function SponsoredAdBlock({
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const inlineBannerRef = React.useRef<HTMLDivElement | null>(null);
   const desktopBannerRef = React.useRef<HTMLDivElement | null>(null);
+  const usesIframeFallback = variant === 'railDirect' || variant === 'sideMiniDirect' || variant === 'directWide';
   const [shouldLoadScripts, setShouldLoadScripts] = React.useState(
     variant === 'compact' || variant === 'sidebar' || variant === 'offer' || eager
   );
+  const [showIframeFallback, setShowIframeFallback] = React.useState(false);
 
   React.useEffect(() => {
     if (variant === 'compact' || variant === 'sidebar' || variant === 'offer' || eager) return;
@@ -88,6 +176,44 @@ export default function SponsoredAdBlock({
     observer.observe(adContainer);
     return () => observer.disconnect();
   }, [eager, variant]);
+
+  React.useEffect(() => {
+    if (!usesIframeFallback || !shouldLoadScripts) {
+      setShowIframeFallback(false);
+      return;
+    }
+
+    const mount = desktopBannerRef.current;
+    if (!mount) return;
+
+    const syncCreativeState = () => {
+      const hasCreative = mountHasIframeCreative(mount);
+      if (hasCreative) {
+        setShowIframeFallback(false);
+      }
+      return hasCreative;
+    };
+
+    if (syncCreativeState()) return;
+
+    const observer = new MutationObserver(() => {
+      if (syncCreativeState()) {
+        observer.disconnect();
+      }
+    });
+    observer.observe(mount, { childList: true, subtree: true });
+
+    const timeoutId = window.setTimeout(() => {
+      if (!syncCreativeState()) {
+        setShowIframeFallback(true);
+      }
+    }, 5000);
+
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timeoutId);
+    };
+  }, [shouldLoadScripts, usesIframeFallback]);
 
   React.useEffect(() => {
     if (variant === 'compact' || variant === 'sidebar' || variant === 'offer' || !shouldLoadScripts) return;
@@ -151,29 +277,18 @@ export default function SponsoredAdBlock({
 
     const desktopBannerMount = desktopBannerRef.current;
     if (desktopBannerMount && !desktopBannerMount.querySelector('script[data-sitescan-inline-banner="true"]')) {
-      const adWindow = window as Window & {
-        atOptions?: {
-          key: string;
-          format: string;
-          height: number;
-          width: number;
-          params: Record<string, string>;
-        };
-      };
-
-      adWindow.atOptions = {
-        key: '559c9217d12903a1579318d7e2fefb6d',
-        format: 'iframe',
-        height: 90,
-        width: 728,
-        params: {},
-      };
-
-      const iframeScript = document.createElement('script');
-      iframeScript.async = true;
-      iframeScript.src = auditDesktopBannerScriptSrc;
-      iframeScript.dataset.sitescanInlineBanner = 'true';
-      desktopBannerMount.appendChild(iframeScript);
+      injectIframeAd(
+        desktopBannerMount,
+        'data-sitescan-inline-banner',
+        {
+          key: '559c9217d12903a1579318d7e2fefb6d',
+          format: 'iframe',
+          height: 90,
+          width: 728,
+          params: {},
+        },
+        auditDesktopBannerScriptSrc
+      );
     }
 
     if (loadSocialBar && !document.querySelector(`script[src="${auditSocialBarScriptSrc}"]`)) {
@@ -246,7 +361,10 @@ export default function SponsoredAdBlock({
   if (variant === 'railDirect') {
     return (
       <div ref={containerRef} className="flex w-full justify-center overflow-hidden">
-        <div ref={desktopBannerRef} className="flex min-h-[600px] w-[160px] items-start justify-center overflow-hidden" />
+        <div className="relative h-[600px] w-[160px] overflow-hidden rounded-[24px]">
+          <div ref={desktopBannerRef} className="flex min-h-[600px] w-[160px] items-start justify-center overflow-hidden" />
+          {showIframeFallback ? <DirectAdFallback size="rail" /> : null}
+        </div>
       </div>
     );
   }
@@ -254,7 +372,10 @@ export default function SponsoredAdBlock({
   if (variant === 'sideMiniDirect') {
     return (
       <div ref={containerRef} className="flex w-full justify-center overflow-hidden">
-        <div ref={desktopBannerRef} className="flex min-h-[50px] w-[320px] items-center justify-center overflow-hidden" />
+        <div className="relative h-[50px] w-[320px] overflow-hidden rounded-[18px]">
+          <div ref={desktopBannerRef} className="flex min-h-[50px] w-[320px] items-center justify-center overflow-hidden" />
+          {showIframeFallback ? <DirectAdFallback size="mini" /> : null}
+        </div>
       </div>
     );
   }
@@ -262,7 +383,10 @@ export default function SponsoredAdBlock({
   if (variant === 'directWide') {
     return (
       <div ref={containerRef} className="flex w-full justify-center overflow-hidden">
-        <div ref={desktopBannerRef} className="flex min-h-[60px] w-full max-w-[468px] items-center justify-center overflow-hidden" />
+        <div className="relative h-[60px] w-full max-w-[468px] overflow-hidden rounded-[18px]">
+          <div ref={desktopBannerRef} className="flex min-h-[60px] w-full max-w-[468px] items-center justify-center overflow-hidden" />
+          {showIframeFallback ? <DirectAdFallback size="wide" /> : null}
+        </div>
       </div>
     );
   }
