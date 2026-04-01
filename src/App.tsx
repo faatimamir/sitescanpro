@@ -840,7 +840,7 @@ export default function App() {
 
         {!siteData && !isAnalyzing && (
           <>
-          <div className="mx-auto flex max-w-[1480px] items-start justify-center gap-6">
+          <div className="mx-auto flex max-w-[1560px] items-start justify-between gap-6 xl:gap-10">
             <div className="min-w-0 w-full max-w-5xl space-y-8">
               <section className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-xl">
               <div className="grid gap-8 lg:grid-cols-[0.92fr_1.08fr] lg:items-center">
@@ -1028,7 +1028,7 @@ export default function App() {
               <SponsoredAdBlock variant="directWide" eager />
             </div>
 
-            <aside className="hidden w-[320px] shrink-0 self-start xl:block">
+            <aside className="hidden w-[320px] shrink-0 self-start xl:ml-6 xl:block 2xl:ml-10">
               <div className="sticky top-24 space-y-4">
                 <SponsoredAdBlock variant="sideMiniDirect" eager />
                 <SponsoredAdBlock variant="railDirect" eager />

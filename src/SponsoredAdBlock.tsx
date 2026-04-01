@@ -360,7 +360,7 @@ export default function SponsoredAdBlock({
 
   if (variant === 'railDirect') {
     return (
-      <div ref={containerRef} className="flex w-full justify-center overflow-hidden">
+      <div ref={containerRef} className="flex w-full justify-end overflow-hidden">
         <div className="relative h-[600px] w-[160px] overflow-hidden rounded-[24px]">
           <div ref={desktopBannerRef} className="flex min-h-[600px] w-[160px] items-start justify-center overflow-hidden" />
           {showIframeFallback ? <DirectAdFallback size="rail" /> : null}

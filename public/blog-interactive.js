@@ -1,4 +1,8 @@
 (function () {
+  const auditSmartLinkUrl = 'https://thrillingdeepcutlery.com/q3x34uxfn?key=6c6838a7163ee008995b2fcf7d2ade5e';
+  const blogBannerWideScriptSrc = 'https://thrillingdeepcutlery.com/6f37b8dd70ce3cda21f9ddc9ee04d4b1/invoke.js';
+  const blogBannerMiniScriptSrc = 'https://thrillingdeepcutlery.com/e168e6a17a394ee80aaa171c811b55ad/invoke.js';
+
   function slugify(value) {
     return value
       .toLowerCase()
@@ -13,6 +17,94 @@
     if (className) element.className = className;
     if (typeof textContent === 'string') element.textContent = textContent;
     return element;
+  }
+
+  function hasBannerCreative(slot) {
+    return Boolean(slot.querySelector('iframe, img, ins, object, embed, canvas'));
+  }
+
+  function injectTopBannerAd(slot, fallback) {
+    if (!slot || slot.querySelector('script[data-sitescan-blog-banner="true"]')) return;
+
+    const isCompact = window.matchMedia('(max-width: 640px)').matches;
+    const options = isCompact
+      ? {
+          key: 'e168e6a17a394ee80aaa171c811b55ad',
+          format: 'iframe',
+          height: 50,
+          width: 320,
+          params: {},
+        }
+      : {
+          key: '6f37b8dd70ce3cda21f9ddc9ee04d4b1',
+          format: 'iframe',
+          height: 60,
+          width: 468,
+          params: {},
+        };
+
+    const configScript = document.createElement('script');
+    configScript.text = 'atOptions = ' + JSON.stringify(options) + ';';
+
+    const bannerScript = document.createElement('script');
+    bannerScript.async = false;
+    bannerScript.src = isCompact ? blogBannerMiniScriptSrc : blogBannerWideScriptSrc;
+    bannerScript.dataset.sitescanBlogBanner = 'true';
+
+    const revealFallback = function () {
+      if (!hasBannerCreative(slot)) {
+        fallback.hidden = false;
+      }
+    };
+
+    const observer = new MutationObserver(function () {
+      if (hasBannerCreative(slot)) {
+        fallback.hidden = true;
+        observer.disconnect();
+      }
+    });
+    observer.observe(slot, { childList: true, subtree: true });
+
+    bannerScript.addEventListener('load', revealFallback);
+    bannerScript.addEventListener('error', revealFallback);
+
+    slot.appendChild(configScript);
+    slot.appendChild(bannerScript);
+
+    window.setTimeout(function () {
+      revealFallback();
+      observer.disconnect();
+    }, 5000);
+  }
+
+  function buildTopBannerAd() {
+    const wrapper = createElement('section', 'blog-banner-ad');
+    const label = createElement('p', 'blog-banner-label', 'Sponsored');
+    const shell = createElement('div', 'blog-banner-shell');
+    const slot = createElement('div', 'blog-banner-slot');
+    const fallback = createElement('a', 'blog-banner-fallback');
+    const fallbackCopy = createElement('div', 'blog-banner-fallback-copy');
+    const fallbackEyebrow = createElement('span', 'blog-banner-fallback-eyebrow', 'Partner');
+    const fallbackTitle = createElement('span', 'blog-banner-fallback-title', 'Open this featured sponsor offer');
+    const fallbackAction = createElement('span', 'blog-banner-fallback-action', 'Visit');
+
+    fallback.href = auditSmartLinkUrl;
+    fallback.target = '_blank';
+    fallback.rel = 'nofollow sponsored noopener noreferrer';
+    fallback.hidden = true;
+
+    fallbackCopy.appendChild(fallbackEyebrow);
+    fallbackCopy.appendChild(fallbackTitle);
+    fallback.appendChild(fallbackCopy);
+    fallback.appendChild(fallbackAction);
+
+    shell.appendChild(slot);
+    shell.appendChild(fallback);
+    wrapper.appendChild(label);
+    wrapper.appendChild(shell);
+
+    injectTopBannerAd(slot, fallback);
+    return wrapper;
   }
 
   function ensureHeadingIds(headings) {
@@ -187,6 +279,15 @@
     introParagraph.insertAdjacentElement('afterend', card);
   }
 
+  function addTopBannerAd(article) {
+    if (article.querySelector('.blog-banner-ad')) return;
+
+    const anchor = article.querySelector('h1 + p') || article.querySelector('h1');
+    if (!anchor) return;
+
+    anchor.insertAdjacentElement('afterend', buildTopBannerAd());
+  }
+
   function addProgressBar(article) {
     const shell = createElement('div', 'article-progress');
     const bar = createElement('div', 'article-progress-bar');
@@ -242,6 +343,7 @@
 
     ensureHeadingIds(headings);
     addQuickTakeaways(article, headings);
+    addTopBannerAd(article);
     addProgressBar(article);
 
     if (!main.querySelector('.article-layout')) {
