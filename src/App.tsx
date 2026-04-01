@@ -645,7 +645,7 @@ export default function App() {
             <span className="font-bold text-xl tracking-tight">SiteScan<span className="text-emerald-600">Pro</span></span>
           </div>
           <div className="flex flex-1 items-center justify-end pl-4 xl:pl-8">
-            <div className="hidden xl:flex w-[468px] justify-end xl:mr-[-10px] 2xl:mr-[-18px]">
+            <div className="hidden xl:flex w-[468px] justify-end">
               <SponsoredAdBlock variant="directWide" eager />
             </div>
             <div className="text-xs font-bold text-gray-400 uppercase tracking-widest bg-gray-100 px-3 py-1 rounded-full xl:hidden">
