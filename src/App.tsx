@@ -839,6 +839,7 @@ export default function App() {
         )}
 
         {!siteData && !isAnalyzing && (
+          <>
           <div className="mx-auto flex max-w-[1480px] items-start justify-center gap-6">
             <div className="min-w-0 w-full max-w-5xl space-y-8">
               <section className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-xl">
@@ -1035,6 +1036,14 @@ export default function App() {
               </div>
             </aside>
           </div>
+          <div className="mx-auto mt-8 max-w-5xl">
+            <div className="rounded-3xl border border-gray-100 bg-white px-6 py-8 shadow-xl">
+              <div className="flex justify-center">
+                <SponsoredAdBlock variant="directWide" eager />
+              </div>
+            </div>
+          </div>
+          </>
         )}
         </div>
       </main>
