@@ -29,6 +29,7 @@
     if (!slot || slot.querySelector('script[' + dataAttr + '="true"]')) return;
 
     const revealFallback = function () {
+      if (!fallback) return;
       if (!hasBannerCreative(slot)) {
         fallback.hidden = false;
       }
@@ -36,7 +37,9 @@
 
     const observer = new MutationObserver(function () {
       if (hasBannerCreative(slot)) {
-        fallback.hidden = true;
+        if (fallback) {
+          fallback.hidden = true;
+        }
         observer.disconnect();
       }
     });
@@ -97,7 +100,7 @@
   }
 
   function injectRailAd(slot, fallback) {
-    if (!window.matchMedia('(min-width: 1600px)').matches) return;
+    if (!window.matchMedia('(min-width: 1400px)').matches) return;
 
     injectIframeAd(
       slot,
@@ -189,25 +192,23 @@
     const wrapper = createElement('aside', 'blog-floating-rail');
     const shell = createElement('div', 'blog-floating-rail-shell');
     const slot = createElement('div', 'blog-floating-rail-slot');
-    const fallback = createElement('a', 'blog-floating-rail-fallback');
-    const eyebrow = createElement('span', 'blog-floating-rail-eyebrow', 'Partner');
-    const title = createElement('span', 'blog-floating-rail-title', 'Open this featured sponsor offer');
-    const action = createElement('span', 'blog-floating-rail-action', 'Visit');
-
-    fallback.href = auditSmartLinkUrl;
-    fallback.target = '_blank';
-    fallback.rel = 'nofollow sponsored noopener noreferrer';
-    fallback.hidden = true;
-
-    fallback.appendChild(eyebrow);
-    fallback.appendChild(title);
-    fallback.appendChild(action);
 
     shell.appendChild(slot);
-    shell.appendChild(fallback);
     wrapper.appendChild(shell);
 
-    injectRailAd(slot, fallback);
+    injectIframeAd(
+      slot,
+      null,
+      {
+        key: '93efc7fa82794860391fa1c4704ee285',
+        format: 'iframe',
+        height: 600,
+        width: 160,
+        params: {},
+      },
+      blogRailScriptSrc,
+      'data-sitescan-blog-rail'
+    );
     return wrapper;
   }
 
@@ -392,17 +393,8 @@
     anchor.insertAdjacentElement('afterend', buildTopBannerAd());
   }
 
-  function addTopStripAd(main) {
-    if (main.querySelector('.blog-top-strip-ad')) return;
-
-    const firstCard = main.querySelector('article.prose, .article-layout');
-    if (!firstCard) return;
-
-    main.insertBefore(buildTopStripAd(), firstCard);
-  }
-
   function addFloatingRailAd() {
-    if (!window.matchMedia('(min-width: 1600px)').matches) return;
+    if (!window.matchMedia('(min-width: 1400px)').matches) return;
     if (document.querySelector('.blog-floating-rail')) return;
 
     document.body.appendChild(buildFloatingRailAd());
@@ -462,7 +454,6 @@
     if (!headings.length) return;
 
     ensureHeadingIds(headings);
-    addTopStripAd(main);
     addQuickTakeaways(article, headings);
     addTopBannerAd(article);
     addFloatingRailAd();

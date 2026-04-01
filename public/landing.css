@@ -861,7 +861,7 @@ a {
   }
 }
 
-@media (max-width: 1599px) {
+@media (max-width: 1399px) {
   .blog-floating-rail {
     display: none;
   }
