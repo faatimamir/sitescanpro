@@ -652,15 +652,6 @@ export default function App() {
 
       <main className="px-4 py-12">
         <div className="mx-auto flex max-w-[1480px] items-start justify-center gap-6">
-          <aside className="sticky top-24 hidden w-56 shrink-0 xl:block">
-            <SponsoredAdBlock
-              variant="sidebar"
-              title="Tools site owners keep handy"
-              description="A sponsored pick placed beside the audit flow so the main report stays centered."
-              ctaLabel="Open offer"
-            />
-          </aside>
-
           <div className="min-w-0 w-full max-w-5xl">
         <div className="text-center mb-12">
           <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-4xl md:text-6xl font-bold mb-6 tracking-tight">
@@ -1041,14 +1032,13 @@ export default function App() {
         )}
           </div>
 
-          <aside className="sticky top-24 hidden w-56 shrink-0 xl:block">
-            <SponsoredAdBlock
-              variant="sidebar"
-              title="Sponsored offer for website teams"
-              description="A second side placement for desktop visitors who want to explore a partner offer."
-              ctaLabel="View offer"
-            />
-          </aside>
+          {!siteData && !isAnalyzing && (
+            <aside className="hidden w-[300px] shrink-0 self-start pt-20 xl:block">
+              <div className="sticky top-32 overflow-hidden rounded-[2rem] border border-gray-100 bg-white p-4 shadow-xl">
+                <SponsoredAdBlock variant="direct" eager />
+              </div>
+            </aside>
+          )}
         </div>
       </main>
 
