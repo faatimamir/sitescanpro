@@ -637,14 +637,14 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#1A1A1A] font-sans selection:bg-emerald-100 selection:text-emerald-900">
       <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+        <div className="mx-auto flex h-16 max-w-[1680px] items-center justify-between px-4 xl:px-6 2xl:px-8">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center">
               <ShieldCheck className="text-white w-5 h-5" />
             </div>
             <span className="font-bold text-xl tracking-tight">SiteScan<span className="text-emerald-600">Pro</span></span>
           </div>
-          <div className="flex items-center justify-end">
+          <div className="flex items-center justify-end xl:translate-x-4 2xl:translate-x-6">
             <div className="hidden xl:block">
               <SponsoredAdBlock variant="sideMiniDirect" eager />
             </div>
