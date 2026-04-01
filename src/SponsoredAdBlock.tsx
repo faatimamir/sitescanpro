@@ -245,24 +245,24 @@ export default function SponsoredAdBlock({
 
   if (variant === 'railDirect') {
     return (
-      <div ref={containerRef} className="overflow-hidden rounded-[1.75rem] border border-gray-100 bg-white p-3 shadow-lg">
-        <div ref={desktopBannerRef} className="flex min-h-[600px] w-full items-start justify-center overflow-hidden rounded-[1.25rem] bg-gray-50" />
+      <div ref={containerRef} className="flex w-full justify-center overflow-hidden">
+        <div ref={desktopBannerRef} className="flex min-h-[600px] w-[160px] items-start justify-center overflow-hidden" />
       </div>
     );
   }
 
   if (variant === 'sideMiniDirect') {
     return (
-      <div ref={containerRef} className="overflow-hidden rounded-[1.5rem] border border-gray-100 bg-white p-2 shadow-lg">
-        <div ref={desktopBannerRef} className="flex min-h-[50px] w-full items-center justify-center overflow-hidden rounded-[1rem] bg-gray-50" />
+      <div ref={containerRef} className="flex w-full justify-center overflow-hidden">
+        <div ref={desktopBannerRef} className="flex min-h-[50px] w-[320px] items-center justify-center overflow-hidden" />
       </div>
     );
   }
 
   if (variant === 'directWide') {
     return (
-      <div ref={containerRef} className="rounded-[2rem] border border-gray-100 bg-white p-3 shadow-xl">
-        <div ref={desktopBannerRef} className="flex min-h-[60px] w-full items-center justify-center overflow-hidden rounded-[1.5rem] bg-gray-50" />
+      <div ref={containerRef} className="flex w-full justify-center overflow-hidden">
+        <div ref={desktopBannerRef} className="flex min-h-[60px] w-full max-w-[468px] items-center justify-center overflow-hidden" />
       </div>
     );
   }

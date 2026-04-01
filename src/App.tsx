@@ -1022,10 +1022,10 @@ export default function App() {
               <SponsoredAdBlock variant="directWide" eager />
             </div>
 
-            <aside className="hidden w-[336px] shrink-0 self-start pt-6 xl:block">
-              <div className="sticky top-28 space-y-3">
-                <SponsoredAdBlock variant="railDirect" eager />
+            <aside className="hidden w-[320px] shrink-0 self-start xl:block">
+              <div className="sticky top-24 space-y-4">
                 <SponsoredAdBlock variant="sideMiniDirect" eager />
+                <SponsoredAdBlock variant="railDirect" eager />
                 <SponsoredAdBlock variant="sideMiniDirect" eager />
               </div>
             </aside>
