@@ -6,7 +6,7 @@ const auditSocialBarScriptSrc = 'https://pl28932835.effectivegatecpm.com/03/26/6
 const auditDesktopBannerScriptSrc = 'https://www.highperformanceformat.com/559c9217d12903a1579318d7e2fefb6d/invoke.js';
 const auditSmartLinkUrl = 'https://www.effectivegatecpm.com/pe3a2qjm?key=2296f9acc5ba63d04f5d7b61cf79bf76';
 
-type SponsoredAdVariant = 'full' | 'compact' | 'direct';
+type SponsoredAdVariant = 'full' | 'compact' | 'direct' | 'sidebar';
 
 type Props = {
   description?: string;
@@ -30,10 +30,10 @@ export default function SponsoredAdBlock({
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const inlineBannerRef = React.useRef<HTMLDivElement | null>(null);
   const desktopBannerRef = React.useRef<HTMLDivElement | null>(null);
-  const [shouldLoadScripts, setShouldLoadScripts] = React.useState(variant === 'compact' || eager);
+  const [shouldLoadScripts, setShouldLoadScripts] = React.useState((variant === 'compact' || variant === 'sidebar') || eager);
 
   React.useEffect(() => {
-    if (variant === 'compact' || eager) return;
+    if (variant === 'compact' || variant === 'sidebar' || eager) return;
 
     const adContainer = containerRef.current;
     if (!adContainer || typeof IntersectionObserver === 'undefined') {
@@ -56,7 +56,7 @@ export default function SponsoredAdBlock({
   }, [eager, variant]);
 
   React.useEffect(() => {
-    if (variant === 'compact' || !shouldLoadScripts) return;
+    if (variant === 'compact' || variant === 'sidebar' || !shouldLoadScripts) return;
 
     const inlineBannerMount = inlineBannerRef.current;
     if (inlineBannerMount && !inlineBannerMount.querySelector(`script[src="${auditBannerScriptSrc}"]`)) {
@@ -122,6 +122,24 @@ export default function SponsoredAdBlock({
             </a>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (variant === 'sidebar') {
+    return (
+      <div className="rounded-[2rem] border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-white p-5 shadow-sm">
+        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-700">Sponsored</p>
+        {title ? <h3 className="mt-3 text-lg font-bold leading-tight text-gray-900">{title}</h3> : null}
+        {description ? <p className="mt-3 text-sm leading-6 text-gray-600">{description}</p> : null}
+        <a
+          href={auditSmartLinkUrl}
+          target="_blank"
+          rel="nofollow sponsored noopener noreferrer"
+          className="mt-5 inline-flex w-full items-center justify-center rounded-full border border-emerald-200 bg-white px-4 py-3 text-sm font-bold text-emerald-700 transition hover:border-emerald-300 hover:bg-emerald-100"
+        >
+          {ctaLabel}
+        </a>
       </div>
     );
   }

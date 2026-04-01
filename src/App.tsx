@@ -650,7 +650,18 @@ export default function App() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 py-12">
+      <main className="px-4 py-12">
+        <div className="mx-auto flex max-w-[1480px] items-start justify-center gap-6">
+          <aside className="sticky top-24 hidden w-56 shrink-0 xl:block">
+            <SponsoredAdBlock
+              variant="sidebar"
+              title="Tools site owners keep handy"
+              description="A sponsored pick placed beside the audit flow so the main report stays centered."
+              ctaLabel="Open offer"
+            />
+          </aside>
+
+          <div className="min-w-0 w-full max-w-5xl">
         <div className="text-center mb-12">
           <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-4xl md:text-6xl font-bold mb-6 tracking-tight">
             Free Website Audit Tool <br />
@@ -1028,6 +1039,17 @@ export default function App() {
             />
           </div>
         )}
+          </div>
+
+          <aside className="sticky top-24 hidden w-56 shrink-0 xl:block">
+            <SponsoredAdBlock
+              variant="sidebar"
+              title="Sponsored offer for website teams"
+              description="A second side placement for desktop visitors who want to explore a partner offer."
+              ctaLabel="View offer"
+            />
+          </aside>
+        </div>
       </main>
 
       <footer className="bg-white border-t border-gray-200 py-12 mt-20">
