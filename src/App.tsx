@@ -731,67 +731,76 @@ export default function App() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className="max-w-4xl mx-auto rounded-3xl border border-gray-100 bg-white p-8 shadow-2xl"
+              className="mx-auto max-w-4xl space-y-6"
             >
-              <div className="grid gap-8 lg:grid-cols-[1.25fr_0.95fr] lg:items-center">
-                <div className="text-center lg:text-left">
-                  <div className="mb-6 relative inline-block">
-                    <div className="w-20 h-20 border-4 border-emerald-100 border-t-emerald-600 rounded-full animate-spin" />
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <Zap className="text-emerald-600 w-8 h-8" />
+              <div className="rounded-3xl border border-gray-100 bg-white p-8 shadow-2xl">
+                <div className="grid gap-8 lg:grid-cols-[1.25fr_0.95fr] lg:items-center">
+                  <div className="text-center lg:text-left">
+                    <div className="mb-6 relative inline-block">
+                      <div className="w-20 h-20 border-4 border-emerald-100 border-t-emerald-600 rounded-full animate-spin" />
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <Zap className="text-emerald-600 w-8 h-8" />
+                      </div>
                     </div>
-                  </div>
-                  <p className="text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">While we scan</p>
-                  <h3 className="mt-3 text-2xl font-bold text-gray-900">{status}</h3>
-                  <div className="mt-5 w-full bg-gray-100 h-2 rounded-full overflow-hidden">
-                    <motion.div className="bg-emerald-600 h-full" initial={{ width: 0 }} animate={{ width: `${progress}%` }} />
-                  </div>
-                  <p className="mt-4 text-sm text-gray-500">We are checking crawlability, metadata, visibility signals, links, and technical details.</p>
-                </div>
-
-                <div className="rounded-[2rem] border border-emerald-100 bg-emerald-50/60 p-6">
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-white text-emerald-600 shadow-sm">
-                      <Search className="h-5 w-5" />
+                    <p className="text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">While we scan</p>
+                    <h3 className="mt-3 text-2xl font-bold text-gray-900">{status}</h3>
+                    <div className="mt-5 w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+                      <motion.div className="bg-emerald-600 h-full" initial={{ width: 0 }} animate={{ width: `${progress}%` }} />
                     </div>
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">Visibility Tip</p>
-                      <h4 className="mt-2 text-xl font-bold text-gray-900">{currentScanTip.title}</h4>
-                      <p className="mt-3 text-sm leading-7 text-gray-600">{currentScanTip.description}</p>
-                    </div>
+                    <p className="mt-4 text-sm text-gray-500">We are checking crawlability, metadata, visibility signals, links, and technical details.</p>
                   </div>
 
-                  <div className="mt-6 flex flex-wrap gap-3">
-                    <a
-                      href={currentScanTip.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700"
-                    >
-                      {currentScanTip.cta}
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
-                    <a
-                      href="/resources/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
-                    >
-                      More resources
-                      <ArrowRight className="h-4 w-4" />
-                    </a>
-                  </div>
+                  <div className="rounded-[2rem] border border-emerald-100 bg-emerald-50/60 p-6">
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-white text-emerald-600 shadow-sm">
+                        <Search className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">Visibility Tip</p>
+                        <h4 className="mt-2 text-xl font-bold text-gray-900">{currentScanTip.title}</h4>
+                        <p className="mt-3 text-sm leading-7 text-gray-600">{currentScanTip.description}</p>
+                      </div>
+                    </div>
 
-                  <div className="mt-5 flex items-center gap-2">
-                    {scanWaitTips.map((tip, index) => (
-                      <span
-                        key={tip.href}
-                        className={index === waitTipIndex ? 'h-2.5 w-6 rounded-full bg-emerald-600' : 'h-2.5 w-2.5 rounded-full bg-emerald-200'}
-                      />
-                    ))}
+                    <div className="mt-6 flex flex-wrap gap-3">
+                      <a
+                        href={currentScanTip.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700"
+                      >
+                        {currentScanTip.cta}
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                      <a
+                        href="/resources/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
+                      >
+                        More resources
+                        <ArrowRight className="h-4 w-4" />
+                      </a>
+                    </div>
+
+                    <div className="mt-5 flex items-center gap-2">
+                      {scanWaitTips.map((tip, index) => (
+                        <span
+                          key={tip.href}
+                          className={index === waitTipIndex ? 'h-2.5 w-6 rounded-full bg-emerald-600' : 'h-2.5 w-2.5 rounded-full bg-emerald-200'}
+                        />
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
+
+              <SponsoredAdBlock
+                variant="compact"
+                title="A sponsored offer while your audit runs"
+                description="This opens in a new tab, so the scan can keep running here."
+                ctaLabel="View sponsored offer"
+              />
             </motion.div>
           )}
         </AnimatePresence>
