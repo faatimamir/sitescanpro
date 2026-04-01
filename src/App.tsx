@@ -637,16 +637,16 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#1A1A1A] font-sans selection:bg-emerald-100 selection:text-emerald-900">
       <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-200">
-        <div className="mx-auto flex h-16 max-w-[1680px] items-center justify-between px-4 xl:px-6 2xl:px-8">
+        <div className="mx-auto flex h-16 w-full max-w-none items-center justify-between px-4 xl:px-6 2xl:px-8">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center">
               <ShieldCheck className="text-white w-5 h-5" />
             </div>
             <span className="font-bold text-xl tracking-tight">SiteScan<span className="text-emerald-600">Pro</span></span>
           </div>
-          <div className="flex items-center justify-end xl:translate-x-4 2xl:translate-x-6">
-            <div className="hidden xl:block">
-              <SponsoredAdBlock variant="sideMiniDirect" eager />
+          <div className="flex flex-1 items-center justify-end pl-4 xl:pl-8">
+            <div className="hidden xl:flex w-[468px] justify-end xl:mr-[-10px] 2xl:mr-[-18px]">
+              <SponsoredAdBlock variant="directWide" eager />
             </div>
             <div className="text-xs font-bold text-gray-400 uppercase tracking-widest bg-gray-100 px-3 py-1 rounded-full xl:hidden">
               Free Audit Tool
@@ -840,7 +840,7 @@ export default function App() {
 
         {!siteData && !isAnalyzing && (
           <>
-          <div className="mx-auto flex max-w-[1560px] items-start justify-between gap-6 xl:gap-10">
+          <div className="mx-auto flex max-w-[1680px] items-start justify-between gap-6 xl:gap-12">
             <div className="min-w-0 w-full max-w-5xl space-y-8">
               <section className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-xl">
               <div className="grid gap-8 lg:grid-cols-[0.92fr_1.08fr] lg:items-center">
@@ -956,7 +956,9 @@ export default function App() {
               </div>
               </section>
 
-              <SponsoredAdBlock variant="directWide" eager />
+              <div className="flex justify-center lg:justify-end">
+                <SponsoredAdBlock variant="sideMiniDirect" eager />
+              </div>
 
               <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
               <div className="max-w-3xl">
@@ -1025,14 +1027,14 @@ export default function App() {
               </div>
               </section>
 
-              <SponsoredAdBlock variant="directWide" eager />
+              <div className="flex justify-center lg:justify-end">
+                <SponsoredAdBlock variant="sideMiniDirect" eager />
+              </div>
             </div>
 
-            <aside className="hidden w-[320px] shrink-0 self-start xl:ml-6 xl:block 2xl:ml-10">
-              <div className="sticky top-24 space-y-4">
-                <SponsoredAdBlock variant="sideMiniDirect" eager />
+            <aside className="hidden w-[320px] shrink-0 self-start xl:ml-10 xl:block xl:translate-x-4 2xl:ml-14 2xl:translate-x-8">
+              <div className="sticky top-24">
                 <SponsoredAdBlock variant="railDirect" eager />
-                <SponsoredAdBlock variant="sideMiniDirect" eager />
               </div>
             </aside>
           </div>

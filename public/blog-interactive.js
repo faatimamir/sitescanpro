@@ -282,7 +282,7 @@
   function addTopBannerAd(article) {
     if (article.querySelector('.blog-banner-ad')) return;
 
-    const anchor = article.querySelector('h1 + p') || article.querySelector('h1');
+    const anchor = article.querySelector('h1');
     if (!anchor) return;
 
     anchor.insertAdjacentElement('afterend', buildTopBannerAd());
