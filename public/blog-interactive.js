@@ -2,6 +2,8 @@
   const auditSmartLinkUrl = 'https://thrillingdeepcutlery.com/q3x34uxfn?key=6c6838a7163ee008995b2fcf7d2ade5e';
   const blogBannerWideScriptSrc = 'https://thrillingdeepcutlery.com/6f37b8dd70ce3cda21f9ddc9ee04d4b1/invoke.js';
   const blogBannerMiniScriptSrc = 'https://thrillingdeepcutlery.com/e168e6a17a394ee80aaa171c811b55ad/invoke.js';
+  const blogRailScriptSrc = 'https://thrillingdeepcutlery.com/93efc7fa82794860391fa1c4704ee285/invoke.js';
+  let iframeAdQueue = Promise.resolve();
 
   function slugify(value) {
     return value
@@ -23,9 +25,57 @@
     return Boolean(slot.querySelector('iframe, img, ins, object, embed, canvas'));
   }
 
-  function injectTopBannerAd(slot, fallback) {
-    if (!slot || slot.querySelector('script[data-sitescan-blog-banner="true"]')) return;
+  function injectIframeAd(slot, fallback, options, scriptSrc, dataAttr) {
+    if (!slot || slot.querySelector('script[' + dataAttr + '="true"]')) return;
 
+    const revealFallback = function () {
+      if (!hasBannerCreative(slot)) {
+        fallback.hidden = false;
+      }
+    };
+
+    const observer = new MutationObserver(function () {
+      if (hasBannerCreative(slot)) {
+        fallback.hidden = true;
+        observer.disconnect();
+      }
+    });
+    observer.observe(slot, { childList: true, subtree: true });
+
+    iframeAdQueue = iframeAdQueue.then(function () {
+      return new Promise(function (resolve) {
+        if (!slot.isConnected) {
+          observer.disconnect();
+          resolve();
+          return;
+        }
+
+        const configScript = document.createElement('script');
+        configScript.text = 'atOptions = ' + JSON.stringify(options) + ';';
+
+        const bannerScript = document.createElement('script');
+        bannerScript.async = false;
+        bannerScript.src = scriptSrc;
+        bannerScript.setAttribute(dataAttr, 'true');
+
+        const finish = function () {
+          revealFallback();
+          observer.disconnect();
+          resolve();
+        };
+
+        bannerScript.addEventListener('load', finish, { once: true });
+        bannerScript.addEventListener('error', finish, { once: true });
+
+        slot.appendChild(configScript);
+        slot.appendChild(bannerScript);
+
+        window.setTimeout(finish, 5000);
+      });
+    });
+  }
+
+  function injectTopBannerAd(slot, fallback) {
     const isCompact = window.matchMedia('(max-width: 640px)').matches;
     const options = isCompact
       ? {
@@ -43,38 +93,25 @@
           params: {},
         };
 
-    const configScript = document.createElement('script');
-    configScript.text = 'atOptions = ' + JSON.stringify(options) + ';';
+    injectIframeAd(slot, fallback, options, isCompact ? blogBannerMiniScriptSrc : blogBannerWideScriptSrc, 'data-sitescan-blog-banner');
+  }
 
-    const bannerScript = document.createElement('script');
-    bannerScript.async = false;
-    bannerScript.src = isCompact ? blogBannerMiniScriptSrc : blogBannerWideScriptSrc;
-    bannerScript.dataset.sitescanBlogBanner = 'true';
+  function injectRailAd(slot, fallback) {
+    if (!window.matchMedia('(min-width: 1600px)').matches) return;
 
-    const revealFallback = function () {
-      if (!hasBannerCreative(slot)) {
-        fallback.hidden = false;
-      }
-    };
-
-    const observer = new MutationObserver(function () {
-      if (hasBannerCreative(slot)) {
-        fallback.hidden = true;
-        observer.disconnect();
-      }
-    });
-    observer.observe(slot, { childList: true, subtree: true });
-
-    bannerScript.addEventListener('load', revealFallback);
-    bannerScript.addEventListener('error', revealFallback);
-
-    slot.appendChild(configScript);
-    slot.appendChild(bannerScript);
-
-    window.setTimeout(function () {
-      revealFallback();
-      observer.disconnect();
-    }, 5000);
+    injectIframeAd(
+      slot,
+      fallback,
+      {
+        key: '93efc7fa82794860391fa1c4704ee285',
+        format: 'iframe',
+        height: 600,
+        width: 160,
+        params: {},
+      },
+      blogRailScriptSrc,
+      'data-sitescan-blog-rail'
+    );
   }
 
   function buildTopBannerAd() {
@@ -104,6 +141,32 @@
     wrapper.appendChild(shell);
 
     injectTopBannerAd(slot, fallback);
+    return wrapper;
+  }
+
+  function buildFloatingRailAd() {
+    const wrapper = createElement('aside', 'blog-floating-rail');
+    const shell = createElement('div', 'blog-floating-rail-shell');
+    const slot = createElement('div', 'blog-floating-rail-slot');
+    const fallback = createElement('a', 'blog-floating-rail-fallback');
+    const eyebrow = createElement('span', 'blog-floating-rail-eyebrow', 'Partner');
+    const title = createElement('span', 'blog-floating-rail-title', 'Open this featured sponsor offer');
+    const action = createElement('span', 'blog-floating-rail-action', 'Visit');
+
+    fallback.href = auditSmartLinkUrl;
+    fallback.target = '_blank';
+    fallback.rel = 'nofollow sponsored noopener noreferrer';
+    fallback.hidden = true;
+
+    fallback.appendChild(eyebrow);
+    fallback.appendChild(title);
+    fallback.appendChild(action);
+
+    shell.appendChild(slot);
+    shell.appendChild(fallback);
+    wrapper.appendChild(shell);
+
+    injectRailAd(slot, fallback);
     return wrapper;
   }
 
@@ -288,6 +351,13 @@
     anchor.insertAdjacentElement('afterend', buildTopBannerAd());
   }
 
+  function addFloatingRailAd() {
+    if (!window.matchMedia('(min-width: 1600px)').matches) return;
+    if (document.querySelector('.blog-floating-rail')) return;
+
+    document.body.appendChild(buildFloatingRailAd());
+  }
+
   function addProgressBar(article) {
     const shell = createElement('div', 'article-progress');
     const bar = createElement('div', 'article-progress-bar');
@@ -344,6 +414,7 @@
     ensureHeadingIds(headings);
     addQuickTakeaways(article, headings);
     addTopBannerAd(article);
+    addFloatingRailAd();
     addProgressBar(article);
 
     if (!main.querySelector('.article-layout')) {
