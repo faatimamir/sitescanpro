@@ -155,6 +155,11 @@ const resourcePages = [
     description: 'A content strategy guide for finding rising topics early and turning trends into useful landing pages or blog posts.',
   },
   {
+    title: 'Learn to Monetize Any Website (or No Website) With Smartlinks',
+    href: '/resources/earn-without-website-smartlinks/',
+    description: 'A Medium-style guide to earning with smartlinks, including how to share sponsored links in social bios without a website.',
+  },
+  {
     title: 'How to Get Your Website Seen on Google in 2026',
     href: '/resources/how-to-get-seen-on-google-2026/',
     description: 'A March 18, 2026 guide based on official Google Search Central advice for indexing, internal links, Search Console, and AI search visibility.',
