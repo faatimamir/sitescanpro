@@ -53,6 +53,11 @@
   ],
   "redirects": [
     {
+      "source": "/resources/earn-without-website-smartlinks/",
+      "destination": "/resources/smartlinks-without-website/",
+      "permanent": true
+    },
+    {
       "source": "/index.html",
       "destination": "/",
       "permanent": true
