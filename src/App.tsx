@@ -655,22 +655,28 @@ export default function App() {
         </div>
       </header>
 
-      <main className="px-4 py-8 md:py-10">
+      <main className={isAnalyzing ? 'px-4 py-6 md:py-8' : 'px-4 py-8 md:py-10'}>
         <div className="mx-auto max-w-5xl">
         <div className="text-center mb-8 md:mb-10">
-          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-3xl md:text-5xl font-bold mb-4 tracking-tight">
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={`${isAnalyzing ? 'text-2xl md:text-3xl mb-3' : 'text-3xl md:text-5xl mb-4'} font-bold tracking-tight`}
+          >
             Free Website Audit Tool <br />
             <span className="text-emerald-600">Technical SEO Audit &amp; Website Health Checker</span>
           </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-gray-500 text-base md:text-lg max-w-2xl mx-auto mb-6 md:mb-8"
-          >
-            Scan any public URL for technical SEO issues, broken links, crawlability gaps, Google indexing signals, schema markup, and page speed in plain
-            English. It is built for smaller sites, lean teams, and people who need clear next steps instead of bulky audit exports.
-          </motion.p>
+          {!isAnalyzing && (
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="text-gray-500 text-base md:text-lg max-w-2xl mx-auto mb-6 md:mb-8"
+            >
+              Scan any public URL for technical SEO issues, broken links, crawlability gaps, Google indexing signals, schema markup, and page speed in plain
+              English. It is built for smaller sites, lean teams, and people who need clear next steps instead of bulky audit exports.
+            </motion.p>
+          )}
 
           <motion.form
             initial={{ opacity: 0, scale: 0.95 }}
@@ -737,63 +743,65 @@ export default function App() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className="mx-auto max-w-3xl space-y-6"
+              className="mx-auto max-w-3xl space-y-4"
             >
-              <div className="rounded-3xl border border-gray-100 bg-white p-8 shadow-2xl">
-                <div className="grid gap-8 lg:grid-cols-[1.25fr_0.95fr] lg:items-center">
+              <div className="rounded-3xl border border-gray-100 bg-white p-6 shadow-2xl">
+                <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
                   <div className="text-center lg:text-left">
-                    <div className="mb-6 relative inline-block">
-                      <div className="w-20 h-20 border-4 border-emerald-100 border-t-emerald-600 rounded-full animate-spin" />
+                    <div className="mb-4 relative inline-block">
+                      <div className="w-16 h-16 border-4 border-emerald-100 border-t-emerald-600 rounded-full animate-spin" />
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <Zap className="text-emerald-600 w-8 h-8" />
+                        <Zap className="text-emerald-600 w-6 h-6" />
                       </div>
                     </div>
                     <p className="text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">While we scan</p>
-                    <h3 className="mt-3 text-2xl font-bold text-gray-900">{status}</h3>
-                    <div className="mt-5 w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+                    <h3 className="mt-2 text-xl font-bold text-gray-900">{status}</h3>
+                    <div className="mt-3 w-full bg-gray-100 h-1.5 rounded-full overflow-hidden">
                       <motion.div className="bg-emerald-600 h-full" initial={{ width: 0 }} animate={{ width: `${progress}%` }} />
                     </div>
-                    <p className="mt-4 text-sm text-gray-500">We are checking crawlability, metadata, visibility signals, links, and technical details.</p>
+                    <p className="mt-2 text-xs md:text-sm text-gray-500">
+                      We are checking crawlability, metadata, visibility signals, links, and technical details.
+                    </p>
                   </div>
 
-                  <div className="rounded-[2rem] border border-emerald-100 bg-emerald-50/60 p-6">
+                  <div className="rounded-[2rem] border border-emerald-100 bg-emerald-50/60 p-5">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-white text-emerald-600 shadow-sm">
-                        <Search className="h-5 w-5" />
+                      <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl bg-white text-emerald-600 shadow-sm">
+                        <Search className="h-4 w-4" />
                       </div>
                       <div>
                         <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">Visibility Tip</p>
-                        <h4 className="mt-2 text-xl font-bold text-gray-900">{currentScanTip.title}</h4>
-                        <p className="mt-3 text-sm leading-7 text-gray-600">{currentScanTip.description}</p>
+                        <h4 className="mt-1.5 text-lg font-bold text-gray-900">{currentScanTip.title}</h4>
+                        <p className="mt-2 text-xs leading-6 text-gray-600">{currentScanTip.description}</p>
                       </div>
                     </div>
 
-                    <div className="mt-6 flex flex-wrap gap-3">
+                    <div className="mt-4 flex flex-wrap gap-2.5">
                       <a
                         href={currentScanTip.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700"
+                        className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-emerald-700"
                       >
                         {currentScanTip.cta}
-                        <ExternalLink className="h-4 w-4" />
+                        <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                       <a
                         href="/resources/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
+                        className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3.5 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100"
                       >
                         More resources
-                        <ArrowRight className="h-4 w-4" />
+                        <ArrowRight className="h-3.5 w-3.5" />
                       </a>
                     </div>
 
-                    <div className="mt-5 flex items-center gap-2">
+                    <div className="mt-4 flex items-center gap-2">
                       {scanWaitTips.map((tip, index) => (
                         <span
                           key={tip.href}
-                          className={index === waitTipIndex ? 'h-2.5 w-6 rounded-full bg-emerald-600' : 'h-2.5 w-2.5 rounded-full bg-emerald-200'}
+                          className={index === waitTipIndex ? 'h-2 w-5 rounded-full bg-emerald-600' : 'h-2 w-2 rounded-full bg-emerald-200'}
                         />
                       ))}
                     </div>
@@ -801,12 +809,9 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-emerald-100 bg-white/95 p-5 shadow-xl">
-                <div className="mb-4 text-center sm:text-left">
-                  <p className="text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Sponsored</p>
-                  <p className="mt-2 text-sm text-gray-500">This direct banner loads while the audit keeps running.</p>
-                </div>
-                <SponsoredAdBlock variant="direct" eager />
+              <div className="rounded-2xl border border-emerald-100 bg-white/95 px-4 py-3 shadow-lg">
+                <p className="mb-2 text-center text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-600 sm:text-left">Sponsored</p>
+                <SponsoredAdBlock variant="sideMiniDirect" eager />
               </div>
             </motion.div>
           )}
