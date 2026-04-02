@@ -27,9 +27,7 @@ type CachedPerformanceEntry = {
   data: PerformanceStrategyReport | null;
   error: string | null;
 };
-
 const performanceCache = new Map<string, CachedPerformanceEntry>();
-
 type SitemapInfo = SiteData['sitemap'];
 type AnalyzeSiteOptions = {
   includePerformance?: boolean;
