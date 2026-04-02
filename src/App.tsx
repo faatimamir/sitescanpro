@@ -915,6 +915,10 @@ export default function App() {
               </div>
               </section>
 
+              <div className="flex justify-center">
+                <SponsoredAdBlock variant="sideMiniDirect" eager />
+              </div>
+
               <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
               <div className="max-w-3xl">
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Explore pages</p>

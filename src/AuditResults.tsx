@@ -4860,6 +4860,10 @@ export default function AuditResults({
         {activeTab === 'social' && renderSocial()}
       </motion.div>
 
+      <div className="flex justify-center">
+        <SponsoredAdBlock variant="sideMiniDirect" />
+      </div>
+
       <SponsoredAdBlock variant="direct" />
     </motion.div>
   );

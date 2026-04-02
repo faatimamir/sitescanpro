@@ -117,8 +117,9 @@
     );
   }
 
-  function buildTopBannerAd() {
+  function buildTopBannerAd(slotId) {
     const wrapper = createElement('section', 'blog-banner-ad');
+    wrapper.dataset.adSlot = slotId || 'top';
     const label = createElement('p', 'blog-banner-label', 'Sponsored');
     const shell = createElement('div', 'blog-banner-shell');
     const slot = createElement('div', 'blog-banner-slot');
@@ -369,21 +370,31 @@
   }
 
   function addTopBannerAd(article) {
-    if (article.querySelector('.blog-banner-ad')) return;
+    if (article.querySelector('.blog-banner-ad[data-ad-slot="top"]')) return;
 
     const anchor = article.querySelector('h1');
     if (!anchor) return;
 
-    anchor.insertAdjacentElement('afterend', buildTopBannerAd());
+    anchor.insertAdjacentElement('afterend', buildTopBannerAd('top'));
   }
 
   function addTopStripAd(main) {
     if (main.querySelector('.blog-top-strip-ad')) return;
 
-    const firstCard = main.querySelector('article.prose, .article-layout');
+    const firstCard = main.querySelector('article.prose, .article-layout, .hero-copy, .hero-grid, section.card, .card');
     if (!firstCard) return;
 
     main.insertBefore(buildTopStripAd(), firstCard);
+  }
+
+  function addMidBannerAd(article, headings) {
+    if (article.querySelector('.blog-banner-ad[data-ad-slot="mid"]')) return;
+    if (!headings.length) return;
+
+    const midHeading = headings.filter((item) => item.tagName === 'H2')[1] || headings[1];
+    if (!midHeading) return;
+
+    midHeading.insertAdjacentElement('afterend', buildTopBannerAd('mid'));
   }
 
   function addFloatingRailAd() {
@@ -441,7 +452,11 @@
   function init() {
     const main = document.querySelector('main.container.hero');
     const article = main && main.querySelector('article.prose');
-    if (!main || !article) return;
+    if (!main) return;
+    if (!article) {
+      addTopStripAd(main);
+      return;
+    }
 
     const headings = Array.from(article.querySelectorAll('h2, h3'));
     if (!headings.length) return;
@@ -450,6 +465,7 @@
     addTopStripAd(main);
     addQuickTakeaways(article, headings);
     addTopBannerAd(article);
+    addMidBannerAd(article, headings);
     addFloatingRailAd();
     addProgressBar(article);
 
