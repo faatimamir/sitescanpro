@@ -1,1 +1,7 @@
 @import "tailwindcss";
+
+.rail-ad {
+  --rail-scale: clamp(0.7, calc((100vh - 120px) / 600), 1);
+  transform: scale(var(--rail-scale));
+  transform-origin: top right;
+}
