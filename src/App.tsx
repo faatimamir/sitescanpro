@@ -844,7 +844,7 @@ export default function App() {
         )}
 
         {siteData && !isAnalyzing && (
-          <div className="pointer-events-none fixed right-4 top-1/2 z-20 hidden -translate-y-1/2 2xl:block 3xl:right-8">
+          <div className="pointer-events-none fixed right-4 top-24 z-20 hidden origin-top 2xl:block 2xl:scale-[0.9] 3xl:right-8 3xl:scale-100">
             <div className="pointer-events-auto w-[160px]">
               <SponsoredAdBlock variant="railDirect" eager />
             </div>
