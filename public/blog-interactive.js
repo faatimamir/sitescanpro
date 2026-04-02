@@ -353,7 +353,7 @@
     { href: '/resources/google-ai-overviews-ai-mode-2026/', title: 'How to Show Up in Google AI Overviews and AI Mode in 2026' },
     { href: '/resources/search-console-ai-powered-configuration-2026/', title: "How to Use Google Search Console's AI-Powered Configuration in 2026" },
     { href: '/resources/google-trends-content-ideas-2026/', title: 'How to Use Google Trends in 2026 to Find Content Ideas' },
-    { href: '/resources/earn-without-website-smartlinks/', title: 'Learn to Monetize Any Website (or No Website) With Smartlinks' },
+    { href: '/resources/smartlinks-without-website/', title: 'Earn With Smartlinks Without a Website (Beginner Guide)' },
     { href: '/resources/how-to-get-seen-on-google-2026/', title: 'How to Get Your Website Seen on Google in 2026' },
     { href: '/resources/technical-seo-checklist/', title: 'Technical SEO Checklist for Small Websites' },
     { href: '/resources/get-indexed-on-google/', title: 'How to Get a Website Indexed on Google' },

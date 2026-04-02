@@ -155,9 +155,9 @@ const resourcePages = [
     description: 'A content strategy guide for finding rising topics early and turning trends into useful landing pages or blog posts.',
   },
   {
-    title: 'Learn to Monetize Any Website (or No Website) With Smartlinks',
-    href: '/resources/earn-without-website-smartlinks/',
-    description: 'A Medium-style guide to earning with smartlinks, including how to share sponsored links in social bios without a website.',
+    title: 'Earn With Smartlinks Without a Website (Beginner Guide)',
+    href: '/resources/smartlinks-without-website/',
+    description: 'A beginner guide to earning with smartlinks, including how to share sponsored links in social bios without a website.',
   },
   {
     title: 'How to Get Your Website Seen on Google in 2026',
@@ -212,6 +212,13 @@ const resourcePages = [
 ];
 
 const latestResourceHighlights = [
+  {
+    title: 'Earn With Smartlinks Without a Website (Beginner Guide)',
+    href: '/resources/smartlinks-without-website/',
+    dateLabel: 'April 2, 2026',
+    category: 'Monetization',
+    description: 'A beginner-friendly guide to using a smartlink in social bios and resource lists without needing a full website.',
+  },
   {
     title: 'Best Free Website Audit Tools for Small Websites (2026)',
     href: '/resources/best-free-website-audit-tools/',
