@@ -811,7 +811,7 @@ export default function App() {
 
               <div className="rounded-2xl border border-emerald-100 bg-white/95 px-4 py-3 shadow-lg">
                 <p className="mb-2 text-center text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-600 sm:text-left">Sponsored</p>
-                <SponsoredAdBlock variant="sideMiniDirect" eager />
+                <SponsoredAdBlock variant="directWide" eager />
               </div>
             </motion.div>
           )}

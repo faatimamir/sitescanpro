@@ -24,6 +24,7 @@ function isBadUrl(error: unknown) {
 async function startServer() {
   const app = express();
   const PORT = 3000;
+  const primaryHosts = new Set(['sitescanpro.org', 'www.sitescanpro.org', 'localhost', '127.0.0.1']);
   const publicPath = path.join(process.cwd(), 'public');
   const distPath = path.join(process.cwd(), 'dist');
   const inlineBannerContainerId = 'container-3dbfab62c8a04b022a98b2058790f817';
@@ -61,6 +62,15 @@ async function startServer() {
 `;
 
   app.use(express.json({ limit: '1mb' }));
+
+  app.use((req, res, next) => {
+    const hostHeader = String(req.headers.host || '');
+    const hostname = hostHeader.split(':')[0].toLowerCase();
+    if (hostname && !primaryHosts.has(hostname)) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
+    next();
+  });
 
   app.use((req, res, next) => {
     if ((req.method === 'GET' || req.method === 'HEAD') && !req.path.startsWith('/api/')) {
