@@ -9,7 +9,16 @@ const auditSideMiniScriptSrc = 'https://thrillingdeepcutlery.com/e168e6a17a394ee
 const auditSideRailScriptSrc = 'https://thrillingdeepcutlery.com/93efc7fa82794860391fa1c4704ee285/invoke.js';
 const auditInlineMediumScriptSrc = 'https://thrillingdeepcutlery.com/6f37b8dd70ce3cda21f9ddc9ee04d4b1/invoke.js';
 
-type SponsoredAdVariant = 'full' | 'compact' | 'direct' | 'sidebar' | 'railDirect' | 'offer' | 'directWide' | 'sideMiniDirect';
+type SponsoredAdVariant =
+  | 'full'
+  | 'compact'
+  | 'direct'
+  | 'sidebar'
+  | 'railDirect'
+  | 'offer'
+  | 'directWide'
+  | 'sideMiniDirect'
+  | 'desktopBanner';
 
 type Props = {
   description?: string;
@@ -148,7 +157,8 @@ export default function SponsoredAdBlock({
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const inlineBannerRef = React.useRef<HTMLDivElement | null>(null);
   const desktopBannerRef = React.useRef<HTMLDivElement | null>(null);
-  const usesIframeFallback = variant === 'railDirect' || variant === 'sideMiniDirect' || variant === 'directWide';
+  const usesIframeFallback =
+    variant === 'railDirect' || variant === 'sideMiniDirect' || variant === 'directWide' || variant === 'desktopBanner';
   const [shouldLoadScripts, setShouldLoadScripts] = React.useState(
     variant === 'compact' || variant === 'sidebar' || variant === 'offer' || eager
   );
@@ -246,6 +256,22 @@ export default function SponsoredAdBlock({
           params: {},
         },
         auditSideRailScriptSrc
+      );
+      return;
+    }
+
+    if (variant === 'desktopBanner') {
+      injectIframeAd(
+        desktopBannerRef.current,
+        'data-sitescan-desktop-banner',
+        {
+          key: '559c9217d12903a1579318d7e2fefb6d',
+          format: 'iframe',
+          height: 90,
+          width: 728,
+          params: {},
+        },
+        auditDesktopBannerScriptSrc
       );
       return;
     }
@@ -385,6 +411,17 @@ export default function SponsoredAdBlock({
       <div ref={containerRef} className="flex w-full justify-center overflow-hidden">
         <div className="relative h-[60px] w-full max-w-[468px] overflow-hidden rounded-[18px]">
           <div ref={desktopBannerRef} className="flex min-h-[60px] w-full max-w-[468px] items-center justify-center overflow-hidden" />
+          {showIframeFallback ? <DirectAdFallback size="wide" /> : null}
+        </div>
+      </div>
+    );
+  }
+
+  if (variant === 'desktopBanner') {
+    return (
+      <div ref={containerRef} className="flex w-full justify-center overflow-hidden">
+        <div className="relative h-[90px] w-full max-w-[728px] overflow-hidden rounded-[18px]">
+          <div ref={desktopBannerRef} className="flex min-h-[90px] w-full max-w-[728px] items-center justify-center overflow-hidden" />
           {showIframeFallback ? <DirectAdFallback size="wide" /> : null}
         </div>
       </div>

@@ -372,6 +372,20 @@
   function addTopBannerAd(article) {
     if (article.querySelector('.blog-banner-ad[data-ad-slot="top"]')) return;
 
+    const firstSectionHeading = article.querySelector('h2');
+    if (firstSectionHeading) {
+      let insertAfter = firstSectionHeading;
+      let cursor = firstSectionHeading.nextElementSibling;
+
+      while (cursor && cursor.tagName !== 'H2') {
+        insertAfter = cursor;
+        cursor = cursor.nextElementSibling;
+      }
+
+      insertAfter.insertAdjacentElement('afterend', buildTopBannerAd('top'));
+      return;
+    }
+
     const anchor = article.querySelector('h1');
     if (!anchor) return;
 

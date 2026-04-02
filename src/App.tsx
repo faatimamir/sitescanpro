@@ -844,7 +844,7 @@ export default function App() {
         )}
 
         {siteData && !isAnalyzing && (
-          <div className="pointer-events-none fixed right-4 top-[360px] z-20 hidden 2xl:block 3xl:right-8">
+          <div className="pointer-events-none fixed right-4 top-1/2 z-20 hidden -translate-y-1/2 2xl:block 3xl:right-8">
             <div className="pointer-events-auto w-[160px]">
               <SponsoredAdBlock variant="railDirect" eager />
             </div>
@@ -1055,7 +1055,7 @@ export default function App() {
           <div className="mx-auto mt-8 max-w-5xl">
             <div className="rounded-3xl border border-gray-100 bg-white px-6 py-8 shadow-xl">
               <div className="flex justify-center">
-                <SponsoredAdBlock variant="directWide" eager />
+                <SponsoredAdBlock variant="desktopBanner" eager />
               </div>
             </div>
           </div>
