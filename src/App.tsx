@@ -655,10 +655,10 @@ export default function App() {
         </div>
       </header>
 
-      <main className="px-4 py-12">
+      <main className="px-4 py-8 md:py-10">
         <div className="mx-auto max-w-5xl">
-        <div className="text-center mb-12">
-          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-4xl md:text-6xl font-bold mb-6 tracking-tight">
+        <div className="text-center mb-8 md:mb-10">
+          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-3xl md:text-5xl font-bold mb-4 tracking-tight">
             Free Website Audit Tool <br />
             <span className="text-emerald-600">Technical SEO Audit &amp; Website Health Checker</span>
           </motion.h1>
@@ -666,7 +666,7 @@ export default function App() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-gray-500 text-lg max-w-2xl mx-auto mb-10"
+            className="text-gray-500 text-base md:text-lg max-w-2xl mx-auto mb-6 md:mb-8"
           >
             Scan any public URL for technical SEO issues, broken links, crawlability gaps, Google indexing signals, schema markup, and page speed in plain
             English. It is built for smaller sites, lean teams, and people who need clear next steps instead of bulky audit exports.
@@ -679,7 +679,7 @@ export default function App() {
             onSubmit={analyzeWebsite}
             className="relative max-w-2xl mx-auto group"
           >
-            <div className="absolute inset-y-0 left-5 flex items-center pointer-events-none">
+            <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
               <Globe className="text-gray-400 w-5 h-5 group-focus-within:text-emerald-500 transition-colors" />
             </div>
             <input
@@ -688,12 +688,12 @@ export default function App() {
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               disabled={isAnalyzing}
-              className="w-full pl-14 pr-36 py-5 bg-white border-2 border-gray-100 rounded-2xl shadow-xl focus:outline-none focus:border-emerald-500 transition-all text-lg"
+              className="w-full pl-12 pr-32 py-4 bg-white border-2 border-gray-100 rounded-2xl shadow-xl focus:outline-none focus:border-emerald-500 transition-all text-base md:text-lg"
             />
             <button
               type="submit"
               disabled={isAnalyzing || !url}
-              className="absolute right-3 top-3 bottom-3 bg-emerald-600 text-white px-6 rounded-xl font-bold hover:bg-emerald-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-all flex items-center gap-2"
+              className="absolute right-2 top-2 bottom-2 bg-emerald-600 text-white px-5 rounded-lg font-bold text-sm md:text-base hover:bg-emerald-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-all flex items-center gap-2"
             >
               {isAnalyzing ? (
                 <>
@@ -713,7 +713,7 @@ export default function App() {
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-6 p-4 bg-red-50 border border-red-100 text-red-600 rounded-xl flex items-center gap-3 justify-center max-w-2xl mx-auto"
+              className="mt-4 p-4 bg-red-50 border border-red-100 text-red-600 rounded-xl flex items-center gap-3 justify-center max-w-2xl mx-auto"
             >
               <AlertCircle className="w-5 h-5 flex-shrink-0" />
               <p className="text-sm font-medium">{error}</p>
@@ -721,9 +721,9 @@ export default function App() {
           )}
 
           {!siteData && !isAnalyzing && (
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               {keywordPills.map((pill) => (
-                <span key={pill} className="rounded-full border border-emerald-100 bg-white px-4 py-2 text-sm font-semibold text-gray-600 shadow-sm">
+                <span key={pill} className="rounded-full border border-emerald-100 bg-white px-3 py-1.5 text-xs md:text-sm font-semibold text-gray-600 shadow-sm">
                   {pill}
                 </span>
               ))}
@@ -737,7 +737,7 @@ export default function App() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className="mx-auto max-w-4xl space-y-6"
+              className="mx-auto max-w-3xl space-y-6"
             >
               <div className="rounded-3xl border border-gray-100 bg-white p-8 shadow-2xl">
                 <div className="grid gap-8 lg:grid-cols-[1.25fr_0.95fr] lg:items-center">

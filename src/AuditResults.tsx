@@ -1654,6 +1654,7 @@ export default function AuditResults({
     3
   );
   const pdfClosingGuide = performanceGuides[0] || overviewGuides[0] || issueGuideLibrary.technicalSeoChecklist;
+  const showSearchConsoleInsights = Boolean(searchConsoleSnapshot?.connected);
 
   React.useEffect(() => {
     const handleSearchConsoleMessage = (event: MessageEvent) => {
@@ -4024,7 +4025,7 @@ export default function AuditResults({
           </SectionCard>
         </div>
 
-        {renderSearchConsoleInsights()}
+        {showSearchConsoleInsights ? renderSearchConsoleInsights() : null}
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           <SectionCard title="Crawlability & Indexing" icon={Globe}>
