@@ -344,6 +344,70 @@
     return auditCard;
   }
 
+  const relatedGuides = [
+    { href: '/resources/best-free-website-audit-tools/', title: 'Best Free Website Audit Tools for Small Websites (2026)' },
+    { href: '/resources/free-website-health-checker/', title: 'Free Website Health Checker: What to Look For Before You Trust One' },
+    { href: '/resources/free-website-seo-checker/', title: 'Free Website SEO Checker: What It Should Actually Test' },
+    { href: '/resources/technical-seo-audit-tool-beginners/', title: 'Technical SEO Audit Tool for Beginners: What to Check First' },
+    { href: '/resources/website-audit-tool-small-business/', title: 'Website Audit Tools for Small Business Websites: What Matters Most' },
+    { href: '/resources/google-ai-overviews-ai-mode-2026/', title: 'How to Show Up in Google AI Overviews and AI Mode in 2026' },
+    { href: '/resources/search-console-ai-powered-configuration-2026/', title: "How to Use Google Search Console's AI-Powered Configuration in 2026" },
+    { href: '/resources/google-trends-content-ideas-2026/', title: 'How to Use Google Trends in 2026 to Find Content Ideas' },
+    { href: '/resources/how-to-get-seen-on-google-2026/', title: 'How to Get Your Website Seen on Google in 2026' },
+    { href: '/resources/technical-seo-checklist/', title: 'Technical SEO Checklist for Small Websites' },
+    { href: '/resources/get-indexed-on-google/', title: 'How to Get a Website Indexed on Google' },
+    { href: '/resources/website-audit-checklist-small-business/', title: 'Website Audit Checklist for Small Business Sites' },
+    { href: '/resources/fix-broken-links/', title: 'How to Find and Fix Broken Links' },
+    { href: '/resources/how-to-choose-a-website-audit-tool/', title: 'How to Choose a Website Audit Tool' },
+    { href: '/resources/why-sitemap-matters/', title: 'Why Sitemap.xml Matters for Small Websites' },
+    { href: '/resources/improve-core-web-vitals/', title: 'How to Improve Core Web Vitals' },
+    { href: '/resources/how-to-fix-slow-website/', title: 'How to Fix a Slow Website' },
+  ];
+
+  function buildRelatedGuidesCard(currentPath) {
+    const links = relatedGuides.filter((item) => item.href !== currentPath).slice(0, 6);
+    if (!links.length) return null;
+
+    const card = createElement('section', 'card panel related-guides-card');
+    const eyebrow = createElement('p', 'eyebrow', 'Related guides');
+    const heading = createElement('h3', '', 'Keep learning with these guides');
+    const grid = createElement('div', 'related-guides-grid');
+
+    links.forEach((item) => {
+      const link = createElement('a', 'related-guide');
+      link.href = item.href;
+
+      const title = createElement('span', 'related-guide-title', item.title);
+      const cta = createElement('span', 'related-guide-cta', 'Read guide');
+
+      link.appendChild(title);
+      link.appendChild(cta);
+      grid.appendChild(link);
+    });
+
+    const allGuides = createElement('a', 'related-guides-all', 'View all resources');
+    allGuides.href = '/resources/';
+
+    card.appendChild(eyebrow);
+    card.appendChild(heading);
+    card.appendChild(grid);
+    card.appendChild(allGuides);
+    return card;
+  }
+
+  function addRelatedGuides(article) {
+    if (article.querySelector('.related-guides-card')) return;
+    const existing = Array.from(article.querySelectorAll('h2')).some((heading) =>
+      heading.textContent.toLowerCase().includes('related guide')
+    );
+    if (existing) return;
+
+    const card = buildRelatedGuidesCard(window.location.pathname);
+    if (!card) return;
+
+    article.appendChild(card);
+  }
+
   function addQuickTakeaways(article, headings) {
     const introParagraph = article.querySelector('h1 + p');
     if (!introParagraph) return;
@@ -480,6 +544,7 @@
     addQuickTakeaways(article, headings);
     addTopBannerAd(article);
     addMidBannerAd(article, headings);
+    addRelatedGuides(article);
     addFloatingRailAd();
     addProgressBar(article);
 
