@@ -345,6 +345,7 @@
   }
 
   const relatedGuides = [
+    { href: '/resources/old-website-stops-getting-traffic/', title: 'Why an Old Website Stops Getting Traffic and What to Check First' },
     { href: '/resources/best-free-website-audit-tools/', title: 'Best Free Website Audit Tools for Small Websites (2026)' },
     { href: '/resources/free-website-health-checker/', title: 'Free Website Health Checker: What to Look For Before You Trust One' },
     { href: '/resources/free-website-seo-checker/', title: 'Free Website SEO Checker: What It Should Actually Test' },

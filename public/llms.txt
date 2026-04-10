@@ -1,6 +1,6 @@
 # SiteScanPro
 
-> SiteScanPro is a website audit tool for small websites. It helps users review technical SEO, indexing signals, broken links, metadata, Core Web Vitals, and website health in plain English.
+> SiteScanPro is a website audit tool for websites that need clear technical feedback. It helps users review technical SEO, indexing signals, broken links, metadata, Core Web Vitals, and website health in plain English.
 
 Primary URL: https://www.sitescanpro.org/
 
@@ -12,6 +12,7 @@ Key pages:
 - Resources hub: https://www.sitescanpro.org/resources/
 
 Helpful guides:
+- Why an old website stops getting traffic and what to check first: https://www.sitescanpro.org/resources/old-website-stops-getting-traffic/
 - How to get your website seen on Google in 2026: https://www.sitescanpro.org/resources/how-to-get-seen-on-google-2026/
 - How to get a website indexed on Google: https://www.sitescanpro.org/resources/get-indexed-on-google/
 - Website audit checklist for small business sites: https://www.sitescanpro.org/resources/website-audit-checklist-small-business/

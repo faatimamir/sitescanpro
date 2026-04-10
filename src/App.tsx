@@ -115,6 +115,11 @@ const landingPages = [
 
 const resourcePages = [
   {
+    title: 'Why an Old Website Stops Getting Traffic and What to Check First',
+    href: '/resources/old-website-stops-getting-traffic/',
+    description: 'A practical traffic-recovery guide for older sites dealing with stale content, indexing drift, redirects, and heavier templates.',
+  },
+  {
     title: 'Best Free Website Audit Tools for Small Websites (2026)',
     href: '/resources/best-free-website-audit-tools/',
     description: 'A practical comparison guide for choosing a free audit tool, crawler, Google tool, or speed checker without guessing.',
@@ -212,6 +217,13 @@ const resourcePages = [
 ];
 
 const latestResourceHighlights = [
+  {
+    title: 'Why an Old Website Stops Getting Traffic and What to Check First',
+    href: '/resources/old-website-stops-getting-traffic/',
+    dateLabel: 'April 10, 2026',
+    category: 'Traffic Recovery',
+    description: 'A broad guide for older or legacy websites that lose traffic because of outdated content, indexing problems, redirect debt, or slow templates.',
+  },
   {
     title: 'Earn With Smartlinks Without a Website (Beginner Guide)',
     href: '/resources/smartlinks-without-website/',
@@ -959,10 +971,10 @@ export default function App() {
               <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-xl">
               <div className="max-w-3xl">
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Latest</p>
-                <h2 className="text-3xl font-bold tracking-tight text-gray-900">Fresh resources built around current Google trends</h2>
+                <h2 className="text-3xl font-bold tracking-tight text-gray-900">Fresh resources for current Google changes and traffic problems</h2>
                 <p className="mt-4 text-base leading-7 text-gray-600">
-                  These newer guides are meant to capture timely search interest around AI search visibility, Search Console workflows, and trend-driven
-                  content planning.
+                  These newer guides are meant to capture timely questions around AI search visibility, Search Console workflows, traffic recovery, and
+                  trend-driven content planning.
                 </p>
               </div>
               <div className="mt-8 grid gap-4 md:grid-cols-3">
@@ -994,7 +1006,7 @@ export default function App() {
                 <h2 className="text-3xl font-bold tracking-tight text-gray-900">Helpful pages that can rank for easier, longer-tail searches</h2>
                 <p className="mt-4 text-base leading-7 text-gray-600">
                   Tool pages help with search intent, but helpful articles give Google more context and give people more reasons to discover your site. These
-                  guides focus on practical questions site owners actually search.
+                  guides focus on practical questions site owners, marketers, and teams search across newer, older, and growing websites.
                 </p>
               </div>
               <div className="mt-8 grid gap-4 md:grid-cols-2">

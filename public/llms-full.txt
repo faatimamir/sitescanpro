@@ -1,6 +1,6 @@
 # SiteScanPro Full Guide
 
-SiteScanPro is a website audit tool built for small websites, lean teams, founders, marketers, and developers who want clear technical feedback without using enterprise SEO software.
+SiteScanPro is a website audit tool built for new, older, and growing websites, plus the marketers, founders, agencies, and developers who want clear technical feedback without using enterprise SEO software.
 
 What the tool covers:
 - Technical SEO basics
@@ -12,6 +12,8 @@ What the tool covers:
 - HTTPS and technical trust signals
 
 Who it helps:
+- New websites trying to get discovered
+- Older websites that need traffic recovery
 - Small business website owners
 - Marketing teams
 - SEO beginners
@@ -27,6 +29,7 @@ Main pages:
 
 Educational resources:
 - Resources hub: https://www.sitescanpro.org/resources/
+- Why an old website stops getting traffic and what to check first: https://www.sitescanpro.org/resources/old-website-stops-getting-traffic/
 - How to get your website seen on Google in 2026: https://www.sitescanpro.org/resources/how-to-get-seen-on-google-2026/
 - Technical SEO checklist for small websites: https://www.sitescanpro.org/resources/technical-seo-checklist/
 - How to get a website indexed on Google: https://www.sitescanpro.org/resources/get-indexed-on-google/

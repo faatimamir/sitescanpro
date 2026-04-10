@@ -39,7 +39,7 @@
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/</loc>
-    <lastmod>2026-04-02</lastmod>
+    <lastmod>2026-04-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -110,15 +110,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.sitescanpro.org/resources/smartlinks-without-website/</loc>
-    <lastmod>2026-04-02</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/visuals/smartlinks-without-website-hero.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.sitescanpro.org/resources/how-to-choose-a-website-audit-tool/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
@@ -155,12 +146,30 @@
     </image:image>
   </url>
   <url>
+    <loc>https://www.sitescanpro.org/resources/old-website-stops-getting-traffic/</loc>
+    <lastmod>2026-04-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://www.sitescanpro.org/resources/search-console-ai-powered-configuration-2026/</loc>
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/smartlinks-without-website/</loc>
+    <lastmod>2026-04-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/smartlinks-without-website-hero.svg</image:loc>
     </image:image>
   </url>
   <url>
@@ -204,6 +213,15 @@
     <lastmod>2026-03-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/sitemap/</loc>
+    <lastmod>2026-04-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
     <image:image>
       <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
     </image:image>
