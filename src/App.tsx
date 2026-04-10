@@ -730,7 +730,7 @@ export default function App() {
             </div>
             <input
               type="text"
-              placeholder="https://example.com"
+              placeholder="https://www.sitescanpro.org/"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               disabled={isAnalyzing}
