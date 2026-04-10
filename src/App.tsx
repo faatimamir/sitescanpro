@@ -744,7 +744,7 @@ export default function App() {
               {isAnalyzing ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Scanning...
+                  ...
                 </>
               ) : (
                 <>
