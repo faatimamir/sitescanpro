@@ -4,7 +4,6 @@ import dns from 'node:dns/promises';
 import { GoogleGenAI, Type } from '@google/genai';
 import { XMLParser } from 'fast-xml-parser';
 import type { SiteData } from '../src/types.ts';
-
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36';
 const MAIN_TIMEOUT_MS = 15000;
@@ -19,7 +18,6 @@ const xmlParser = new XMLParser({
   attributeNamePrefix: '',
   trimValues: true,
 });
-
 type PerformanceStrategy = 'mobile' | 'desktop';
 type PerformanceStrategyReport = NonNullable<SiteData['pageSpeed']['desktop']>;
 type CachedPerformanceEntry = {
@@ -27,7 +25,6 @@ type CachedPerformanceEntry = {
   data: PerformanceStrategyReport | null;
   error: string | null;
 };
-
 const performanceCache = new Map<string, CachedPerformanceEntry>();
 type SitemapInfo = SiteData['sitemap'];
 type AnalyzeSiteOptions = {

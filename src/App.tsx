@@ -582,6 +582,22 @@ export default function App() {
       formattedUrl = 'https://' + formattedUrl;
     }
 
+    // Fire lightweight analytics for Scan button usage (non-blocking)
+    try {
+      // Client-side analytics if available
+      (window as any).gtag?.('event', 'scan_click', {
+        event_category: 'engagement',
+        event_label: 'scan_site_button',
+      });
+      (window as any).plausible?.('Scan Click');
+      (window as any).dataLayer = (window as any).dataLayer || [];
+      (window as any).dataLayer.push({ event: 'scan_click' });
+    } catch {}
+    // Server-side public counter (does not block the scan)
+    try {
+      fetch('/api/scan-clicks', { method: 'POST', keepalive: true }).catch(() => {});
+    } catch {}
+
     setIsAnalyzing(true);
     setIsLoadingEnrichment(false);
     setError(null);
