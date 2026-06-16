@@ -21,6 +21,11 @@
     return element;
   }
 
+  function getReadMinutes(article) {
+    const wordCount = article.textContent.trim().split(/\s+/).filter(Boolean).length;
+    return Math.max(1, Math.round(wordCount / 220));
+  }
+
   function hasBannerCreative(slot) {
     return Boolean(slot.querySelector('iframe, img, ins, object, embed, canvas'));
   }
@@ -227,7 +232,7 @@
 
   function buildMetaCard(article, headings) {
     const wordCount = article.textContent.trim().split(/\s+/).filter(Boolean).length;
-    const readMinutes = Math.max(1, Math.round(wordCount / 220));
+    const readMinutes = getReadMinutes(article);
     const metaCard = createElement('section', 'card panel blog-meta-card');
     const eyebrow = createElement('p', 'eyebrow', 'Read time');
     const heading = createElement('h3', '', 'Before you start');
@@ -251,6 +256,32 @@
     metaCard.appendChild(intro);
     metaCard.appendChild(stats);
     return metaCard;
+  }
+
+  function addArticleByline(article) {
+    if (article.querySelector('.article-byline')) return;
+
+    const title = article.querySelector('h1');
+    if (!title) return;
+
+    const readMinutes = getReadMinutes(article);
+    const modifiedDate = (() => {
+      const date = new Date(document.lastModified);
+      if (Number.isNaN(date.getTime())) return '';
+      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    })();
+
+    const byline = createElement('div', 'article-byline');
+    const avatar = createElement('span', 'article-byline-avatar', 'S');
+    const copy = createElement('div', 'article-byline-copy');
+    const author = createElement('span', 'article-byline-author', 'SiteScan Pro');
+    const meta = createElement('span', 'article-byline-meta', `${modifiedDate ? `Updated ${modifiedDate} · ` : ''}${readMinutes} min read`);
+
+    copy.appendChild(author);
+    copy.appendChild(meta);
+    byline.appendChild(avatar);
+    byline.appendChild(copy);
+    title.insertAdjacentElement('afterend', byline);
   }
 
   function buildTocCard(headings) {
@@ -547,6 +578,7 @@
     if (!headings.length) return;
 
     ensureHeadingIds(headings);
+    addArticleByline(article);
     addTopStripAd(main);
     addQuickTakeaways(article, headings);
     addTopBannerAd(article);
