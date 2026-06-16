@@ -229,12 +229,12 @@
     const wordCount = article.textContent.trim().split(/\s+/).filter(Boolean).length;
     const readMinutes = Math.max(1, Math.round(wordCount / 220));
     const metaCard = createElement('section', 'card panel blog-meta-card');
-    const eyebrow = createElement('p', 'eyebrow', 'Article Snapshot');
-    const heading = createElement('h3', '', 'Read, skim, and track your progress');
+    const eyebrow = createElement('p', 'eyebrow', 'Read time');
+    const heading = createElement('h3', '', 'Before you start');
     const intro = createElement(
       'p',
       '',
-      'These quick details make the article easier to scan and help readers stay engaged longer.'
+      'Use the guide at your own pace, then run a free audit when you want to check a real page.'
     );
     const stats = createElement('div', 'blog-pill-row');
 
@@ -255,8 +255,8 @@
 
   function buildTocCard(headings) {
     const tocCard = createElement('section', 'card panel toc-card');
-    const eyebrow = createElement('p', 'eyebrow', 'In This Guide');
-    const heading = createElement('h3', '', 'Jump to the part you need');
+    const eyebrow = createElement('p', 'eyebrow', 'Sections');
+    const heading = createElement('h3', '', 'Jump to what matters');
     const list = createElement('nav', 'toc-links');
 
     headings
@@ -286,9 +286,9 @@
     })();
 
     const checklistCard = createElement('section', 'card panel checklist-card');
-    const eyebrow = createElement('p', 'eyebrow', 'Reader Checklist');
-    const heading = createElement('h3', '', 'Mark the sections you finished');
-    const intro = createElement('p', '', 'This gives readers a simple sense of progress and makes longer guides feel more useful.');
+    const eyebrow = createElement('p', 'eyebrow', 'Checklist');
+    const heading = createElement('h3', '', 'Track what you reviewed');
+    const intro = createElement('p', '', 'Mark the sections you want to come back to after checking a real page.');
     const list = createElement('div', 'checklist-items');
 
     checklistHeadings.forEach((item) => {
@@ -427,7 +427,7 @@
     if (!takeaways.length) return;
 
     const card = createElement('section', 'blog-takeaways');
-    const title = createElement('p', 'blog-takeaways-title', 'Quick takeaways');
+    const title = createElement('p', 'blog-takeaways-title', 'In short');
     const list = createElement('ul', 'blog-takeaways-list');
 
     takeaways.forEach((item) => {

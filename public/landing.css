@@ -309,8 +309,9 @@ a {
 
 .article-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.42fr);
-  gap: 24px;
+  grid-template-columns: minmax(0, 760px) minmax(260px, 320px);
+  justify-content: center;
+  gap: 36px;
   align-items: start;
 }
 
@@ -321,11 +322,25 @@ a {
   gap: 16px;
 }
 
+.article-layout > .prose.card.panel {
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
+  padding: clamp(28px, 5vw, 56px);
+}
+
+.article-sidebar .card {
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+}
+
 .blog-meta-card h3,
 .toc-card h3,
 .checklist-card h3,
 .audit-cta-card h3 {
-  font-size: 24px;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .blog-pill-row {
@@ -401,11 +416,14 @@ a {
 }
 
 .blog-takeaways {
-  margin-top: 22px;
-  padding: 22px;
-  border-radius: 24px;
-  background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
-  border: 1px solid #d1fae5;
+  margin: 30px 0 34px;
+  padding: 24px 26px;
+  border-radius: 10px;
+  background: #f7fbf9;
+  border-left: 5px solid #059669;
+  border-top: 1px solid #dbeafe;
+  border-right: 1px solid #dbeafe;
+  border-bottom: 1px solid #dbeafe;
 }
 
 .blog-takeaways-title {
@@ -420,7 +438,9 @@ a {
 .blog-takeaways-list {
   margin: 14px 0 0;
   padding-left: 20px;
-  color: #334155;
+  color: #1f2937;
+  font-size: 17px;
+  line-height: 1.75;
 }
 
 .blog-takeaways-list li + li {
@@ -428,7 +448,7 @@ a {
 }
 
 .blog-banner-ad {
-  margin: 24px 0 26px;
+  margin: 34px 0 38px;
 }
 
 .blog-top-strip-ad {
@@ -456,7 +476,7 @@ a {
 
 .blog-banner-label {
   margin: 0 0 8px;
-  color: #059669;
+  color: #64748b;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.18em;
@@ -469,7 +489,7 @@ a {
   max-width: 468px;
   min-height: 60px;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 10px;
 }
 
 .blog-banner-slot {
@@ -489,7 +509,7 @@ a {
   justify-content: space-between;
   gap: 12px;
   padding: 0 16px;
-  border-radius: 18px;
+  border-radius: 10px;
   border: 1px solid #d1fae5;
   background: linear-gradient(90deg, #f0fdf4 0%, #ffffff 45%, #d1fae5 100%);
   color: #0f172a;
@@ -520,7 +540,7 @@ a {
 }
 
 .related-guides-card {
-  margin-top: 28px;
+  margin-top: 44px;
 }
 
 .related-guides-card h3 {
@@ -538,7 +558,7 @@ a {
   flex-direction: column;
   gap: 8px;
   padding: 14px 16px;
-  border-radius: 16px;
+  border-radius: 10px;
   border: 1px solid #e2e8f0;
   background: #f8fafc;
   color: #0f172a;
@@ -711,6 +731,15 @@ a {
   scroll-margin-top: 110px;
 }
 
+.prose h1 {
+  max-width: 760px;
+  margin: 0;
+  color: #111827;
+  font-size: clamp(40px, 6vw, 62px);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+
 .prose h2:hover .heading-anchor,
 .prose h3:hover .heading-anchor,
 .prose h2:focus-within .heading-anchor,
@@ -739,13 +768,37 @@ a {
 .prose p,
 .prose ul,
 .prose ol {
-  margin: 14px 0 0;
-  color: #475569;
+  max-width: 68ch;
+  margin: 18px 0 0;
+  color: #374151;
+  font-size: 18px;
+  line-height: 1.85;
+}
+
+.prose > p:first-of-type {
+  margin-top: 24px;
+  color: #334155;
+  font-size: 21px;
+  line-height: 1.72;
 }
 
 .prose h2,
 .prose h3 {
-  margin-top: 28px;
+  max-width: 22ch;
+  color: #111827;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+}
+
+.prose h2 {
+  margin-top: 56px;
+  padding-top: 8px;
+  font-size: clamp(28px, 4vw, 38px);
+}
+
+.prose h3 {
+  margin-top: 36px;
+  font-size: 24px;
 }
 
 .prose ul,
@@ -754,11 +807,12 @@ a {
 }
 
 .prose li + li {
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .list {
-  margin: 18px 0 0;
+  max-width: 68ch;
+  margin: 24px 0 0;
   padding: 0;
   list-style: none;
   display: grid;
@@ -766,10 +820,25 @@ a {
 }
 
 .list li {
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: #f8fafc;
-  border: 1px solid #e5e7eb;
+  position: relative;
+  padding: 0 0 0 24px;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  color: #374151;
+  font-size: 18px;
+  line-height: 1.75;
+}
+
+.list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.72em;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #059669;
 }
 
 .split {
@@ -785,7 +854,7 @@ a {
 
 .faq details {
   border: 1px solid #e5e7eb;
-  border-radius: 18px;
+  border-radius: 10px;
   background: #f8fafc;
   padding: 16px 18px;
 }
