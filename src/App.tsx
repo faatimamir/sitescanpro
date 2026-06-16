@@ -115,6 +115,31 @@ const landingPages = [
 
 const resourcePages = [
   {
+    title: 'Google Search Console Shows Impressions But No Clicks',
+    href: '/resources/search-console-impressions-no-clicks/',
+    description: 'A practical guide for turning impression-heavy, zero-click pages into better snippets, stronger pages, and technical audit priorities.',
+  },
+  {
+    title: 'Technical SEO Audit for Small Business Websites',
+    href: '/resources/technical-seo-audit-for-small-business/',
+    description: 'A small-business audit workflow for indexing, metadata, speed, broken links, schema, trust signals, and lead conversion.',
+  },
+  {
+    title: 'Website Audit Report Example: What a Useful Report Should Show',
+    href: '/resources/website-audit-report-example/',
+    description: 'A practical guide to what a useful website audit report should show before someone acts on the findings.',
+  },
+  {
+    title: 'Local Business Website Audit: SEO, Speed, and Trust Checks',
+    href: '/resources/local-business-website-audit/',
+    description: 'A local-business audit checklist for service pages, contact paths, mobile speed, technical SEO, and trust signals.',
+  },
+  {
+    title: 'Technical SEO Audit Cost for Small Business Websites',
+    href: '/resources/technical-seo-audit-cost-small-business/',
+    description: 'A high-value research guide for readers comparing audit pricing before using a free scan or hiring anyone.',
+  },
+  {
     title: 'Why an Old Website Stops Getting Traffic and What to Check First',
     href: '/resources/old-website-stops-getting-traffic/',
     description: 'A practical traffic-recovery guide for older sites dealing with stale content, indexing drift, redirects, and heavier templates.',
@@ -217,6 +242,41 @@ const resourcePages = [
 ];
 
 const latestResourceHighlights = [
+  {
+    title: 'Google Search Console Shows Impressions But No Clicks',
+    href: '/resources/search-console-impressions-no-clicks/',
+    dateLabel: 'June 16, 2026',
+    category: 'Search Console',
+    description: 'A conversion-focused guide for pages that Google shows but users do not click yet.',
+  },
+  {
+    title: 'Technical SEO Audit for Small Business Websites',
+    href: '/resources/technical-seo-audit-for-small-business/',
+    dateLabel: 'June 16, 2026',
+    category: 'Small Business SEO',
+    description: 'A practical audit workflow for small business websites that need more trust and better lead paths.',
+  },
+  {
+    title: 'Website Audit Report Example: What a Useful Report Should Show',
+    href: '/resources/website-audit-report-example/',
+    dateLabel: 'June 16, 2026',
+    category: 'Audit Reports',
+    description: 'A guide for turning technical audit findings into a readable report and clear next steps.',
+  },
+  {
+    title: 'Local Business Website Audit: SEO, Speed, and Trust Checks',
+    href: '/resources/local-business-website-audit/',
+    dateLabel: 'June 16, 2026',
+    category: 'Local SEO',
+    description: 'A local-business checklist for SEO, speed, contact paths, trust, and technical issues that affect leads.',
+  },
+  {
+    title: 'Technical SEO Audit Cost for Small Business Websites',
+    href: '/resources/technical-seo-audit-cost-small-business/',
+    dateLabel: 'June 16, 2026',
+    category: 'Buying Guide',
+    description: 'A high-value research guide for readers comparing audit pricing before using a free scan or hiring anyone.',
+  },
   {
     title: 'Why an Old Website Stops Getting Traffic and What to Check First',
     href: '/resources/old-website-stops-getting-traffic/',
@@ -703,8 +763,8 @@ export default function App() {
             animate={{ opacity: 1, y: 0 }}
             className={`${isAnalyzing ? 'text-2xl md:text-3xl mb-3' : 'text-3xl md:text-5xl mb-4'} font-bold tracking-tight`}
           >
-            Free Website Audit Tool <br />
-            <span className="text-emerald-600">Technical SEO Audit &amp; Website Health Checker</span>
+            Free Website Audit Tool for Small Business Sites <br />
+            <span className="text-emerald-600">Technical SEO &amp; Website Health Checker</span>
           </motion.h1>
           {!isAnalyzing && (
             <motion.p
@@ -713,8 +773,8 @@ export default function App() {
               transition={{ delay: 0.1 }}
               className="text-gray-500 text-base md:text-lg max-w-2xl mx-auto mb-6 md:mb-8"
             >
-              Scan any public URL for technical SEO issues, broken links, crawlability gaps, Google indexing signals, schema markup, and page speed in plain
-              English. It is built for smaller sites, lean teams, and people who need clear next steps instead of bulky audit exports.
+              Scan any public URL for technical SEO issues, broken links, crawlability gaps, Google indexing signals, metadata, Core Web Vitals, and page speed
+              in plain English. It is built for smaller sites, lean teams, and people who need clear next steps instead of bulky audit exports.
             </motion.p>
           )}
 
@@ -969,8 +1029,8 @@ export default function App() {
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Explore pages</p>
                 <h2 className="text-3xl font-bold tracking-tight text-gray-900">Landing pages built for more specific search intent</h2>
                 <p className="mt-4 text-base leading-7 text-gray-600">
-                  These pages target more specific searches so SiteScanPro can grow beyond one homepage and one tool screen, especially for smaller-site and
-                  beginner-friendly queries.
+                  These focused pages help visitors choose the right scan for the problem they already have: audit basics, technical SEO, broken links, or
+                  performance. They also give search engines clearer entry points than a single broad homepage.
                 </p>
               </div>
               <div className="mt-8 grid gap-4 md:grid-cols-2">
@@ -1021,8 +1081,8 @@ export default function App() {
                 <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">Learn SEO basics</p>
                 <h2 className="text-3xl font-bold tracking-tight text-gray-900">Helpful pages that can rank for easier, longer-tail searches</h2>
                 <p className="mt-4 text-base leading-7 text-gray-600">
-                  Tool pages help with search intent, but helpful articles give Google more context and give people more reasons to discover your site. These
-                  guides focus on practical questions site owners, marketers, and teams search across newer, older, and growing websites.
+                  These guides answer practical questions that site owners, marketers, and teams search when they are trying to fix visibility, traffic, speed,
+                  indexing, and link-health problems.
                 </p>
               </div>
               <div className="mt-8 grid gap-4 md:grid-cols-2">

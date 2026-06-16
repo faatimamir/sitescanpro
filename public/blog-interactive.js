@@ -321,16 +321,16 @@
   function buildAuditCard() {
     const auditCard = createElement('section', 'card panel audit-cta-card');
     const eyebrow = createElement('p', 'eyebrow', 'Try It Live');
-    const heading = createElement('h3', '', 'Turn this advice into a real site check');
+    const heading = createElement('h3', '', 'Turn this advice into a technical audit');
     const intro = createElement(
       'p',
       '',
-      'Readers can open the audit tool right away and compare the guide against their own website.'
+      'Run a live audit on any public website, compare the report with the guide, and keep exploring the fixes that matter most.'
     );
     const actions = createElement('div', 'actions');
 
     const primary = createElement('a', 'button button-primary', 'Run free audit');
-    primary.href = '/';
+    primary.href = '/?utm_source=blog&utm_medium=resource&utm_campaign=technical_audit';
 
     const secondary = createElement('a', 'button button-secondary', 'Browse all guides');
     secondary.href = '/resources/';
@@ -345,6 +345,11 @@
   }
 
   const relatedGuides = [
+    { href: '/resources/search-console-impressions-no-clicks/', title: 'Google Search Console Shows Impressions But No Clicks' },
+    { href: '/resources/technical-seo-audit-for-small-business/', title: 'Technical SEO Audit for Small Business Websites' },
+    { href: '/resources/website-audit-report-example/', title: 'Website Audit Report Example: What a Useful Report Should Show' },
+    { href: '/resources/local-business-website-audit/', title: 'Local Business Website Audit: SEO, Speed, and Trust Checks' },
+    { href: '/resources/technical-seo-audit-cost-small-business/', title: 'Technical SEO Audit Cost for Small Business Websites' },
     { href: '/resources/old-website-stops-getting-traffic/', title: 'Why an Old Website Stops Getting Traffic and What to Check First' },
     { href: '/resources/best-free-website-audit-tools/', title: 'Best Free Website Audit Tools for Small Websites (2026)' },
     { href: '/resources/free-website-health-checker/', title: 'Free Website Health Checker: What to Look For Before You Trust One' },
