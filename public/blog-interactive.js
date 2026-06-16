@@ -125,55 +125,43 @@
   function buildTopBannerAd(slotId) {
     const wrapper = createElement('section', 'blog-banner-ad');
     wrapper.dataset.adSlot = slotId || 'top';
-    const label = createElement('p', 'blog-banner-label', 'Sponsored');
+    const label = createElement('p', 'blog-banner-label', 'Advertisement');
     const shell = createElement('div', 'blog-banner-shell');
-    const slot = createElement('div', 'blog-banner-slot');
     const fallback = createElement('a', 'blog-banner-fallback');
     const fallbackCopy = createElement('div', 'blog-banner-fallback-copy');
-    const fallbackEyebrow = createElement('span', 'blog-banner-fallback-eyebrow', 'Partner');
-    const fallbackTitle = createElement('span', 'blog-banner-fallback-title', 'Open this featured sponsor offer');
-    const fallbackAction = createElement('span', 'blog-banner-fallback-action', 'Visit');
+    const fallbackEyebrow = createElement('span', 'blog-banner-fallback-eyebrow', 'Direct ad');
+    const fallbackTitle = createElement('span', 'blog-banner-fallback-title', 'Open this direct offer');
+    const fallbackAction = createElement('span', 'blog-banner-fallback-action', 'Open');
 
     fallback.href = auditSmartLinkUrl;
     fallback.target = '_blank';
     fallback.rel = 'nofollow sponsored noopener noreferrer';
-    fallback.hidden = true;
 
     fallbackCopy.appendChild(fallbackEyebrow);
     fallbackCopy.appendChild(fallbackTitle);
     fallback.appendChild(fallbackCopy);
     fallback.appendChild(fallbackAction);
 
-    shell.appendChild(slot);
     shell.appendChild(fallback);
     wrapper.appendChild(label);
     wrapper.appendChild(shell);
-
-    injectTopBannerAd(slot, fallback);
     return wrapper;
   }
 
   function buildTopStripAd() {
     const wrapper = createElement('section', 'blog-top-strip-ad');
     const shell = createElement('div', 'blog-top-strip-shell');
-    const slot = createElement('div', 'blog-top-strip-slot');
+    const link = createElement('a', 'blog-top-strip-direct');
+    const eyebrow = createElement('span', 'blog-top-strip-eyebrow', 'Direct ad');
+    const title = createElement('span', 'blog-top-strip-title', 'Open direct offer');
 
-    shell.appendChild(slot);
+    link.href = auditSmartLinkUrl;
+    link.target = '_blank';
+    link.rel = 'nofollow sponsored noopener noreferrer';
+    link.appendChild(eyebrow);
+    link.appendChild(title);
+    shell.appendChild(link);
     wrapper.appendChild(shell);
-
-    injectIframeAd(
-      slot,
-      null,
-      {
-        key: 'e168e6a17a394ee80aaa171c811b55ad',
-        format: 'iframe',
-        height: 50,
-        width: 320,
-        params: {},
-      },
-      blogBannerMiniScriptSrc,
-      'data-sitescan-blog-top-strip'
-    );
 
     return wrapper;
   }

@@ -476,6 +476,36 @@ a {
   overflow: hidden;
 }
 
+.blog-top-strip-direct {
+  width: 320px;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid #d1fae5;
+  background: linear-gradient(90deg, #f0fdf4 0%, #ffffff 45%, #d1fae5 100%);
+  color: #0f172a;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+
+.blog-top-strip-eyebrow {
+  color: #047857;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.blog-top-strip-title {
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 900;
+}
+
 .blog-banner-label {
   margin: 0 0 8px;
   color: #64748b;
