@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Traffic Needed Calculator for Website Ad Revenue | SiteScan Pro</title>
+    <meta
+      name="description"
+      content="Use this free traffic needed calculator to estimate how many visitors and pageviews a website needs to reach an ad revenue goal."
+    />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://www.sitescanpro.org/resources/traffic-needed-calculator/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Traffic Needed Calculator for Website Ad Revenue | SiteScan Pro" />
+    <meta property="og:description" content="Estimate how much traffic your website needs to reach a monthly ad revenue goal." />
+    <meta property="og:url" content="https://www.sitescanpro.org/resources/traffic-needed-calculator/" />
+    <meta property="og:image" content="https://www.sitescanpro.org/og-image.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Traffic Needed Calculator for Website Ad Revenue | SiteScan Pro" />
+    <meta name="twitter:description" content="Estimate visitors and pageviews needed for a target ad revenue amount." />
+    <meta name="twitter:image" content="https://www.sitescanpro.org/og-image.svg" />
+    <link rel="stylesheet" href="/landing.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Traffic Needed Calculator",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any",
+        "url": "https://www.sitescanpro.org/resources/traffic-needed-calculator/",
+        "description": "A free calculator for estimating how many visitors and pageviews a website needs to reach an ad revenue goal."
+      }
+    </script>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-WS8JWG9C');</script>
+  </head>
+  <body>
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WS8JWG9C" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <div class="shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <a class="brand" href="/"><span class="brand-badge">S</span><span>SiteScan<span class="brand-accent">Pro</span></span></a>
+          <nav class="nav-links"><a href="/">Main Tool</a><a href="/resources/">Resources</a><a href="/website-audit-tool/">Website Audit</a></nav>
+        </div>
+      </header>
+
+      <main class="container hero">
+        <article class="card panel prose">
+          <div class="breadcrumb"><a href="/">Home</a><span>/</span><a href="/resources/">Resources</a><span>/</span><span>Traffic Needed Calculator</span></div>
+          <p class="eyebrow">Calculator</p>
+          <h1>Traffic Needed Calculator for Website Ad Revenue</h1>
+          <p>
+            This calculator works backward from your revenue goal. Enter the monthly amount you want to earn, your expected CPM, pages per visitor, and fill
+            rate. The result shows the rough traffic level you need.
+          </p>
+
+          <section class="calculator-card" aria-label="Traffic needed calculator">
+            <div class="calculator-grid">
+              <label>
+                Monthly revenue goal
+                <input id="revenueGoal" type="number" min="0" step="10" value="100" />
+              </label>
+              <label>
+                Average CPM
+                <input id="targetCpm" type="number" min="0.01" step="0.01" value="0.80" />
+              </label>
+              <label>
+                Pages per visitor
+                <input id="targetPagesPerVisitor" type="number" min="1" step="0.1" value="1.6" />
+              </label>
+              <label>
+                Fill rate %
+                <input id="targetFillRate" type="number" min="1" max="100" step="1" value="85" />
+              </label>
+            </div>
+            <div class="calculator-results">
+              <div>
+                <span>Monthly pageviews needed</span>
+                <strong id="neededPageviews">147,059</strong>
+              </div>
+              <div>
+                <span>Monthly visitors needed</span>
+                <strong id="neededVisitors">91,912</strong>
+              </div>
+              <div>
+                <span>Daily visitors needed</span>
+                <strong id="neededDaily">3,064</strong>
+              </div>
+            </div>
+          </section>
+
+          <h2>Why this number can change</h2>
+          <p>
+            Traffic needs drop when CPM, fill rate, or pages per visitor improves. That is why better content and stronger internal links can help revenue
+            even before traffic doubles.
+          </p>
+
+          <h2>How to lower the traffic requirement</h2>
+          <p>
+            Improve page speed, write articles that hold attention, link related guides together, and target topics with stronger advertiser demand. More
+            traffic helps, but better traffic and better engagement make the traffic you already have more valuable.
+          </p>
+
+          <h2>Next step</h2>
+          <p>
+            Use the <a href="/resources/ad-revenue-calculator/">Ad Revenue Calculator</a> to test different scenarios, then audit a monetized page with
+            <a href="/">SiteScan Pro</a>.
+          </p>
+        </article>
+      </main>
+    </div>
+    <script>
+      (function () {
+        const fields = ['revenueGoal', 'targetCpm', 'targetPagesPerVisitor', 'targetFillRate'];
+        const formatter = new Intl.NumberFormat('en-US');
+
+        function value(id) {
+          const input = document.getElementById(id);
+          return Math.max(0, Number(input && input.value) || 0);
+        }
+
+        function update() {
+          const goal = value('revenueGoal');
+          const cpm = Math.max(0.01, value('targetCpm'));
+          const pages = Math.max(1, value('targetPagesPerVisitor'));
+          const fill = Math.max(0.01, Math.min(100, value('targetFillRate')) / 100);
+          const pageviews = (goal * 1000) / (cpm * fill);
+          const visitors = pageviews / pages;
+
+          document.getElementById('neededPageviews').textContent = formatter.format(Math.ceil(pageviews));
+          document.getElementById('neededVisitors').textContent = formatter.format(Math.ceil(visitors));
+          document.getElementById('neededDaily').textContent = formatter.format(Math.ceil(visitors / 30));
+        }
+
+        fields.forEach((id) => document.getElementById(id).addEventListener('input', update));
+        update();
+      })();
+    </script>
+    <script defer src="/blog-interactive.js"></script>
+  </body>
+</html>

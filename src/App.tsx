@@ -115,6 +115,16 @@ const landingPages = [
 
 const resourcePages = [
   {
+    title: 'Ad Revenue Calculator: Estimate Website Earnings',
+    href: '/resources/ad-revenue-calculator/',
+    description: 'An interactive calculator for estimating monthly and yearly website ad revenue from visitors, pages per visit, fill rate, and CPM.',
+  },
+  {
+    title: 'Traffic Needed Calculator for Website Ad Revenue',
+    href: '/resources/traffic-needed-calculator/',
+    description: 'An interactive calculator that works backward from a monthly revenue goal to estimate needed visitors and pageviews.',
+  },
+  {
     title: 'Why Your Website Ads Are Not Earning Money',
     href: '/resources/why-website-ads-are-not-earning/',
     description: 'A practical ad-revenue guide for diagnosing low earnings, weak traffic quality, country mix, speed, engagement, and placement issues.',
@@ -272,6 +282,20 @@ const resourcePages = [
 ];
 
 const latestResourceHighlights = [
+  {
+    title: 'Ad Revenue Calculator: Estimate Website Earnings',
+    href: '/resources/ad-revenue-calculator/',
+    dateLabel: 'June 16, 2026',
+    category: 'Calculator',
+    description: 'An interactive calculator that helps publishers estimate ad earnings from traffic, CPM, fill rate, and engagement.',
+  },
+  {
+    title: 'Traffic Needed Calculator for Website Ad Revenue',
+    href: '/resources/traffic-needed-calculator/',
+    dateLabel: 'June 16, 2026',
+    category: 'Calculator',
+    description: 'A goal-based calculator for estimating the traffic needed to reach a target ad revenue amount.',
+  },
   {
     title: 'Why Your Website Ads Are Not Earning Money',
     href: '/resources/why-website-ads-are-not-earning/',

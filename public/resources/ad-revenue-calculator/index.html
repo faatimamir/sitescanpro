@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ad Revenue Calculator: Estimate Website Earnings | SiteScan Pro</title>
+    <meta
+      name="description"
+      content="Use this free ad revenue calculator to estimate website earnings from pageviews, pages per visit, fill rate, and CPM."
+    />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://www.sitescanpro.org/resources/ad-revenue-calculator/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Ad Revenue Calculator: Estimate Website Earnings | SiteScan Pro" />
+    <meta property="og:description" content="Estimate website ad revenue from pageviews, pages per visit, fill rate, and CPM." />
+    <meta property="og:url" content="https://www.sitescanpro.org/resources/ad-revenue-calculator/" />
+    <meta property="og:image" content="https://www.sitescanpro.org/og-image.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ad Revenue Calculator: Estimate Website Earnings | SiteScan Pro" />
+    <meta name="twitter:description" content="Estimate ad revenue and see what changes when traffic, CPM, and engagement improve." />
+    <meta name="twitter:image" content="https://www.sitescanpro.org/og-image.svg" />
+    <link rel="stylesheet" href="/landing.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Ad Revenue Calculator",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any",
+        "url": "https://www.sitescanpro.org/resources/ad-revenue-calculator/",
+        "description": "A free calculator for estimating website ad revenue from pageviews, pages per visit, fill rate, and CPM."
+      }
+    </script>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-WS8JWG9C');</script>
+  </head>
+  <body>
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WS8JWG9C" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <div class="shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <a class="brand" href="/"><span class="brand-badge">S</span><span>SiteScan<span class="brand-accent">Pro</span></span></a>
+          <nav class="nav-links"><a href="/">Main Tool</a><a href="/resources/">Resources</a><a href="/website-audit-tool/">Website Audit</a></nav>
+        </div>
+      </header>
+
+      <main class="container hero">
+        <article class="card panel prose">
+          <div class="breadcrumb"><a href="/">Home</a><span>/</span><a href="/resources/">Resources</a><span>/</span><span>Ad Revenue Calculator</span></div>
+          <p class="eyebrow">Calculator</p>
+          <h1>Ad Revenue Calculator: Estimate Website Earnings</h1>
+          <p>
+            This calculator gives you a simple estimate of how much a website can earn from display ads. It is not a promise, but it helps you see which lever
+            matters most: traffic, pages per visit, fill rate, or CPM.
+          </p>
+
+          <section class="calculator-card" aria-label="Ad revenue calculator">
+            <div class="calculator-grid">
+              <label>
+                Monthly visitors
+                <input id="monthlyVisitors" type="number" min="0" step="100" value="10000" />
+              </label>
+              <label>
+                Pages per visitor
+                <input id="pagesPerVisitor" type="number" min="1" step="0.1" value="1.6" />
+              </label>
+              <label>
+                Average CPM
+                <input id="averageCpm" type="number" min="0" step="0.01" value="0.80" />
+              </label>
+              <label>
+                Fill rate %
+                <input id="fillRate" type="number" min="0" max="100" step="1" value="85" />
+              </label>
+            </div>
+            <div class="calculator-results">
+              <div>
+                <span>Estimated monthly pageviews</span>
+                <strong id="estimatedPageviews">16,000</strong>
+              </div>
+              <div>
+                <span>Estimated monthly revenue</span>
+                <strong id="estimatedRevenue">$10.88</strong>
+              </div>
+              <div>
+                <span>Estimated yearly revenue</span>
+                <strong id="estimatedYearly">$130.56</strong>
+              </div>
+            </div>
+          </section>
+
+          <h2>How the estimate works</h2>
+          <p>
+            The basic formula is pageviews multiplied by fill rate, then multiplied by CPM and divided by 1,000. If you improve pages per visitor or CPM, the
+            same traffic can earn more.
+          </p>
+
+          <h2>What to improve first</h2>
+          <p>
+            If the estimate is low, do not only add more ads. Improve the pages that already get visitors, make articles easier to finish, add related guides,
+            and fix speed issues that reduce ad loading and engagement.
+          </p>
+
+          <h2>Next step</h2>
+          <p>
+            Read <a href="/resources/how-to-increase-website-ad-revenue/">How to Increase Website Ad Revenue</a>, then run a
+            <a href="/">free technical audit</a> on a page that already shows ads.
+          </p>
+        </article>
+      </main>
+    </div>
+    <script>
+      (function () {
+        const fields = ['monthlyVisitors', 'pagesPerVisitor', 'averageCpm', 'fillRate'];
+        const formatter = new Intl.NumberFormat('en-US');
+        const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
+        function value(id) {
+          const input = document.getElementById(id);
+          return Math.max(0, Number(input && input.value) || 0);
+        }
+
+        function update() {
+          const visitors = value('monthlyVisitors');
+          const pages = Math.max(1, value('pagesPerVisitor'));
+          const cpm = value('averageCpm');
+          const fill = Math.min(100, value('fillRate')) / 100;
+          const pageviews = visitors * pages;
+          const revenue = (pageviews * fill * cpm) / 1000;
+
+          document.getElementById('estimatedPageviews').textContent = formatter.format(Math.round(pageviews));
+          document.getElementById('estimatedRevenue').textContent = money.format(revenue);
+          document.getElementById('estimatedYearly').textContent = money.format(revenue * 12);
+        }
+
+        fields.forEach((id) => document.getElementById(id).addEventListener('input', update));
+        update();
+      })();
+    </script>
+    <script defer src="/blog-interactive.js"></script>
+  </body>
+</html>

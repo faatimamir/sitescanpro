@@ -364,6 +364,8 @@
   }
 
   const relatedGuides = [
+    { href: '/resources/ad-revenue-calculator/', title: 'Ad Revenue Calculator: Estimate Website Earnings' },
+    { href: '/resources/traffic-needed-calculator/', title: 'Traffic Needed Calculator for Website Ad Revenue' },
     { href: '/resources/why-website-ads-are-not-earning/', title: 'Why Your Website Ads Are Not Earning Money' },
     { href: '/resources/how-to-monetize-website-with-low-traffic/', title: 'How to Monetize a Website With Low Traffic' },
     { href: '/resources/how-much-traffic-for-adsterra/', title: 'How Much Traffic Do You Need for Adsterra?' },
@@ -396,13 +398,123 @@
     { href: '/resources/how-to-fix-slow-website/', title: 'How to Fix a Slow Website' },
   ];
 
+  const relatedGuideGroups = {
+    monetization: [
+      '/resources/ad-revenue-calculator/',
+      '/resources/traffic-needed-calculator/',
+      '/resources/why-website-ads-are-not-earning/',
+      '/resources/how-to-increase-website-ad-revenue/',
+      '/resources/how-much-traffic-for-adsterra/',
+      '/resources/how-to-monetize-website-with-low-traffic/',
+    ],
+    seoGrowth: [
+      '/resources/how-to-get-organic-traffic-new-website/',
+      '/resources/search-console-impressions-no-clicks/',
+      '/resources/how-to-get-seen-on-google-2026/',
+      '/resources/get-indexed-on-google/',
+      '/resources/technical-seo-checklist/',
+      '/resources/seo-checklist-before-monetizing-website/',
+    ],
+    technicalSeo: [
+      '/resources/technical-seo-audit-for-small-business/',
+      '/resources/technical-seo-checklist/',
+      '/resources/technical-seo-audit-tool-beginners/',
+      '/resources/free-website-seo-checker/',
+      '/resources/how-to-fix-slow-website/',
+      '/resources/improve-core-web-vitals/',
+    ],
+    audit: [
+      '/resources/website-audit-report-example/',
+      '/resources/website-audit-checklist-small-business/',
+      '/resources/best-free-website-audit-tools/',
+      '/resources/free-website-health-checker/',
+      '/resources/how-to-choose-a-website-audit-tool/',
+      '/resources/technical-seo-audit-cost-small-business/',
+    ],
+  };
+
+  const relatedGuideLabels = {
+    monetization: {
+      eyebrow: 'Next for revenue',
+      heading: 'Keep improving your ad earnings',
+    },
+    seoGrowth: {
+      eyebrow: 'Next for traffic',
+      heading: 'Build stronger organic visibility',
+    },
+    technicalSeo: {
+      eyebrow: 'Next for SEO fixes',
+      heading: 'Clean up the technical blockers',
+    },
+    audit: {
+      eyebrow: 'Next for audits',
+      heading: 'Turn the report into better pages',
+    },
+    default: {
+      eyebrow: 'Related guides',
+      heading: 'Keep learning with these guides',
+    },
+  };
+
+  function getRelatedGuideGroup(currentPath) {
+    if (
+      currentPath.includes('ad-revenue') ||
+      currentPath.includes('adsterra') ||
+      currentPath.includes('monetize') ||
+      currentPath.includes('monetizing') ||
+      currentPath.includes('ads-are-not-earning') ||
+      currentPath.includes('smartlinks')
+    ) {
+      return 'monetization';
+    }
+
+    if (
+      currentPath.includes('organic-traffic') ||
+      currentPath.includes('search-console') ||
+      currentPath.includes('get-seen') ||
+      currentPath.includes('indexed-on-google')
+    ) {
+      return 'seoGrowth';
+    }
+
+    if (
+      currentPath.includes('technical-seo') ||
+      currentPath.includes('core-web-vitals') ||
+      currentPath.includes('slow-website') ||
+      currentPath.includes('free-website-seo-checker')
+    ) {
+      return 'technicalSeo';
+    }
+
+    if (
+      currentPath.includes('website-audit') ||
+      currentPath.includes('audit-report') ||
+      currentPath.includes('audit-cost') ||
+      currentPath.includes('health-checker')
+    ) {
+      return 'audit';
+    }
+
+    return 'default';
+  }
+
   function buildRelatedGuidesCard(currentPath) {
-    const links = relatedGuides.filter((item) => item.href !== currentPath).slice(0, 6);
+    const groupName = getRelatedGuideGroup(currentPath);
+    const groupPaths = relatedGuideGroups[groupName] || [];
+    const groupedLinks = groupPaths
+      .map((href) => relatedGuides.find((item) => item.href === href))
+      .filter(Boolean);
+    const fallbackLinks = relatedGuides.filter((item) => item.href !== currentPath);
+    const links = [...groupedLinks, ...fallbackLinks]
+      .filter((item, index, list) => item.href !== currentPath && list.findIndex((candidate) => candidate.href === item.href) === index)
+      .slice(0, 6);
     if (!links.length) return null;
 
+    const labels = relatedGuideLabels[groupName] || relatedGuideLabels.default;
     const card = createElement('section', 'card panel related-guides-card');
-    const eyebrow = createElement('p', 'eyebrow', 'Related guides');
-    const heading = createElement('h3', '', 'Keep learning with these guides');
+    const eyebrow = createElement('p', 'eyebrow', labels.eyebrow);
+    const heading = createElement('h3', '', labels.heading);
+    const intro = createElement('p', 'related-guides-intro', 'Open one of these next to continue the same topic and get more value from this guide.');
     const grid = createElement('div', 'related-guides-grid');
 
     links.forEach((item) => {
@@ -422,6 +534,7 @@
 
     card.appendChild(eyebrow);
     card.appendChild(heading);
+    card.appendChild(intro);
     card.appendChild(grid);
     card.appendChild(allGuides);
     return card;

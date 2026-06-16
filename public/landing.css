@@ -579,6 +579,15 @@ a {
   margin: 6px 0 16px;
 }
 
+.related-guides-intro {
+  max-width: 58ch;
+  margin: 0 0 18px;
+  color: #64748b;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
 .related-guides-grid {
   display: grid;
   gap: 12px;
@@ -923,6 +932,84 @@ a {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
 }
 
+.calculator-card {
+  max-width: 760px;
+  margin: 34px 0 42px;
+  padding: clamp(22px, 4vw, 34px);
+  border-radius: 16px;
+  border: 1px solid #d1fae5;
+  background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.07);
+}
+
+.calculator-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.calculator-grid label {
+  display: grid;
+  gap: 8px;
+  color: #334155;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.calculator-grid input {
+  width: 100%;
+  min-height: 52px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 0 14px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.calculator-grid input:focus {
+  border-color: #059669;
+  outline: 3px solid rgba(5, 150, 105, 0.14);
+}
+
+.calculator-results {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.calculator-results div {
+  padding: 18px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #d1fae5;
+}
+
+.calculator-results span {
+  display: block;
+  color: #64748b;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.calculator-results strong {
+  display: block;
+  margin-top: 10px;
+  color: #047857;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(26px, 4vw, 34px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
 .faq {
   display: grid;
   gap: 14px;
@@ -1001,6 +1088,11 @@ a {
   .hero-copy,
   .hero-side {
     padding: 24px;
+  }
+
+  .calculator-grid,
+  .calculator-results {
+    grid-template-columns: 1fr;
   }
 
   .article-sidebar {

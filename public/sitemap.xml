@@ -47,6 +47,15 @@
     </image:image>
   </url>
   <url>
+    <loc>https://www.sitescanpro.org/resources/ad-revenue-calculator/</loc>
+    <lastmod>2026-06-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://www.sitescanpro.org/resources/best-free-website-audit-tools/</loc>
     <lastmod>2026-04-10</lastmod>
     <changefreq>weekly</changefreq>
@@ -265,6 +274,15 @@
   <url>
     <loc>https://www.sitescanpro.org/resources/technical-seo-checklist/</loc>
     <lastmod>2026-04-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/traffic-needed-calculator/</loc>
+    <lastmod>2026-06-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
