@@ -376,6 +376,12 @@
   }
 
   const relatedGuides = [
+    { href: '/resources/why-website-ads-are-not-earning/', title: 'Why Your Website Ads Are Not Earning Money' },
+    { href: '/resources/how-to-monetize-website-with-low-traffic/', title: 'How to Monetize a Website With Low Traffic' },
+    { href: '/resources/how-much-traffic-for-adsterra/', title: 'How Much Traffic Do You Need for Adsterra?' },
+    { href: '/resources/how-to-increase-website-ad-revenue/', title: 'How to Increase Website Ad Revenue Without Ruining UX' },
+    { href: '/resources/seo-checklist-before-monetizing-website/', title: 'SEO Checklist Before Monetizing a Website With Ads' },
+    { href: '/resources/how-to-get-organic-traffic-new-website/', title: 'How to Get Organic Traffic for a New Website' },
     { href: '/resources/search-console-impressions-no-clicks/', title: 'Google Search Console Shows Impressions But No Clicks' },
     { href: '/resources/technical-seo-audit-for-small-business/', title: 'Technical SEO Audit for Small Business Websites' },
     { href: '/resources/website-audit-report-example/', title: 'Website Audit Report Example: What a Useful Report Should Show' },

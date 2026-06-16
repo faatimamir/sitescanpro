@@ -115,6 +115,36 @@ const landingPages = [
 
 const resourcePages = [
   {
+    title: 'Why Your Website Ads Are Not Earning Money',
+    href: '/resources/why-website-ads-are-not-earning/',
+    description: 'A practical ad-revenue guide for diagnosing low earnings, weak traffic quality, country mix, speed, engagement, and placement issues.',
+  },
+  {
+    title: 'How to Monetize a Website With Low Traffic',
+    href: '/resources/how-to-monetize-website-with-low-traffic/',
+    description: 'A reader-friendly monetization guide for small sites that need better content, ads, internal paths, and technical quality.',
+  },
+  {
+    title: 'How Much Traffic Do You Need for Adsterra?',
+    href: '/resources/how-much-traffic-for-adsterra/',
+    description: 'A realistic Adsterra guide explaining why country mix, engagement, niche, ad formats, and page quality matter more than raw visits.',
+  },
+  {
+    title: 'How to Increase Website Ad Revenue Without Ruining UX',
+    href: '/resources/how-to-increase-website-ad-revenue/',
+    description: 'A practical guide to increasing ad revenue with stronger pages, better internal links, faster loading, and careful ad placement.',
+  },
+  {
+    title: 'SEO Checklist Before Monetizing a Website With Ads',
+    href: '/resources/seo-checklist-before-monetizing-website/',
+    description: 'A pre-monetization SEO checklist for indexing, metadata, speed, mobile UX, internal links, content quality, and ad readiness.',
+  },
+  {
+    title: 'How to Get Organic Traffic for a New Website',
+    href: '/resources/how-to-get-organic-traffic-new-website/',
+    description: 'A practical organic traffic plan for new sites using technical SEO, long-tail questions, topic clusters, and Search Console updates.',
+  },
+  {
     title: 'Google Search Console Shows Impressions But No Clicks',
     href: '/resources/search-console-impressions-no-clicks/',
     description: 'A practical guide for turning impression-heavy, zero-click pages into better snippets, stronger pages, and technical audit priorities.',
@@ -242,6 +272,48 @@ const resourcePages = [
 ];
 
 const latestResourceHighlights = [
+  {
+    title: 'Why Your Website Ads Are Not Earning Money',
+    href: '/resources/why-website-ads-are-not-earning/',
+    dateLabel: 'June 16, 2026',
+    category: 'Ad Revenue',
+    description: 'A practical guide for diagnosing low ad earnings and fixing the traffic, speed, content, and placement issues behind them.',
+  },
+  {
+    title: 'How to Monetize a Website With Low Traffic',
+    href: '/resources/how-to-monetize-website-with-low-traffic/',
+    dateLabel: 'June 16, 2026',
+    category: 'Monetization',
+    description: 'A useful guide for earning from a small site without ruining readability or trust.',
+  },
+  {
+    title: 'How Much Traffic Do You Need for Adsterra?',
+    href: '/resources/how-much-traffic-for-adsterra/',
+    dateLabel: 'June 16, 2026',
+    category: 'Adsterra',
+    description: 'A realistic guide to traffic volume, country mix, engagement, ad formats, and page quality.',
+  },
+  {
+    title: 'How to Increase Website Ad Revenue Without Ruining UX',
+    href: '/resources/how-to-increase-website-ad-revenue/',
+    dateLabel: 'June 16, 2026',
+    category: 'Ad Revenue',
+    description: 'A practical guide to improving ad revenue with better pages, speed, engagement, internal links, and placement.',
+  },
+  {
+    title: 'SEO Checklist Before Monetizing a Website With Ads',
+    href: '/resources/seo-checklist-before-monetizing-website/',
+    dateLabel: 'June 16, 2026',
+    category: 'SEO Checklist',
+    description: 'A pre-monetization checklist for fixing indexing, metadata, speed, content quality, and internal links.',
+  },
+  {
+    title: 'How to Get Organic Traffic for a New Website',
+    href: '/resources/how-to-get-organic-traffic-new-website/',
+    dateLabel: 'June 16, 2026',
+    category: 'SEO Growth',
+    description: 'A practical plan for new sites using long-tail keywords, technical SEO, topic clusters, and Search Console feedback.',
+  },
   {
     title: 'Google Search Console Shows Impressions But No Clicks',
     href: '/resources/search-console-impressions-no-clicks/',
