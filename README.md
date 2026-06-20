@@ -35,3 +35,27 @@ To deploy:
 2. Set the framework build command to `npm run build`
 3. Set the output directory to `dist`
 4. Add the same environment variables from `.env` in the Vercel project settings
+
+## Scan and PDF analytics
+
+The frontend pushes these privacy-limited events to the Google Tag Manager data layer:
+
+- `scan_started`
+- `scan_completed`
+- `scan_failed`
+- `pdf_download_started`
+- `pdf_downloaded`
+- `pdf_download_failed`
+
+Events include a random `scan_id`, the scanned hostname (not the full URL), and relevant duration or result metadata.
+
+To send them to GA4:
+
+1. In Google Tag Manager, create a **Custom Event** trigger using this regular expression:
+   `^(scan_started|scan_completed|scan_failed|pdf_download_started|pdf_downloaded|pdf_download_failed)$`
+2. Create a **Google Analytics: GA4 Event** tag connected to the site's Google tag.
+3. Set the event name to the built-in GTM variable `{{Event}}`.
+4. Attach the custom-event trigger, preview the container, and publish it.
+5. Verify the events in GA4 DebugView, then use GA4 **Reports > Engagement > Events** for totals.
+
+Use `scan_completed` for successful report totals and `pdf_downloaded` for completed PDF generation totals. Historical PDF downloads from before these events were added cannot be recovered.

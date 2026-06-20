@@ -26,6 +26,7 @@ import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import type { SiteData, TabType } from './types.ts';
 import SponsoredAdBlock from './SponsoredAdBlock.tsx';
+import { getAnalyticsHostname, trackProductEvent } from './analytics.ts';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -130,6 +131,7 @@ type OutreachProfile = {
 
 type Props = {
   siteData: SiteData;
+  scanId: string;
   isLoadingEnrichment: boolean;
   activeTab: TabType;
   setActiveTab: (tab: TabType) => void;
@@ -1573,6 +1575,7 @@ function FocusFilter({
 
 export default function AuditResults({
   siteData,
+  scanId,
   isLoadingEnrichment,
   activeTab,
   setActiveTab,
@@ -2211,6 +2214,12 @@ export default function AuditResults({
     if (isDownloadingPdf) return;
 
     setIsDownloadingPdf(true);
+    const downloadStartedAt = performance.now();
+    const scanHostname = getAnalyticsHostname(siteData.url);
+    trackProductEvent('pdf_download_started', {
+      scan_id: scanId,
+      scan_host: scanHostname,
+    });
 
     try {
       const { jsPDF } = await import('jspdf');
@@ -2979,8 +2988,19 @@ export default function AuditResults({
 
       const filename = `${hostnameLabel.replace(/[^a-z0-9-]+/gi, '-').toLowerCase()}-sitescan-report.pdf`;
       doc.save(filename);
+      trackProductEvent('pdf_downloaded', {
+        scan_id: scanId,
+        scan_host: scanHostname,
+        duration_ms: Math.round(performance.now() - downloadStartedAt),
+        page_count: totalPages,
+      });
     } catch (error) {
       console.error('PDF export failed', error);
+      trackProductEvent('pdf_download_failed', {
+        scan_id: scanId,
+        scan_host: scanHostname,
+        duration_ms: Math.round(performance.now() - downloadStartedAt),
+      });
       window.alert('The PDF export could not be generated in this browser. Please try again.');
     } finally {
       setIsDownloadingPdf(false);

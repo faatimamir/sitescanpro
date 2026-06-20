@@ -344,6 +344,33 @@
     </image:image>
   </url>
   <url>
+    <loc>https://www.sitescanpro.org/resources/googlebot-2mb-crawl-limit/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/optimize-for-generative-ai-search/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/search-console-generative-ai-performance-report/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://www.sitescanpro.org/technical-seo-checker/</loc>
     <lastmod>2026-06-16</lastmod>
     <changefreq>weekly</changefreq>

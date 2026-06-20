@@ -364,6 +364,9 @@
   }
 
   const relatedGuides = [
+    { href: '/resources/search-console-generative-ai-performance-report/', title: 'Search Console Generative AI Performance Report: What It Shows' },
+    { href: '/resources/optimize-for-generative-ai-search/', title: "How to Optimize for Generative AI Search: Google's 2026 Guide" },
+    { href: '/resources/googlebot-2mb-crawl-limit/', title: "Googlebot's 2MB Crawl Limit: Does Your HTML Get Cut Off?" },
     { href: '/resources/ad-revenue-calculator/', title: 'Ad Revenue Calculator: Estimate Website Earnings' },
     { href: '/resources/traffic-needed-calculator/', title: 'Traffic Needed Calculator for Website Ad Revenue' },
     { href: '/resources/why-website-ads-are-not-earning/', title: 'Why Your Website Ads Are Not Earning Money' },
@@ -408,6 +411,8 @@
       '/resources/how-to-monetize-website-with-low-traffic/',
     ],
     seoGrowth: [
+      '/resources/search-console-generative-ai-performance-report/',
+      '/resources/optimize-for-generative-ai-search/',
       '/resources/how-to-get-organic-traffic-new-website/',
       '/resources/search-console-impressions-no-clicks/',
       '/resources/how-to-get-seen-on-google-2026/',
@@ -416,6 +421,8 @@
       '/resources/seo-checklist-before-monetizing-website/',
     ],
     technicalSeo: [
+      '/resources/googlebot-2mb-crawl-limit/',
+      '/resources/optimize-for-generative-ai-search/',
       '/resources/technical-seo-audit-for-small-business/',
       '/resources/technical-seo-checklist/',
       '/resources/technical-seo-audit-tool-beginners/',
@@ -471,6 +478,8 @@
     if (
       currentPath.includes('organic-traffic') ||
       currentPath.includes('search-console') ||
+      currentPath.includes('generative-ai') ||
+      currentPath.includes('ai-search') ||
       currentPath.includes('get-seen') ||
       currentPath.includes('indexed-on-google')
     ) {
@@ -479,6 +488,7 @@
 
     if (
       currentPath.includes('technical-seo') ||
+      currentPath.includes('googlebot') ||
       currentPath.includes('core-web-vitals') ||
       currentPath.includes('slow-website') ||
       currentPath.includes('free-website-seo-checker')
@@ -617,7 +627,15 @@
     const midHeading = headings.filter((item) => item.tagName === 'H2')[1] || headings[1];
     if (!midHeading) return;
 
-    midHeading.insertAdjacentElement('afterend', buildTopBannerAd('mid'));
+    let insertAfter = midHeading;
+    let cursor = midHeading.nextElementSibling;
+
+    while (cursor && cursor.tagName !== 'H2') {
+      insertAfter = cursor;
+      cursor = cursor.nextElementSibling;
+    }
+
+    insertAfter.insertAdjacentElement('afterend', buildTopBannerAd('mid'));
   }
 
   function addFloatingRailAd() {

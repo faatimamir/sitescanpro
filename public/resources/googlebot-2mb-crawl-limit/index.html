@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Googlebot's 2MB Crawl Limit: Does Your HTML Get Cut Off? | SiteScan Pro</title>
+    <meta name="description" content="Googlebot fetches up to 2MB per HTML URL. Learn what counts toward the limit, what happens after the cutoff, and how to keep titles, canonicals, content, and schema visible." />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://www.sitescanpro.org/resources/googlebot-2mb-crawl-limit/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Googlebot's 2MB Crawl Limit: Does Your HTML Get Cut Off?" />
+    <meta property="og:description" content="What Google's 2MB HTML fetch limit means for crawling, rendering, and indexing." />
+    <meta property="og:url" content="https://www.sitescanpro.org/resources/googlebot-2mb-crawl-limit/" />
+    <meta property="og:image" content="https://www.sitescanpro.org/og-image.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Googlebot's 2MB Crawl Limit Explained" />
+    <meta name="twitter:description" content="Keep important metadata and content inside the bytes Googlebot actually fetches." />
+    <meta name="twitter:image" content="https://www.sitescanpro.org/og-image.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Googlebot's 2MB Crawl Limit: Does Your HTML Get Cut Off?",
+        "datePublished": "2026-06-20",
+        "dateModified": "2026-06-20",
+        "author": { "@type": "Organization", "name": "SiteScan Pro" },
+        "publisher": { "@type": "Organization", "name": "SiteScan Pro", "logo": { "@type": "ImageObject", "url": "https://www.sitescanpro.org/og-image.svg" } },
+        "mainEntityOfPage": "https://www.sitescanpro.org/resources/googlebot-2mb-crawl-limit/",
+        "description": "A practical guide to Googlebot's 2MB per-URL HTML fetch limit and its SEO implications."
+      }
+    </script>
+    <link rel="stylesheet" href="/landing.css" />
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WS8JWG9C');</script>
+    <!-- End Google Tag Manager -->
+  </head>
+  <body>
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WS8JWG9C" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <div class="shell">
+      <header class="topbar"><div class="topbar-inner"><a class="brand" href="/"><span class="brand-badge">S</span><span>SiteScan<span class="brand-accent">Pro</span></span></a><nav class="nav-links"><a href="/">Main Tool</a><a href="/resources/">Resources</a><a href="/technical-seo-checker/">Technical SEO Checker</a></nav></div></header>
+      <main class="container hero">
+        <article class="card panel prose">
+          <div class="breadcrumb"><a href="/">Home</a><span>/</span><a href="/resources/">Resources</a><span>/</span><span>Googlebot 2MB limit</span></div>
+          <p class="eyebrow">Technical SEO</p>
+          <h1>Googlebot's 2MB Crawl Limit: Does Your HTML Get Cut Off?</h1>
+          <p><strong>Published June 20, 2026.</strong> Google clarified in March 2026 that Googlebot currently fetches up to 2MB for an individual non-PDF URL, including HTTP response headers. Most pages are nowhere near that size, but bloated HTML can push important content beyond the point Google retrieves.</p>
+
+          <h2>What exactly is the 2MB Googlebot limit?</h2>
+          <p>The limit applies to bytes fetched from each URL. For an HTML document, Googlebot retrieves up to 2MB and then stops. It passes the downloaded portion to Google's indexing and rendering systems as though that portion were the complete response.</p>
+          <p>The page is not rejected simply because it is larger. The danger is quieter: content after the cutoff is not fetched, rendered, or indexed.</p>
+
+          <h2>What counts toward the limit?</h2>
+          <p>The HTML response and HTTP headers count toward the parent page's allowance. Large inline styles, inline scripts, base64-encoded images, oversized navigation, and embedded data can all inflate the document before the main article even begins.</p>
+          <p>External CSS and JavaScript files have their own per-URL fetch limits; they do not all get added to the parent HTML's 2MB total. This is one reason moving heavy code out of the document can make the initial response safer and easier to maintain.</p>
+
+          <h2>Does the limit apply to PDFs, images, and scripts?</h2>
+          <p>Google's March explanation lists a 64MB limit for PDFs. Image and video crawler thresholds vary by product. Resources requested during rendering are fetched separately, with their own limits, rather than sharing one combined 2MB pool with the HTML page.</p>
+          <p>The practical rule is to measure each important URL independently. A small HTML shell does not guarantee that an enormous script will be fully processed.</p>
+
+          <h2>Which SEO elements should appear early?</h2>
+          <p>Keep the essentials high in the document so unusual bloat cannot bury them:</p>
+          <ul>
+            <li>the title element and useful meta description;</li>
+            <li>robots directives and canonical link;</li>
+            <li>essential structured data;</li>
+            <li>the main heading and primary page content;</li>
+            <li>links needed to discover important sections or pages.</li>
+          </ul>
+          <p>This is not permission to stuff the head with every possible tag. It is a reason to keep the response intentional and remove unnecessary payload.</p>
+
+          <h2>How can a page exceed 2MB of HTML?</h2>
+          <p>Common causes include page builders that serialize huge blocks of settings, inline image data, thousands of product or location links, server-rendered JSON state, giant tables, and scripts copied directly into every page. Accidentally embedding a full high-resolution image as base64 can add megabytes immediately.</p>
+          <p>Ads can also contribute when their configuration or fallback creative is pasted inline many times. External ad scripts still affect speed and stability, but repeatedly embedding large payloads directly in the document creates a separate HTML-size problem.</p>
+
+          <h2>How to check your HTML response size</h2>
+          <ol>
+            <li>Open the page in browser developer tools and select the main document in the Network panel.</li>
+            <li>Check both transferred size and resource size.</li>
+            <li>Use “View Source,” not only the rendered Elements panel, to inspect the server response.</li>
+            <li>Search for large inline scripts, style blocks, base64 data, and repeated markup.</li>
+            <li>Confirm that the title, canonical, robots directives, heading, and main content appear well before any extreme payload.</li>
+          </ol>
+          <p>Compression reduces bytes transferred over the network, but do not rely on compression as an excuse for a multi-megabyte source document. Keep the underlying HTML lean.</p>
+
+          <h2>What rendering changes—and what it cannot fix</h2>
+          <p>Google's Web Rendering Service can execute JavaScript and request supporting resources. However, it can execute only the code Googlebot actually fetched. If critical code or content sits beyond the parent document's cutoff, rendering cannot recover those unseen bytes.</p>
+          <p>Rendering is also stateless between requests. Pages that require saved local storage, a previous session, or a user action before displaying the main content are fragile for both crawlers and new visitors.</p>
+
+          <h2>How to reduce oversized HTML safely</h2>
+          <ul>
+            <li>Move reusable CSS and JavaScript into cacheable external files.</li>
+            <li>Replace inline base64 images with optimized image files.</li>
+            <li>Paginate giant tables or archives when that improves usability.</li>
+            <li>Remove duplicate navigation and hidden page-builder markup.</li>
+            <li>Load nonessential widgets after the main content without hiding the answer.</li>
+            <li>Keep server-rendered state limited to data the first view actually needs.</li>
+          </ul>
+
+          <h2>Should a normal small website worry?</h2>
+          <p>Do not panic. Google itself notes that 2MB of HTML is massive for most pages. This is a diagnostic edge case, not a new target to obsess over. If your source is tens or a few hundreds of kilobytes and important content appears early, spend your time on higher-impact issues such as indexability, internal links, usefulness, and page speed.</p>
+
+          <h2>Final checklist</h2>
+          <p>Measure the main document, keep metadata and meaningful content early, externalize genuinely heavy code, and investigate sudden HTML growth after theme or plugin changes. Also watch server response time: Google may reduce crawl frequency when a server struggles to respond reliably.</p>
+          <p>This guide is based on Google's <a href="https://developers.google.com/search/blog/2026/03/crawler-blog-post" target="_blank" rel="noopener noreferrer">March 31, 2026 Googlebot crawling explanation</a>. Next, run a <a href="/website-performance-audit/">website performance audit</a> or use the <a href="/technical-seo-checker/">technical SEO checker</a> to find more common blockers first.</p>
+        </article>
+      </main>
+    </div>
+    <script defer src="/blog-interactive.js"></script>
+  </body>
+</html>

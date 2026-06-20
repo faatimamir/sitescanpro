@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AlertCircle, ArrowRight, ExternalLink, Globe, Loader2, Search, ShieldCheck, Zap } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import SponsoredAdBlock from './SponsoredAdBlock.tsx';
+import { createAnalyticsId, getAnalyticsHostname, trackProductEvent } from './analytics.ts';
 import type { SiteData, TabType } from './types.ts';
 export type { SiteData, TabType } from './types.ts';
 
@@ -114,6 +115,21 @@ const landingPages = [
 ];
 
 const resourcePages = [
+  {
+    title: 'Search Console Generative AI Performance Report: What It Shows',
+    href: '/resources/search-console-generative-ai-performance-report/',
+    description: 'A timely guide to the new AI Overview, AI Mode, and Discover impression reports in Google Search Console.',
+  },
+  {
+    title: "How to Optimize for Generative AI Search: Google's 2026 Guide",
+    href: '/resources/optimize-for-generative-ai-search/',
+    description: 'Google-backed guidance on AI search visibility, useful content, query fan-out, AEO, GEO, llms.txt, and technical SEO.',
+  },
+  {
+    title: "Googlebot's 2MB Crawl Limit: Does Your HTML Get Cut Off?",
+    href: '/resources/googlebot-2mb-crawl-limit/',
+    description: 'A practical guide to Googlebot byte limits, oversized HTML, rendering, metadata placement, and crawl-safe pages.',
+  },
   {
     title: 'Ad Revenue Calculator: Estimate Website Earnings',
     href: '/resources/ad-revenue-calculator/',
@@ -282,6 +298,27 @@ const resourcePages = [
 ];
 
 const latestResourceHighlights = [
+  {
+    title: 'Search Console Generative AI Performance Report: What It Shows',
+    href: '/resources/search-console-generative-ai-performance-report/',
+    dateLabel: 'June 20, 2026',
+    category: 'Search Console',
+    description: 'How to read the new dedicated visibility reports for AI Overviews, AI Mode, and generative AI in Discover.',
+  },
+  {
+    title: "How to Optimize for Generative AI Search: Google's 2026 Guide",
+    href: '/resources/optimize-for-generative-ai-search/',
+    dateLabel: 'June 20, 2026',
+    category: 'AI Search',
+    description: 'What Google recommends for useful content, query fan-out, crawlability, AEO, GEO, and AI search myths.',
+  },
+  {
+    title: "Googlebot's 2MB Crawl Limit: Does Your HTML Get Cut Off?",
+    href: '/resources/googlebot-2mb-crawl-limit/',
+    dateLabel: 'June 20, 2026',
+    category: 'Technical SEO',
+    description: 'What Googlebot fetches, what it ignores after the byte cutoff, and how to keep critical content visible.',
+  },
   {
     title: 'Ad Revenue Calculator: Estimate Website Earnings',
     href: '/resources/ad-revenue-calculator/',
@@ -467,6 +504,7 @@ export default function App() {
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState('');
   const [siteData, setSiteData] = useState<SiteData | null>(null);
+  const [scanId, setScanId] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [socialTab, setSocialTab] = useState<'og' | 'twitter'>('og');
   const [deviceTab, setDeviceTab] = useState<'desktop' | 'mobile'>('desktop');
@@ -738,21 +776,14 @@ export default function App() {
       formattedUrl = 'https://' + formattedUrl;
     }
 
-    // Fire lightweight analytics for Scan button usage (non-blocking)
-    try {
-      // Client-side analytics if available
-      (window as any).gtag?.('event', 'scan_click', {
-        event_category: 'engagement',
-        event_label: 'scan_site_button',
-      });
-      (window as any).plausible?.('Scan Click');
-      (window as any).dataLayer = (window as any).dataLayer || [];
-      (window as any).dataLayer.push({ event: 'scan_click' });
-    } catch {}
-    // Server-side public counter (does not block the scan)
-    try {
-      fetch('/api/scan-clicks', { method: 'POST', keepalive: true }).catch(() => {});
-    } catch {}
+    const currentScanId = createAnalyticsId();
+    const scanStartedAt = performance.now();
+    const scanHostname = getAnalyticsHostname(formattedUrl);
+    setScanId(currentScanId);
+    trackProductEvent('scan_started', {
+      scan_id: currentScanId,
+      scan_host: scanHostname,
+    });
 
     setIsAnalyzing(true);
     setIsLoadingEnrichment(false);
@@ -813,6 +844,12 @@ export default function App() {
           : data;
 
       setSiteData(nextData);
+      trackProductEvent('scan_completed', {
+        scan_id: currentScanId,
+        scan_host: scanHostname,
+        duration_ms: Math.round(performance.now() - scanStartedAt),
+        indexable: nextData.indexing.isIndexable,
+      });
       setActiveTab('overview');
       setDeviceTab('desktop');
       setSocialTab('og');
@@ -821,6 +858,12 @@ export default function App() {
       }
     } catch (err: any) {
       console.error(err);
+      trackProductEvent('scan_failed', {
+        scan_id: currentScanId,
+        scan_host: scanHostname,
+        duration_ms: Math.round(performance.now() - scanStartedAt),
+        failure_type: String(err?.message || '').toLowerCase().includes('invalid') ? 'invalid_url' : 'scan_error',
+      });
       setError(err.message || 'An unexpected error occurred.');
       setIsLoadingEnrichment(false);
     } finally {
@@ -1024,6 +1067,7 @@ export default function App() {
           >
             <AuditResults
               siteData={siteData}
+              scanId={scanId}
               isLoadingEnrichment={isLoadingEnrichment}
               activeTab={activeTab}
               setActiveTab={setActiveTab}
