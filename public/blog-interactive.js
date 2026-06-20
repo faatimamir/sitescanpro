@@ -364,6 +364,7 @@
   }
 
   const relatedGuides = [
+    { href: '/resources/website-audit-cost-calculator/', title: 'Website Audit Cost Calculator (2026)' },
     { href: '/resources/search-console-generative-ai-performance-report/', title: 'Search Console Generative AI Performance Report: What It Shows' },
     { href: '/resources/optimize-for-generative-ai-search/', title: "How to Optimize for Generative AI Search: Google's 2026 Guide" },
     { href: '/resources/googlebot-2mb-crawl-limit/', title: "Googlebot's 2MB Crawl Limit: Does Your HTML Get Cut Off?" },
@@ -431,6 +432,7 @@
       '/resources/improve-core-web-vitals/',
     ],
     audit: [
+      '/resources/website-audit-cost-calculator/',
       '/resources/website-audit-report-example/',
       '/resources/website-audit-checklist-small-business/',
       '/resources/best-free-website-audit-tools/',

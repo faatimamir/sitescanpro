@@ -959,7 +959,8 @@ a {
   text-transform: uppercase;
 }
 
-.calculator-grid input {
+.calculator-grid input,
+.calculator-grid select {
   width: 100%;
   min-height: 52px;
   border: 1px solid #cbd5e1;
@@ -971,9 +972,22 @@ a {
   font-weight: 800;
 }
 
-.calculator-grid input:focus {
+.calculator-grid input:focus,
+.calculator-grid select:focus {
   border-color: #059669;
   outline: 3px solid rgba(5, 150, 105, 0.14);
+}
+
+.calculator-grid select {
+  font-size: 15px;
+}
+
+.calculator-grid small {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .calculator-results {

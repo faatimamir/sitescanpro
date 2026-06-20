@@ -335,6 +335,15 @@
     </image:image>
   </url>
   <url>
+    <loc>https://www.sitescanpro.org/resources/website-audit-cost-calculator/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://www.sitescanpro.org/sitemap/</loc>
     <lastmod>2026-06-16</lastmod>
     <changefreq>weekly</changefreq>

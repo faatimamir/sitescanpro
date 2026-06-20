@@ -116,6 +116,11 @@ const landingPages = [
 
 const resourcePages = [
   {
+    title: 'Website Audit Cost Calculator (2026)',
+    href: '/resources/website-audit-cost-calculator/',
+    description: 'A free calculator for estimating website audit hours and pricing by region, site size, audit depth, platform, and hourly rate.',
+  },
+  {
     title: 'Search Console Generative AI Performance Report: What It Shows',
     href: '/resources/search-console-generative-ai-performance-report/',
     description: 'A timely guide to the new AI Overview, AI Mode, and Discover impression reports in Google Search Console.',
@@ -298,6 +303,13 @@ const resourcePages = [
 ];
 
 const latestResourceHighlights = [
+  {
+    title: 'Website Audit Cost Calculator (2026)',
+    href: '/resources/website-audit-cost-calculator/',
+    dateLabel: 'June 20, 2026',
+    category: 'Calculator',
+    description: 'Estimate the cost and workload of a professional website audit in USD, GBP, CAD, or AUD.',
+  },
   {
     title: 'Search Console Generative AI Performance Report: What It Shows',
     href: '/resources/search-console-generative-ai-performance-report/',

@@ -49,13 +49,16 @@ The frontend pushes these privacy-limited events to the Google Tag Manager data 
 - `audit_shared`
 - `audit_summary_copied`
 - `audit_badge_copied`
+- `audit_cost_calculator_used`
+- `audit_cost_estimate_copied`
+- `audit_cost_scan_clicked`
 
 Events include a random `scan_id`, the scanned hostname (not the full URL), and relevant duration or result metadata.
 
 To send them to GA4:
 
 1. In Google Tag Manager, create a **Custom Event** trigger using this regular expression:
-   `^(scan_started|scan_completed|scan_failed|pdf_download_started|pdf_downloaded|pdf_download_failed|audit_shared|audit_summary_copied|audit_badge_copied)$`
+   `^(scan_started|scan_completed|scan_failed|pdf_download_started|pdf_downloaded|pdf_download_failed|audit_shared|audit_summary_copied|audit_badge_copied|audit_cost_calculator_used|audit_cost_estimate_copied|audit_cost_scan_clicked)$`
 2. Create a **Google Analytics: GA4 Event** tag connected to the site's Google tag.
 3. Set the event name to the built-in GTM variable `{{Event}}`.
 4. Attach the custom-event trigger, preview the container, and publish it.
