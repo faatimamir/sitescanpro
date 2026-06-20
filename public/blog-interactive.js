@@ -126,13 +126,13 @@
   function buildTopBannerAd(slotId) {
     const wrapper = createElement('section', 'blog-banner-ad');
     wrapper.dataset.adSlot = slotId || 'top';
-    const label = createElement('p', 'blog-banner-label', 'Advertisement');
+    const label = createElement('p', 'blog-banner-label', 'Partner resource');
     const shell = createElement('div', 'blog-banner-shell');
     const fallback = createElement('a', 'blog-banner-fallback');
     const fallbackCopy = createElement('div', 'blog-banner-fallback-copy');
-    const fallbackEyebrow = createElement('span', 'blog-banner-fallback-eyebrow', 'Direct ad');
-    const fallbackTitle = createElement('span', 'blog-banner-fallback-title', 'Open this direct offer');
-    const fallbackAction = createElement('span', 'blog-banner-fallback-action', 'Open');
+    const fallbackEyebrow = createElement('span', 'blog-banner-fallback-eyebrow', 'Worth exploring');
+    const fallbackTitle = createElement('span', 'blog-banner-fallback-title', 'Discover a helpful option');
+    const fallbackAction = createElement('span', 'blog-banner-fallback-action', 'Learn more');
 
     fallback.href = auditSmartLinkUrl;
     fallback.target = '_blank';
@@ -153,8 +153,8 @@
     const wrapper = createElement('section', 'blog-top-strip-ad');
     const shell = createElement('div', 'blog-top-strip-shell');
     const link = createElement('a', 'blog-top-strip-direct');
-    const eyebrow = createElement('span', 'blog-top-strip-eyebrow', 'Direct ad');
-    const title = createElement('span', 'blog-top-strip-title', 'Open direct offer');
+    const eyebrow = createElement('span', 'blog-top-strip-eyebrow', 'Partner resource');
+    const title = createElement('span', 'blog-top-strip-title', 'Discover something useful');
 
     link.href = auditSmartLinkUrl;
     link.target = '_blank';
@@ -378,18 +378,18 @@
 
   function buildPublisherReferralCard() {
     const card = createElement('aside', 'publisher-referral-card');
-    const eyebrow = createElement('p', 'publisher-referral-eyebrow', 'Publisher referral');
+    const eyebrow = createElement('p', 'publisher-referral-eyebrow', 'Publishing resource');
     const heading = createElement('h3', 'publisher-referral-title', 'Want to monetize your own website traffic?');
     const copy = createElement(
       'p',
       'publisher-referral-copy',
       'Explore Adsterra as a publisher, review its available formats and rules, and decide whether it fits your audience before placing ads.'
     );
-    const link = createElement('a', 'button button-primary publisher-referral-action', 'Explore publisher signup');
+    const link = createElement('a', 'button button-primary publisher-referral-action', 'See publishing options');
     const disclosure = createElement(
       'p',
       'publisher-referral-disclosure',
-      'Referral disclosure: SiteScanPro may earn a referral reward if you join and generate eligible revenue. Your terms and earnings are set by Adsterra.'
+      'Partner note: SiteScanPro may receive support if you join through this link. Your terms and earnings are set by Adsterra.'
     );
 
     link.href = publisherReferralUrl;
