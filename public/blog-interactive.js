@@ -378,19 +378,14 @@
 
   function buildPublisherReferralCard() {
     const card = createElement('aside', 'publisher-referral-card');
-    const eyebrow = createElement('p', 'publisher-referral-eyebrow', 'Publishing resource');
-    const heading = createElement('h3', 'publisher-referral-title', 'Want to monetize your own website traffic?');
+    const eyebrow = createElement('p', 'publisher-referral-eyebrow', 'For website owners');
+    const heading = createElement('h3', 'publisher-referral-title', 'Looking for another way to earn from your traffic?');
     const copy = createElement(
       'p',
       'publisher-referral-copy',
-      'Explore Adsterra as a publisher, review its available formats and rules, and decide whether it fits your audience before placing ads.'
+      'Compare available formats and choose an option that fits your website, audience, and traffic level.'
     );
-    const link = createElement('a', 'button button-primary publisher-referral-action', 'See publishing options');
-    const disclosure = createElement(
-      'p',
-      'publisher-referral-disclosure',
-      'Partner note: SiteScanPro may receive support if you join through this link. Your terms and earnings are set by Adsterra.'
-    );
+    const link = createElement('a', 'button button-primary publisher-referral-action', 'Explore monetization options');
 
     link.href = publisherReferralUrl;
     link.target = '_blank';
@@ -401,7 +396,6 @@
     card.appendChild(heading);
     card.appendChild(copy);
     card.appendChild(link);
-    card.appendChild(disclosure);
     return card;
   }
 
