@@ -978,6 +978,51 @@ a {
   outline: 3px solid rgba(5, 150, 105, 0.14);
 }
 
+.publisher-referral-card {
+  max-width: 680px;
+  margin: 54px 0 18px;
+  padding: clamp(24px, 4vw, 34px);
+  border: 1px solid #a7f3d0;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 58%, #f0fdf4 100%);
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.07);
+}
+
+.publisher-referral-eyebrow {
+  margin: 0;
+  color: #047857;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.publisher-referral-title {
+  margin: 14px 0 0 !important;
+  padding: 0 !important;
+  font-size: clamp(24px, 3vw, 32px) !important;
+}
+
+.publisher-referral-copy {
+  margin-top: 14px !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 16px !important;
+  line-height: 1.65 !important;
+}
+
+.publisher-referral-action {
+  margin-top: 20px;
+}
+
+.publisher-referral-disclosure {
+  margin-top: 16px !important;
+  color: #64748b !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 12px !important;
+  line-height: 1.6 !important;
+}
+
 .calculator-grid select {
   font-size: 15px;
 }

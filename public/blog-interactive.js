@@ -3,6 +3,7 @@
   const blogBannerWideScriptSrc = 'https://thrillingdeepcutlery.com/6f37b8dd70ce3cda21f9ddc9ee04d4b1/invoke.js';
   const blogBannerMiniScriptSrc = 'https://thrillingdeepcutlery.com/e168e6a17a394ee80aaa171c811b55ad/invoke.js';
   const blogRailScriptSrc = 'https://thrillingdeepcutlery.com/93efc7fa82794860391fa1c4704ee285/invoke.js';
+  const publisherReferralUrl = 'https://beta.publishers.adsterra.com/referral/GEzrAep8XC';
   let iframeAdQueue = Promise.resolve();
 
   function slugify(value) {
@@ -363,6 +364,68 @@
     return auditCard;
   }
 
+  function isPublisherReferralContext(pathname) {
+    return (
+      pathname.includes('ad-revenue') ||
+      pathname.includes('adsterra') ||
+      pathname.includes('monetize') ||
+      pathname.includes('monetizing') ||
+      pathname.includes('ads-are-not-earning') ||
+      pathname.includes('smartlinks') ||
+      pathname.includes('traffic-needed-calculator')
+    );
+  }
+
+  function buildPublisherReferralCard() {
+    const card = createElement('aside', 'publisher-referral-card');
+    const eyebrow = createElement('p', 'publisher-referral-eyebrow', 'Publisher referral');
+    const heading = createElement('h3', 'publisher-referral-title', 'Want to monetize your own website traffic?');
+    const copy = createElement(
+      'p',
+      'publisher-referral-copy',
+      'Explore Adsterra as a publisher, review its available formats and rules, and decide whether it fits your audience before placing ads.'
+    );
+    const link = createElement('a', 'button button-primary publisher-referral-action', 'Explore publisher signup');
+    const disclosure = createElement(
+      'p',
+      'publisher-referral-disclosure',
+      'Referral disclosure: SiteScanPro may earn a referral reward if you join and generate eligible revenue. Your terms and earnings are set by Adsterra.'
+    );
+
+    link.href = publisherReferralUrl;
+    link.target = '_blank';
+    link.rel = 'nofollow sponsored noopener noreferrer';
+    link.dataset.publisherReferral = 'contextual-card';
+
+    card.appendChild(eyebrow);
+    card.appendChild(heading);
+    card.appendChild(copy);
+    card.appendChild(link);
+    card.appendChild(disclosure);
+    return card;
+  }
+
+  function addPublisherReferralCard(article) {
+    if (!isPublisherReferralContext(window.location.pathname)) return;
+    if (article.querySelector('.publisher-referral-card')) return;
+    article.appendChild(buildPublisherReferralCard());
+  }
+
+  function trackPublisherReferralLinks(root) {
+    root.querySelectorAll('[data-publisher-referral]').forEach(function (link) {
+      if (link.dataset.publisherReferralTracked === 'true') return;
+      link.dataset.publisherReferralTracked = 'true';
+      link.addEventListener('click', function () {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({
+          event: 'publisher_referral_clicked',
+          referral_placement: link.dataset.publisherReferral || 'unknown',
+          page_path: window.location.pathname,
+        });
+      });
+    });
+  }
+
   const relatedGuides = [
     { href: '/resources/website-audit-cost-calculator/', title: 'Website Audit Cost Calculator (2026)' },
     { href: '/resources/search-console-generative-ai-performance-report/', title: 'Search Console Generative AI Performance Report: What It Shows' },
@@ -710,6 +773,7 @@
     addQuickTakeaways(article, headings);
     addTopBannerAd(article);
     addMidBannerAd(article, headings);
+    addPublisherReferralCard(article);
     addRelatedGuides(article);
     addFloatingRailAd();
     addProgressBar(article);
@@ -730,6 +794,8 @@
       const tocLinks = Array.from(sidebar.querySelectorAll('.toc-link'));
       wireActiveSection(headings, tocLinks);
     }
+
+    trackPublisherReferralLinks(document);
   }
 
   if (document.readyState === 'loading') {
