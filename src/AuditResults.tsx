@@ -5,6 +5,8 @@ import {
   BarChart3,
   CheckCircle2,
   ChevronRight,
+  Code2,
+  Copy,
   Cpu,
   Download,
   ExternalLink,
@@ -17,6 +19,7 @@ import {
   Loader2,
   Monitor,
   Search,
+  Share2,
   ShieldCheck,
   Smartphone,
   TrendingUp,
@@ -1590,6 +1593,7 @@ export default function AuditResults({
 }: Props) {
   const [findingsFilter, setFindingsFilter] = React.useState<FindingsFilter>('all');
   const [isDownloadingPdf, setIsDownloadingPdf] = React.useState(false);
+  const [shareFeedback, setShareFeedback] = React.useState<'summary' | 'share' | 'badge' | 'error' | null>(null);
   const [searchConsoleSnapshot, setSearchConsoleSnapshot] = React.useState<SearchConsoleSnapshot | null>(null);
   const [isLoadingSearchConsole, setIsLoadingSearchConsole] = React.useState(false);
   const [searchConsoleReloadToken, setSearchConsoleReloadToken] = React.useState(0);
@@ -1658,6 +1662,79 @@ export default function AuditResults({
   );
   const pdfClosingGuide = performanceGuides[0] || overviewGuides[0] || issueGuideLibrary.technicalSeoChecklist;
   const showSearchConsoleInsights = Boolean(searchConsoleSnapshot?.connected);
+  const sharedAuditUrl = 'https://www.sitescanpro.org/?utm_source=shared_audit&utm_medium=referral&utm_campaign=audit_share';
+  const auditSummary = [
+    `SiteScanPro audit for ${hostnameLabel}`,
+    `Desktop performance: ${desktopScore}/100`,
+    `Mobile performance: ${mobileScore}/100`,
+    `SEO: ${seoScore}/100`,
+    `Technical: ${technicalScore}/100`,
+    `Critical issues: ${auditReview.critical.length}`,
+    `Run a free website audit: ${sharedAuditUrl}`,
+  ].join('\n');
+  const badgeCode = `<a href="https://www.sitescanpro.org/?utm_source=audited_badge&utm_medium=referral&utm_campaign=site_badge" target="_blank" rel="noopener"><img src="https://www.sitescanpro.org/favicon.svg" alt="SiteScanPro" width="24" height="24" style="vertical-align:middle;margin-right:8px">Audited with SiteScanPro</a>`;
+
+  const showShareFeedback = (feedback: 'summary' | 'share' | 'badge' | 'error') => {
+    setShareFeedback(feedback);
+    window.setTimeout(() => setShareFeedback((current) => (current === feedback ? null : current)), 2400);
+  };
+
+  const copyToClipboard = async (value: string) => {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      return;
+    }
+
+    const textarea = document.createElement('textarea');
+    textarea.value = value;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const copied = document.execCommand('copy');
+    textarea.remove();
+    if (!copied) throw new Error('Clipboard copy was not available.');
+  };
+
+  const copyAuditSummary = async () => {
+    try {
+      await copyToClipboard(auditSummary);
+      trackProductEvent('audit_summary_copied', { scan_id: scanId, scan_host: hostnameLabel });
+      showShareFeedback('summary');
+    } catch {
+      showShareFeedback('error');
+    }
+  };
+
+  const shareAudit = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: `Website audit for ${hostnameLabel}`,
+          text: auditSummary.replace(`\nRun a free website audit: ${sharedAuditUrl}`, ''),
+          url: sharedAuditUrl,
+        });
+        trackProductEvent('audit_shared', { scan_id: scanId, scan_host: hostnameLabel, share_method: 'native' });
+      } else {
+        await copyToClipboard(auditSummary);
+        trackProductEvent('audit_shared', { scan_id: scanId, scan_host: hostnameLabel, share_method: 'clipboard' });
+      }
+      showShareFeedback('share');
+    } catch (error: any) {
+      if (error?.name !== 'AbortError') showShareFeedback('error');
+    }
+  };
+
+  const copyAuditBadge = async () => {
+    try {
+      await copyToClipboard(badgeCode);
+      trackProductEvent('audit_badge_copied', { scan_id: scanId, scan_host: hostnameLabel });
+      showShareFeedback('badge');
+    } catch {
+      showShareFeedback('error');
+    }
+  };
 
   React.useEffect(() => {
     const handleSearchConsoleMessage = (event: MessageEvent) => {
@@ -4733,7 +4810,31 @@ export default function AuditResults({
           </div>
 
           <div className="xl:max-w-2xl xl:self-start xl:-mt-1">
-            <div className="flex justify-start xl:justify-end xl:-translate-y-1">
+            <div className="flex flex-wrap justify-start gap-2 xl:justify-end xl:-translate-y-1">
+              <button
+                type="button"
+                onClick={shareAudit}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
+              >
+                <Share2 className="h-4 w-4" />
+                Share result
+              </button>
+              <button
+                type="button"
+                onClick={copyAuditSummary}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-bold text-gray-700 transition hover:border-emerald-200 hover:text-emerald-700"
+              >
+                <Copy className="h-4 w-4" />
+                Copy summary
+              </button>
+              <button
+                type="button"
+                onClick={copyAuditBadge}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-bold text-gray-700 transition hover:border-emerald-200 hover:text-emerald-700"
+              >
+                <Code2 className="h-4 w-4" />
+                Copy badge
+              </button>
               <button
                 type="button"
                 onClick={downloadPdfReport}
@@ -4744,6 +4845,19 @@ export default function AuditResults({
                 {isDownloadingPdf ? 'Preparing PDF...' : 'Download PDF'}
               </button>
             </div>
+            {shareFeedback ? (
+              <p className={cn('mt-2 text-right text-xs font-semibold', shareFeedback === 'error' ? 'text-amber-700' : 'text-emerald-700')} role="status">
+                {shareFeedback === 'summary'
+                  ? 'Audit summary copied.'
+                  : shareFeedback === 'share'
+                    ? navigator.share
+                      ? 'Share completed.'
+                      : 'Share text copied.'
+                    : shareFeedback === 'badge'
+                      ? 'Backlink badge code copied.'
+                      : 'That action could not be completed in this browser.'}
+              </p>
+            ) : null}
             <div className="mt-4 rounded-2xl border border-gray-100 bg-gray-50/80 p-4">
               <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Focus Mode</p>
               <div className="mt-3 flex flex-wrap gap-2">

@@ -4,7 +4,10 @@ export type ProductAnalyticsEvent =
   | 'scan_failed'
   | 'pdf_download_started'
   | 'pdf_downloaded'
-  | 'pdf_download_failed';
+  | 'pdf_download_failed'
+  | 'audit_shared'
+  | 'audit_summary_copied'
+  | 'audit_badge_copied';
 
 type AnalyticsValue = string | number | boolean | null | undefined;
 
