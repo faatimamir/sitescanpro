@@ -148,7 +148,7 @@
     const label = createElement('p', 'blog-banner-label', 'Advertisement');
     const shell = createElement('div', 'blog-top-strip-shell');
     const slot = createElement('div', 'blog-top-strip-slot');
-    const fallback = createElement('div', 'blog-top-strip-placeholder', 'Ad slot is loading');
+    const fallback = createElement('div', 'blog-top-strip-placeholder', 'Advertisement');
 
     fallback.hidden = true;
     shell.appendChild(slot);

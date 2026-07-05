@@ -56,6 +56,14 @@
             without needing a new visitor.
           </p>
 
+          <h2>Useful benchmark ranges for ad-supported sites</h2>
+          <ul>
+            <li><strong>Pages per session:</strong> 1.1 to 1.4 is usually weak, 1.5 to 2.1 is often healthy for content sites.</li>
+            <li><strong>Bounce behavior:</strong> very high bounce with low engaged time often signals low intent match or heavy ad friction.</li>
+            <li><strong>Viewability:</strong> higher viewability with moderate ad density usually beats aggressive placement with poor retention.</li>
+            <li><strong>Revenue per session:</strong> a better north-star metric than RPM alone when testing UX changes.</li>
+          </ul>
+
           <h2>Fix speed before adding heavier ads</h2>
           <p>
             Ads add weight. If the page is already slow, adding more ad units can make the experience worse. Audit page speed, image size, scripts, and layout
@@ -68,11 +76,31 @@
             generic inspiration posts.
           </p>
 
+          <h2>Data model for deciding what to improve first</h2>
+          <p>Score each page on four fields and sort by opportunity:</p>
+          <ul>
+            <li><strong>Traffic potential:</strong> impressions trend + average position potential.</li>
+            <li><strong>Engagement quality:</strong> engaged time + second-page clicks.</li>
+            <li><strong>Monetization quality:</strong> viewability + revenue per session.</li>
+            <li><strong>Fix complexity:</strong> low/medium/high implementation effort.</li>
+          </ul>
+          <p>
+            Prioritize pages with medium-to-high traffic potential, weak engagement quality, and low-to-medium fix complexity.
+          </p>
+
           <h2>Test one ad change at a time</h2>
           <p>
             Change only one thing, such as an in-article placement or a sidebar unit, then compare impressions, engagement, and revenue. If you change
             everything at once, you will not know what worked.
           </p>
+
+          <h2>14-day test cadence</h2>
+          <ol>
+            <li>Days 1 to 3: baseline metrics by page template.</li>
+            <li>Days 4 to 8: one layout or placement change only.</li>
+            <li>Days 9 to 12: review CTR, viewability, and session depth.</li>
+            <li>Days 13 to 14: keep winner and log learnings before the next test.</li>
+          </ol>
 
           <h2>Next step</h2>
           <p>
