@@ -126,43 +126,37 @@
   function buildTopBannerAd(slotId) {
     const wrapper = createElement('section', 'blog-banner-ad');
     wrapper.dataset.adSlot = slotId || 'top';
-    const label = createElement('p', 'blog-banner-label', 'Partner resource');
+    const label = createElement('p', 'blog-banner-label', 'Advertisement');
     const shell = createElement('div', 'blog-banner-shell');
-    const fallback = createElement('a', 'blog-banner-fallback');
-    const fallbackCopy = createElement('div', 'blog-banner-fallback-copy');
-    const fallbackEyebrow = createElement('span', 'blog-banner-fallback-eyebrow', 'Worth exploring');
-    const fallbackTitle = createElement('span', 'blog-banner-fallback-title', 'Discover a helpful option');
-    const fallbackAction = createElement('span', 'blog-banner-fallback-action', 'Learn more');
+    const slot = createElement('div', 'blog-banner-slot');
+    const fallback = createElement('div', 'blog-banner-fallback', 'Ad slot is loading');
 
-    fallback.href = auditSmartLinkUrl;
-    fallback.target = '_blank';
-    fallback.rel = 'nofollow sponsored noopener noreferrer';
+    fallback.hidden = true;
 
-    fallbackCopy.appendChild(fallbackEyebrow);
-    fallbackCopy.appendChild(fallbackTitle);
-    fallback.appendChild(fallbackCopy);
-    fallback.appendChild(fallbackAction);
-
+    shell.appendChild(slot);
     shell.appendChild(fallback);
     wrapper.appendChild(label);
     wrapper.appendChild(shell);
+
+    injectTopBannerAd(slot, fallback);
+
     return wrapper;
   }
 
   function buildTopStripAd() {
     const wrapper = createElement('section', 'blog-top-strip-ad');
+    const label = createElement('p', 'blog-banner-label', 'Advertisement');
     const shell = createElement('div', 'blog-top-strip-shell');
-    const link = createElement('a', 'blog-top-strip-direct');
-    const eyebrow = createElement('span', 'blog-top-strip-eyebrow', 'Partner resource');
-    const title = createElement('span', 'blog-top-strip-title', 'Discover something useful');
+    const slot = createElement('div', 'blog-top-strip-slot');
+    const fallback = createElement('div', 'blog-top-strip-placeholder', 'Ad slot is loading');
 
-    link.href = auditSmartLinkUrl;
-    link.target = '_blank';
-    link.rel = 'nofollow sponsored noopener noreferrer';
-    link.appendChild(eyebrow);
-    link.appendChild(title);
-    shell.appendChild(link);
+    fallback.hidden = true;
+    shell.appendChild(slot);
+    shell.appendChild(fallback);
+    wrapper.appendChild(label);
     wrapper.appendChild(shell);
+
+    injectTopBannerAd(slot, fallback);
 
     return wrapper;
   }
@@ -754,9 +748,12 @@
     const article = main && main.querySelector('article.prose');
     if (!main) return;
     if (!article) {
+      document.body.classList.remove('blog-medium');
       addTopStripAd(main);
       return;
     }
+
+    document.body.classList.add('blog-medium');
 
     const headings = Array.from(article.querySelectorAll('h2, h3'));
     if (!headings.length) return;
