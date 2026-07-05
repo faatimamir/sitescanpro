@@ -136,6 +136,21 @@ const resourcePages = [
     description: 'A practical guide to Googlebot byte limits, oversized HTML, rendering, metadata placement, and crawl-safe pages.',
   },
   {
+    title: 'AI Overviews Reduced My CTR: What To Fix in 2026',
+    href: '/resources/ai-overviews-ctr-drop-2026/',
+    description: 'A practical 2026 playbook for high-impression pages that lost clicks after AI Overviews and richer search answers.',
+  },
+  {
+    title: 'Topical Authority in 2026: Build Clusters That Actually Rank',
+    href: '/resources/topical-authority-clusters-2026/',
+    description: 'A practical framework for building topic clusters and internal paths that grow traffic and page depth.',
+  },
+  {
+    title: 'INP Optimization Playbook (2026): Improve Interaction Speed',
+    href: '/resources/core-web-vitals-inp-playbook-2026/',
+    description: 'A clear INP optimization guide for interaction lag, long tasks, and third-party script pressure.',
+  },
+  {
     title: 'Ad Revenue Calculator: Estimate Website Earnings',
     href: '/resources/ad-revenue-calculator/',
     description: 'An interactive calculator for estimating monthly and yearly website ad revenue from visitors, pages per visit, fill rate, and CPM.',
@@ -330,6 +345,27 @@ const latestResourceHighlights = [
     dateLabel: 'June 20, 2026',
     category: 'Technical SEO',
     description: 'What Googlebot fetches, what it ignores after the byte cutoff, and how to keep critical content visible.',
+  },
+  {
+    title: 'AI Overviews Reduced My CTR: What To Fix in 2026',
+    href: '/resources/ai-overviews-ctr-drop-2026/',
+    dateLabel: 'July 5, 2026',
+    category: 'AI Search',
+    description: 'What to fix when impressions stay high but CTR drops in AI-heavy search results.',
+  },
+  {
+    title: 'Topical Authority in 2026: Build Clusters That Actually Rank',
+    href: '/resources/topical-authority-clusters-2026/',
+    dateLabel: 'July 5, 2026',
+    category: 'SEO Strategy',
+    description: 'A practical cluster model for small sites that need sustainable growth and better session depth.',
+  },
+  {
+    title: 'INP Optimization Playbook (2026): Improve Interaction Speed',
+    href: '/resources/core-web-vitals-inp-playbook-2026/',
+    dateLabel: 'July 5, 2026',
+    category: 'Core Web Vitals',
+    description: 'How to prioritize INP fixes for sluggish interactions and heavy third-party scripts.',
   },
   {
     title: 'Ad Revenue Calculator: Estimate Website Earnings',
@@ -1337,14 +1373,9 @@ export default function App() {
             <a href="#faq" className="hover:text-emerald-600 transition-colors">FAQ</a>
           </div>
           <div className="mt-5 flex justify-center">
-            <a
-              href="https://thrillingdeepcutlery.com/q3x34uxfn?key=6c6838a7163ee008995b2fcf7d2ade5e"
-              target="_blank"
-              rel="nofollow sponsored noopener noreferrer"
-              className="inline-flex items-center justify-center rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-700 transition hover:bg-emerald-100"
-            >
-              Sponsored Offer
-            </a>
+            <div className="w-full max-w-[320px]">
+              <SponsoredAdBlock variant="sideMiniDirect" />
+            </div>
           </div>
           <div className="mt-12 pt-8 border-t border-gray-100 text-gray-300 text-xs">
             Copyright 2026 SiteScan Pro. All rights reserved.

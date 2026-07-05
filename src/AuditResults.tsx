@@ -1594,6 +1594,12 @@ export default function AuditResults({
   const [findingsFilter, setFindingsFilter] = React.useState<FindingsFilter>('all');
   const [isDownloadingPdf, setIsDownloadingPdf] = React.useState(false);
   const [shareFeedback, setShareFeedback] = React.useState<'summary' | 'share' | 'badge' | 'error' | null>(null);
+  const [reportEmail, setReportEmail] = React.useState('');
+  const [isSubmittingReportEmail, setIsSubmittingReportEmail] = React.useState(false);
+  const [reportEmailFeedback, setReportEmailFeedback] = React.useState<{
+    tone: 'success' | 'error';
+    message: string;
+  } | null>(null);
   const [searchConsoleSnapshot, setSearchConsoleSnapshot] = React.useState<SearchConsoleSnapshot | null>(null);
   const [isLoadingSearchConsole, setIsLoadingSearchConsole] = React.useState(false);
   const [searchConsoleReloadToken, setSearchConsoleReloadToken] = React.useState(0);
@@ -1733,6 +1739,78 @@ export default function AuditResults({
       showShareFeedback('badge');
     } catch {
       showShareFeedback('error');
+    }
+  };
+
+  const submitReportEmailCapture = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const normalizedEmail = reportEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setReportEmailFeedback({ tone: 'error', message: 'Enter a valid email address first.' });
+      return;
+    }
+
+    if (isSubmittingReportEmail) return;
+
+    setIsSubmittingReportEmail(true);
+    setReportEmailFeedback(null);
+    trackProductEvent('report_email_capture_started', {
+      scan_id: scanId,
+      scan_host: hostnameLabel,
+    });
+
+    try {
+      const response = await fetch('/api/report-email-capture', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: normalizedEmail,
+          url: siteData.url,
+          scanId,
+          hostname: hostnameLabel,
+          desktopScore,
+          mobileScore,
+          seoScore,
+          technicalScore,
+          criticalIssues: auditReview.critical.length,
+          recommendedIssues: auditReview.recommended.length,
+        }),
+      });
+
+      const payload = (await response.json().catch(() => null)) as { error?: string; delivery?: 'webhook' | 'disabled' } | null;
+
+      if (!response.ok) {
+        throw new Error(payload?.error || 'Request failed');
+      }
+
+      trackProductEvent('report_email_capture_succeeded', {
+        scan_id: scanId,
+        scan_host: hostnameLabel,
+        delivery: payload?.delivery || 'unknown',
+      });
+      setReportEmail('');
+      setReportEmailFeedback({
+        tone: 'success',
+        message:
+          payload?.delivery === 'webhook'
+            ? 'Done. We will email your report summary and fix-first checklist shortly.'
+            : 'Saved. Your request has been captured.',
+      });
+    } catch (error: any) {
+      trackProductEvent('report_email_capture_failed', {
+        scan_id: scanId,
+        scan_host: hostnameLabel,
+        reason: error?.message || 'request_failed',
+      });
+      setReportEmailFeedback({
+        tone: 'error',
+        message: 'Could not capture your request right now. Please try again in a moment.',
+      });
+    } finally {
+      setIsSubmittingReportEmail(false);
     }
   };
 
@@ -4858,6 +4936,35 @@ export default function AuditResults({
                       : 'That action could not be completed in this browser.'}
               </p>
             ) : null}
+            <div className="mt-4 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
+              <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Email This Report + Fixes</p>
+              <p className="mt-2 text-sm text-gray-600">
+                Send this scan summary and fix-first checklist to your inbox so you can work through it later.
+              </p>
+              <form onSubmit={submitReportEmailCapture} className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="email"
+                  required
+                  value={reportEmail}
+                  onChange={(event) => setReportEmail(event.target.value)}
+                  placeholder="you@company.com"
+                  className="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm text-gray-800 outline-none transition focus:border-emerald-400"
+                  aria-label="Email address"
+                />
+                <button
+                  type="submit"
+                  disabled={isSubmittingReportEmail}
+                  className="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+                >
+                  {isSubmittingReportEmail ? 'Saving...' : 'Email me'}
+                </button>
+              </form>
+              {reportEmailFeedback ? (
+                <p className={cn('mt-2 text-xs font-semibold', reportEmailFeedback.tone === 'success' ? 'text-emerald-700' : 'text-amber-700')} role="status">
+                  {reportEmailFeedback.message}
+                </p>
+              ) : null}
+            </div>
             <div className="mt-4 rounded-2xl border border-gray-100 bg-gray-50/80 p-4">
               <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Focus Mode</p>
               <div className="mt-3 flex flex-wrap gap-2">

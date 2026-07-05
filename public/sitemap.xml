@@ -3,7 +3,7 @@
   xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.sitescanpro.org/</loc>
-    <lastmod>2026-06-16</lastmod>
+    <lastmod>2026-06-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://www.sitescanpro.org/broken-link-checker/</loc>
-    <lastmod>2026-04-10</lastmod>
+    <lastmod>2026-06-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -21,7 +21,7 @@
   </url>
   <url>
     <loc>https://www.sitescanpro.org/contact/</loc>
-    <lastmod>2026-04-10</lastmod>
+    <lastmod>2026-06-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
@@ -30,7 +30,7 @@
   </url>
   <url>
     <loc>https://www.sitescanpro.org/free-audit/</loc>
-    <lastmod>2026-04-10</lastmod>
+    <lastmod>2026-06-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -39,7 +39,7 @@
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/</loc>
-    <lastmod>2026-06-16</lastmod>
+    <lastmod>2026-07-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -48,294 +48,6 @@
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/ad-revenue-calculator/</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/best-free-website-audit-tools/</loc>
-    <lastmod>2026-04-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/visuals/free-website-audit-tool-overview.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/fix-broken-links/</loc>
-    <lastmod>2026-04-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/free-website-health-checker/</loc>
-    <lastmod>2026-04-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/visuals/free-website-health-checker-report.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/free-website-seo-checker/</loc>
-    <lastmod>2026-04-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/visuals/free-website-seo-checker-report.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/get-indexed-on-google/</loc>
-    <lastmod>2026-04-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/google-ai-overviews-ai-mode-2026/</loc>
-    <lastmod>2026-04-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/google-trends-content-ideas-2026/</loc>
-    <lastmod>2026-04-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/how-much-traffic-for-adsterra/</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/how-to-choose-a-website-audit-tool/</loc>
-    <lastmod>2026-04-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/how-to-fix-slow-website/</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/how-to-get-organic-traffic-new-website/</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/how-to-get-seen-on-google-2026/</loc>
-    <lastmod>2026-04-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/how-to-increase-website-ad-revenue/</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/how-to-monetize-website-with-low-traffic/</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/improve-core-web-vitals/</loc>
-    <lastmod>2026-04-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/local-business-website-audit/</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/old-website-stops-getting-traffic/</loc>
-    <lastmod>2026-04-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/search-console-ai-powered-configuration-2026/</loc>
-    <lastmod>2026-04-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/search-console-impressions-no-clicks/</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/seo-checklist-before-monetizing-website/</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/smartlinks-without-website/</loc>
-    <lastmod>2026-04-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/visuals/smartlinks-without-website-hero.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/technical-seo-audit-cost-small-business/</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/visuals/free-website-audit-tool-overview.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/technical-seo-audit-for-small-business/</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/visuals/technical-seo-audit-report.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/technical-seo-audit-tool-beginners/</loc>
-    <lastmod>2026-04-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/visuals/technical-seo-audit-report.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/technical-seo-checklist/</loc>
-    <lastmod>2026-04-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/traffic-needed-calculator/</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/website-audit-checklist-small-business/</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/website-audit-report-example/</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/visuals/free-website-audit-tool-overview.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/website-audit-tool-small-business/</loc>
-    <lastmod>2026-04-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/visuals/free-website-audit-tool-overview.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/why-sitemap-matters/</loc>
-    <lastmod>2026-04-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/why-website-ads-are-not-earning/</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.sitescanpro.org/resources/website-audit-cost-calculator/</loc>
     <lastmod>2026-06-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -344,16 +56,178 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.sitescanpro.org/sitemap/</loc>
-    <lastmod>2026-06-16</lastmod>
+    <loc>https://www.sitescanpro.org/resources/ai-overviews-ctr-drop-2026/</loc>
+    <lastmod>2026-07-05</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/best-free-website-audit-tools/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/free-website-audit-tool-overview.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/core-web-vitals-inp-playbook-2026/</loc>
+    <lastmod>2026-07-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/fix-broken-links/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/free-website-health-checker/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/free-website-health-checker-report.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/free-website-seo-checker/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/free-website-seo-checker-report.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/get-indexed-on-google/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/google-ai-overviews-ai-mode-2026/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/google-trends-content-ideas-2026/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
     <image:image>
       <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
     </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/googlebot-2mb-crawl-limit/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/how-much-traffic-for-adsterra/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/how-to-choose-a-website-audit-tool/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/how-to-fix-slow-website/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/how-to-get-organic-traffic-new-website/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/how-to-get-seen-on-google-2026/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/how-to-increase-website-ad-revenue/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/how-to-monetize-website-with-low-traffic/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/improve-core-web-vitals/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/local-business-website-audit/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/old-website-stops-getting-traffic/</loc>
     <lastmod>2026-06-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -371,6 +245,15 @@
     </image:image>
   </url>
   <url>
+    <loc>https://www.sitescanpro.org/resources/search-console-ai-powered-configuration-2026/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://www.sitescanpro.org/resources/search-console-generative-ai-performance-report/</loc>
     <lastmod>2026-06-20</lastmod>
     <changefreq>weekly</changefreq>
@@ -380,8 +263,152 @@
     </image:image>
   </url>
   <url>
+    <loc>https://www.sitescanpro.org/resources/search-console-impressions-no-clicks/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/seo-checklist-before-monetizing-website/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/smartlinks-without-website/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/smartlinks-without-website-hero.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/technical-seo-audit-cost-small-business/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/free-website-audit-tool-overview.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/technical-seo-audit-for-small-business/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/technical-seo-audit-report.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/technical-seo-audit-tool-beginners/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/technical-seo-audit-report.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/technical-seo-checklist/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/topical-authority-clusters-2026/</loc>
+    <lastmod>2026-07-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/traffic-needed-calculator/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/website-audit-checklist-small-business/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/website-audit-cost-calculator/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/website-audit-report-example/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/free-website-audit-tool-overview.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/website-audit-tool-small-business/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/free-website-audit-tool-overview.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/why-sitemap-matters/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/why-website-ads-are-not-earning/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/sitemap/</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://www.sitescanpro.org/technical-seo-checker/</loc>
-    <lastmod>2026-06-16</lastmod>
+    <lastmod>2026-06-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -390,7 +417,7 @@
   </url>
   <url>
     <loc>https://www.sitescanpro.org/terms-of-service/</loc>
-    <lastmod>2026-04-10</lastmod>
+    <lastmod>2026-06-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
     <image:image>
@@ -399,7 +426,7 @@
   </url>
   <url>
     <loc>https://www.sitescanpro.org/website-audit-tool/</loc>
-    <lastmod>2026-04-10</lastmod>
+    <lastmod>2026-06-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -408,7 +435,7 @@
   </url>
   <url>
     <loc>https://www.sitescanpro.org/website-performance-audit/</loc>
-    <lastmod>2026-06-16</lastmod>
+    <lastmod>2026-06-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>

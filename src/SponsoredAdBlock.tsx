@@ -90,58 +90,43 @@ function mountHasIframeCreative(mount: HTMLDivElement | null) {
 function DirectAdFallback({ size }: { size: DirectFallbackSize }) {
   if (size === 'rail') {
     return (
-      <a
-        href={auditSmartLinkUrl}
-        target="_blank"
-        rel="nofollow sponsored noopener noreferrer"
-        className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[24px] border border-emerald-100 bg-[radial-gradient(circle_at_top,_rgba(16,185,129,0.2),_transparent_42%),linear-gradient(180deg,_#f7fffb_0%,_#ecfdf5_55%,_#d1fae5_100%)] p-5 text-left shadow-[0_18px_44px_rgba(15,23,42,0.08)]"
-      >
+      <div className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[24px] border border-emerald-100 bg-[radial-gradient(circle_at_top,_rgba(16,185,129,0.2),_transparent_42%),linear-gradient(180deg,_#f7fffb_0%,_#ecfdf5_55%,_#d1fae5_100%)] p-5 text-left shadow-[0_18px_44px_rgba(15,23,42,0.08)]">
         <span className="inline-flex w-fit rounded-full border border-emerald-200 bg-white/90 px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-emerald-700">
-          Partner
+          Advertisement
         </span>
         <div>
-          <p className="text-2xl font-black leading-tight text-slate-900">Open this featured offer</p>
-          <p className="mt-3 text-sm leading-6 text-slate-600">If the banner does not load, this backup link keeps the ad space working.</p>
+          <p className="text-2xl font-black leading-tight text-slate-900">Ad slot is loading</p>
+          <p className="mt-3 text-sm leading-6 text-slate-600">This placement shows a direct ad when inventory is available.</p>
         </div>
-        <span className="inline-flex w-fit items-center rounded-full bg-emerald-600 px-4 py-2 text-sm font-black text-white shadow-sm transition hover:bg-emerald-700">
-          Open now
+        <span className="inline-flex w-fit items-center rounded-full bg-emerald-600 px-4 py-2 text-sm font-black text-white shadow-sm">
+          Ad placement
         </span>
-      </a>
+      </div>
     );
   }
 
   if (size === 'wide') {
     return (
-      <a
-        href={auditSmartLinkUrl}
-        target="_blank"
-        rel="nofollow sponsored noopener noreferrer"
-        className="absolute inset-0 flex items-center justify-between gap-3 overflow-hidden rounded-[18px] border border-emerald-100 bg-[linear-gradient(90deg,_#f0fdf4_0%,_#ffffff_45%,_#d1fae5_100%)] px-4 text-left shadow-[0_14px_34px_rgba(15,23,42,0.06)]"
-      >
+      <div className="absolute inset-0 flex items-center justify-between gap-3 overflow-hidden rounded-[18px] border border-emerald-100 bg-[linear-gradient(90deg,_#f0fdf4_0%,_#ffffff_45%,_#d1fae5_100%)] px-4 text-left shadow-[0_14px_34px_rgba(15,23,42,0.06)]">
         <div className="min-w-0">
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-700">Partner</p>
-          <p className="mt-1 truncate text-sm font-black text-slate-900">Open the featured sponsor offer</p>
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-700">Advertisement</p>
+          <p className="mt-1 truncate text-sm font-black text-slate-900">Direct ad placement</p>
         </div>
         <span className="inline-flex shrink-0 items-center rounded-full bg-emerald-600 px-3 py-2 text-xs font-black text-white">
-          Visit
+          Loading
         </span>
-      </a>
+      </div>
     );
   }
 
   return (
-    <a
-      href={auditSmartLinkUrl}
-      target="_blank"
-      rel="nofollow sponsored noopener noreferrer"
-      className="absolute inset-0 flex items-center justify-between gap-3 overflow-hidden rounded-[18px] border border-emerald-100 bg-[linear-gradient(90deg,_#f0fdf4_0%,_#ffffff_45%,_#d1fae5_100%)] px-4 text-left shadow-[0_14px_34px_rgba(15,23,42,0.06)]"
-    >
+    <div className="absolute inset-0 flex items-center justify-between gap-3 overflow-hidden rounded-[18px] border border-emerald-100 bg-[linear-gradient(90deg,_#f0fdf4_0%,_#ffffff_45%,_#d1fae5_100%)] px-4 text-left shadow-[0_14px_34px_rgba(15,23,42,0.06)]">
       <div className="min-w-0">
-        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-700">Partner</p>
-        <p className="mt-1 truncate text-xs font-black text-slate-900">Open sponsored offer</p>
+        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-700">Advertisement</p>
+        <p className="mt-1 truncate text-xs font-black text-slate-900">Direct ad placement</p>
       </div>
-      <span className="inline-flex shrink-0 items-center rounded-full bg-emerald-600 px-3 py-2 text-[11px] font-black text-white">Open</span>
-    </a>
+      <span className="inline-flex shrink-0 items-center rounded-full bg-emerald-600 px-3 py-2 text-[11px] font-black text-white">Loading</span>
+    </div>
   );
 }
 
