@@ -18,13 +18,6 @@ type DeferredRequestOptions = {
   includeSeoSuggestions: boolean;
 };
 
-const keywordPills = [
-  'Free website health checker',
-  'Best free website audit tools',
-  'Technical SEO audit tool',
-  'Website audit tool for small business',
-];
-
 const auditAreas = [
   {
     title: 'Full technical SEO scan',
@@ -201,9 +194,9 @@ const resourcePages = [
     description: 'A small-business audit workflow for indexing, metadata, speed, broken links, schema, trust signals, and lead conversion.',
   },
   {
-    title: 'Website Audit Report Example: What a Useful Report Should Show',
+    title: 'Real Website Audit PDF Example',
     href: '/resources/website-audit-report-example/',
-    description: 'A practical guide to what a useful website audit report should show before someone acts on the findings.',
+    description: 'See pages from a real SiteScan Pro PDF with scores, findings, and performance recommendations.',
   },
   {
     title: 'Local Business Website Audit: SEO, Speed, and Trust Checks',
@@ -438,11 +431,11 @@ const latestResourceHighlights = [
     description: 'A practical audit workflow for small business websites that need more trust and better lead paths.',
   },
   {
-    title: 'Website Audit Report Example: What a Useful Report Should Show',
+    title: 'Real Website Audit PDF Example',
     href: '/resources/website-audit-report-example/',
-    dateLabel: 'June 16, 2026',
+    dateLabel: 'September 30, 2026',
     category: 'Audit Reports',
-    description: 'A guide for turning technical audit findings into a readable report and clear next steps.',
+    description: 'Screenshots from a real PDF audit with scores, findings, and clear next steps.',
   },
   {
     title: 'Local Business Website Audit: SEO, Speed, and Trust Checks',
@@ -1014,12 +1007,13 @@ export default function App() {
           )}
 
           {!siteData && !isAnalyzing && (
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              {keywordPills.map((pill) => (
-                <span key={pill} className="rounded-full border border-emerald-100 bg-white px-3 py-1.5 text-xs md:text-sm font-semibold text-gray-600 shadow-sm">
-                  {pill}
-                </span>
-              ))}
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm">
+              <a href="/resources/website-audit-report-example/" className="rounded-full border border-emerald-200 bg-white px-4 py-2 font-semibold text-emerald-800 shadow-sm transition hover:bg-emerald-50">
+                See a real audit PDF example
+              </a>
+              <a href="/seo-site-scan/" className="rounded-full border border-gray-200 bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm transition hover:border-emerald-200 hover:text-emerald-800">
+                What an SEO site scan checks
+              </a>
             </div>
           )}
         </div>

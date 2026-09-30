@@ -3,7 +3,7 @@
   xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.sitescanpro.org/</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -39,7 +39,7 @@
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/</loc>
-    <lastmod>2026-07-05</lastmod>
+    <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -282,7 +282,7 @@
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/seo-site-scan-checklist-2026/</loc>
-    <lastmod>2026-07-05</lastmod>
+    <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -336,7 +336,7 @@
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/technical-seo-scan-vs-full-audit/</loc>
-    <lastmod>2026-07-05</lastmod>
+    <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -381,16 +381,28 @@
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/website-audit-report-example/</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/aiattorney-audit-page-2.png</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/aiattorney-audit-page-4.png</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/aiattorney-audit-page-6.png</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/aiattorney-audit-page-7.png</image:loc>
+    </image:image>
     <image:image>
       <image:loc>https://www.sitescanpro.org/visuals/free-website-audit-tool-overview.png</image:loc>
     </image:image>
   </url>
   <url>
     <loc>https://www.sitescanpro.org/resources/website-audit-tool-small-business/</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -426,9 +438,12 @@
   </url>
   <url>
     <loc>https://www.sitescanpro.org/seo-site-scan/</loc>
-    <lastmod>2026-07-05</lastmod>
+    <lastmod>2026-09-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/visuals/aiattorney-audit-page-2.png</image:loc>
+    </image:image>
     <image:image>
       <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
     </image:image>

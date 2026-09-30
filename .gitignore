@@ -6,3 +6,11 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Keep test files out of version control.
+**/__tests__/
+**/__snapshots__/
+**/test/
+**/tests/
+**/*.test.*
+**/*.spec.*
