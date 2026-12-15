@@ -726,9 +726,59 @@ body.blog-medium .breadcrumb {
 .blog-floating-rail {
   position: fixed;
   top: 150px;
-  right: 18px;
+  right: 14px;
   z-index: 14;
   width: 160px;
+}
+
+.blog-floating-rail.is-left {
+  right: auto;
+  left: 14px;
+}
+
+.blog-floating-rail.is-right {
+  right: 14px;
+}
+
+.blog-sticky-nav-ad {
+  display: flex;
+  justify-content: center;
+  padding: 6px 12px 8px;
+  border-top: 1px solid #e5e7eb;
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.blog-sticky-nav-shell {
+  position: relative;
+  width: min(100%, 468px);
+  min-height: 60px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.blog-sticky-nav-slot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 60px;
+}
+
+.blog-sticky-nav-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #64748b;
 }
 
 .blog-floating-rail-shell {

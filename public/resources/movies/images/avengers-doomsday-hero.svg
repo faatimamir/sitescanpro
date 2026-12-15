@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#050509"/>
+    </radialGradient>
+    <radialGradient id="portal" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#10b981" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="crimson" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#f43f5e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="600" cy="338" r="280" fill="url(#portal)"/>
+  <circle cx="880" cy="180" r="220" fill="url(#crimson)"/>
+  <circle cx="600" cy="338" r="210" fill="none" stroke="#34d399" stroke-width="3" stroke-opacity="0.65" stroke-dasharray="18 10"/>
+  <circle cx="600" cy="338" r="165" fill="none" stroke="#f43f5e" stroke-width="2" stroke-opacity="0.6" stroke-dasharray="8 12"/>
+  <circle cx="600" cy="338" r="120" fill="none" stroke="#a7f3d0" stroke-width="1.5" stroke-opacity="0.45"/>
+  <polygon points="600,130 638,300 810,338 638,376 600,546 562,376 390,338 562,300" fill="#ecfdf5" fill-opacity="0.14"/>
+  <g fill="#f8fafc" fill-opacity="0.55">
+    <circle cx="190" cy="140" r="2.5"/><circle cx="240" cy="490" r="2"/><circle cx="960" cy="480" r="3"/>
+    <circle cx="1020" cy="150" r="2"/><circle cx="320" cy="220" r="1.5"/><circle cx="840" cy="540" r="2"/>
+  </g>
+</svg>

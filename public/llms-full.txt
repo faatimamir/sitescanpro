@@ -42,3 +42,28 @@ Educational resources:
 
 Short product summary:
 SiteScanPro scans any public URL and explains what is healthy, what needs work, and what should be fixed first across technical SEO, performance, metadata, links, and indexing.
+
+
+## 2026–2027 AI News, US Search & Monetization Guides
+- Google AI Mode vs Traditional SEO (Late 2026): https://www.sitescanpro.org/resources/google-ai-mode-vs-traditional-seo-2026/
+- 2027 AI, SEO & Web Updates: https://www.sitescanpro.org/resources/seo-ai-predictions-2027/
+- OpenAI GPT-6.3 Astra & Skydive Agent (Dec 2026): https://www.sitescanpro.org/resources/openai-gpt-6-3-astra-skydive-agent-december-2026/
+- What Is ChatGPT Skydive?: https://www.sitescanpro.org/resources/what-is-chatgpt-skydive-openai-agent-2026/
+- Google Gemini Agent & Multi-Model Support (Dec 2026): https://www.sitescanpro.org/resources/google-gemini-agent-multi-model-december-2026/
+- Anthropic Claude Duet & AI Overreliance Study: https://www.sitescanpro.org/resources/anthropic-claude-duet-ai-overreliance-2026/
+- Google Flow vs Whisk AI vs Google AI Studio: https://www.sitescanpro.org/resources/google-flow-vs-whisk-ai-vs-ai-studio-2026/
+- ChatGPT vs Gemini vs Claude (Late 2026): https://www.sitescanpro.org/resources/chatgpt-vs-gemini-vs-claude-late-2026/
+- Google Year in Search 2026 (US) for Creators: https://www.sitescanpro.org/resources/google-year-in-search-2026-us-trends-creators/
+- Best Free Website Audit Tools (US Small Business): https://www.sitescanpro.org/resources/best-website-audit-tools-usa-small-business-2026/
+- US Small Business Local SEO Checklist (2027): https://www.sitescanpro.org/resources/us-small-business-local-seo-checklist-2027/
+- Best Free SEO Tools for Bloggers (2027): https://www.sitescanpro.org/resources/best-free-seo-tools-for-bloggers-usa-2027/
+- Google AdSense vs Adsterra (2027): https://www.sitescanpro.org/resources/google-adsense-vs-adsterra-small-sites-2027/
+
+## CineGuide 2026–2027 Movies & Returning TV Seasons
+- Movies & Sequel Explorer Hub: https://www.sitescanpro.org/resources/movies/
+- Avengers: Doomsday (Dec 18, 2026) Watch Order & Secret Wars Connection: https://www.sitescanpro.org/resources/movies/avengers-doomsday-release-watch-order-secret-wars-2026/
+- Dune: Part Three (Dec 18, 2026) & Dune Messiah Timeline: https://www.sitescanpro.org/resources/movies/dune-part-three-review-sequel-timeline-2026/
+- Most Anticipated 2027 TV Seasons (Stranger Things 5, The Last of Us S3, Wednesday S3, Daredevil S3, White Lotus S4): https://www.sitescanpro.org/resources/movies/upcoming-2027-tv-seasons-release-guide/
+- Spider-Man: Brand New Day (2026) Review & No Way Home Sequel Guide: https://www.sitescanpro.org/resources/movies/spider-man-brand-new-day-review-sequel-timeline-2026/
+- Toy Story 5 (2026) Review & Toy Story 4 Connection: https://www.sitescanpro.org/resources/movies/toy-story-5-review-sequel-connection-2026/
+- The Hunger Games: Sunrise on the Reaping (2026) Review & Trilogy Timeline: https://www.sitescanpro.org/resources/movies/hunger-games-sunrise-on-the-reaping-prequel-connection-2026/

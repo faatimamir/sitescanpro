@@ -19,5 +19,16 @@ Helpful guides:
 - How to choose a website audit tool: https://www.sitescanpro.org/resources/how-to-choose-a-website-audit-tool/
 - Why sitemap.xml matters for small websites: https://www.sitescanpro.org/resources/why-sitemap-matters/
 - How to fix a slow website: https://www.sitescanpro.org/resources/how-to-fix-slow-website/
+- Google AI Mode vs Traditional SEO (2026): https://www.sitescanpro.org/resources/google-ai-mode-vs-traditional-seo-2026/
+- 2027 AI & SEO Predictions: https://www.sitescanpro.org/resources/seo-ai-predictions-2027/
+- ChatGPT vs Gemini vs Claude (Late 2026): https://www.sitescanpro.org/resources/chatgpt-vs-gemini-vs-claude-late-2026/
+- What Is ChatGPT Skydive (Dec 2026): https://www.sitescanpro.org/resources/what-is-chatgpt-skydive-openai-agent-2026/
+- CineGuide 2026–2027 Movies & TV Hub: https://www.sitescanpro.org/resources/movies/
+- Avengers: Doomsday (Dec 18, 2026) Watch Order & Secret Wars Link: https://www.sitescanpro.org/resources/movies/avengers-doomsday-release-watch-order-secret-wars-2026/
+- Dune: Part Three (Dec 18, 2026) & Dune Messiah Guide: https://www.sitescanpro.org/resources/movies/dune-part-three-review-sequel-timeline-2026/
+- Most Anticipated 2027 TV Show Seasons: https://www.sitescanpro.org/resources/movies/upcoming-2027-tv-seasons-release-guide/
+- Spider-Man: Brand New Day (2026) Review & Sequel Guide: https://www.sitescanpro.org/resources/movies/spider-man-brand-new-day-review-sequel-timeline-2026/
+- Toy Story 5 (2026) Review & Sequel Connection: https://www.sitescanpro.org/resources/movies/toy-story-5-review-sequel-connection-2026/
+- The Hunger Games: Sunrise on the Reaping (2026) Review & Timeline: https://www.sitescanpro.org/resources/movies/hunger-games-sunrise-on-the-reaping-prequel-connection-2026/
 
 Full guide: https://www.sitescanpro.org/llms-full.txt

@@ -50,22 +50,43 @@
         <section class="cine-selector" aria-label="Movie and sequel selector">
           <label for="movie-picker">Choose a movie to inspect its sequel / prequel chain</label>
           <select id="movie-picker">
+            <option value="avengers">Avengers: Doomsday (Dec 18, 2026)</option>
+            <option value="dune">Dune: Part Three (Dec 18, 2026)</option>
+            <option value="tv2027">2027 Returning TV Seasons Guide</option>
             <option value="spiderman">Spider-Man: Brand New Day (July 2026)</option>
             <option value="toystory">Toy Story 5 (June 2026)</option>
             <option value="hungergames">The Hunger Games: Sunrise on the Reaping (Nov 2026)</option>
           </select>
           <div class="cine-preview">
-            <span id="movie-chain" class="cine-pill" style="margin-bottom: 10px;">No Way Home → Brand New Day (MCU Phase 6)</span>
-            <h3 id="movie-title" style="margin: 0 0 8px;">Spider-Man: Brand New Day</h3>
+            <span id="movie-chain" class="cine-pill" style="margin-bottom: 10px;">Brand New Day → Avengers: Doomsday → Secret Wars</span>
+            <h3 id="movie-title" style="margin: 0 0 8px;">Avengers: Doomsday</h3>
             <p id="movie-summary" style="margin: 0 0 12px;">
-              Directed by Destin Daniel Cretton—picks up directly after the memory wipe in No Way Home with Peter isolated in New York City.
+              Opens December 18, 2026 in the US—Marvel’s Phase 6 ensemble crossover setting up Avengers: Secret Wars.
             </p>
-            <a id="movie-link" class="cine-btn" href="/resources/movies/spider-man-brand-new-day-review-sequel-timeline-2026/">Read full review &amp; sequel guide →</a>
+            <a id="movie-link" class="cine-btn" href="/resources/movies/avengers-doomsday-release-watch-order-secret-wars-2026/">Read full guide &amp; watch order →</a>
           </div>
         </section>
 
-        <h2>Featured 2026 Franchise Deep Dives</h2>
+        <h2>Featured 2026–2027 Franchise Deep Dives</h2>
         <div class="cine-cards">
+          <div class="cine-card">
+            <span class="cine-card-meta">Upcoming • Dec 18, 2026</span>
+            <h3 style="margin: 0;">Avengers: Doomsday</h3>
+            <p style="margin: 0; font-size: 0.95rem;">US release guide, MCU Phase 6 watch order, and direct setup for Secret Wars.</p>
+            <a class="cine-btn" href="/resources/movies/avengers-doomsday-release-watch-order-secret-wars-2026/">Read guide →</a>
+          </div>
+          <div class="cine-card">
+            <span class="cine-card-meta">Upcoming • Dec 18, 2026</span>
+            <h3 style="margin: 0;">Dune: Part Three</h3>
+            <p style="margin: 0; font-size: 0.95rem;">Denis Villeneuve adapts Dune Messiah to close out Paul Atreides’ trilogy.</p>
+            <a class="cine-btn" href="/resources/movies/dune-part-three-review-sequel-timeline-2026/">Read guide →</a>
+          </div>
+          <div class="cine-card">
+            <span class="cine-card-meta">TV Seasons • 2027</span>
+            <h3 style="margin: 0;">2027 Returning TV Seasons</h3>
+            <p style="margin: 0; font-size: 0.95rem;">The Last of Us S3, Wednesday S3, Daredevil S3, White Lotus S4 &amp; Stranger Things 5.</p>
+            <a class="cine-btn" href="/resources/movies/upcoming-2027-tv-seasons-release-guide/">Read TV guide →</a>
+          </div>
           <div class="cine-card">
             <span class="cine-card-meta">MCU Sequel • Jul 2026</span>
             <h3 style="margin: 0;">Spider-Man: Brand New Day</h3>
@@ -91,6 +112,24 @@
     <script>
       (function () {
         var movies = {
+          avengers: {
+            chain: 'Brand New Day → Avengers: Doomsday → Secret Wars',
+            title: 'Avengers: Doomsday',
+            summary: 'Opens December 18, 2026 in the US—Marvel’s Phase 6 ensemble crossover setting up Avengers: Secret Wars.',
+            href: '/resources/movies/avengers-doomsday-release-watch-order-secret-wars-2026/',
+          },
+          dune: {
+            chain: 'Dune: Part One → Dune: Part Two → Dune: Part Three',
+            title: 'Dune: Part Three',
+            summary: 'Opens December 18, 2026—Denis Villeneuve adapts Dune Messiah with Timothée Chalamet, Zendaya, and Florence Pugh.',
+            href: '/resources/movies/dune-part-three-review-sequel-timeline-2026/',
+          },
+          tv2027: {
+            chain: '2027 Returning Hits (HBO • Netflix • Disney+)',
+            title: 'Most Anticipated 2027 TV Seasons',
+            summary: 'The Last of Us Season 3, Wednesday Season 3, Daredevil: Born Again Season 3, White Lotus Season 4 & Stranger Things 5.',
+            href: '/resources/movies/upcoming-2027-tv-seasons-release-guide/',
+          },
           spiderman: {
             chain: 'No Way Home → Brand New Day (MCU Phase 6)',
             title: 'Spider-Man: Brand New Day',

@@ -169,8 +169,8 @@
     return wrapper;
   }
 
-  function buildFloatingRailAd() {
-    const wrapper = createElement('aside', 'blog-floating-rail');
+  function buildFloatingRailAd(side) {
+    const wrapper = createElement('aside', 'blog-floating-rail is-' + (side || 'right'));
     const shell = createElement('div', 'blog-floating-rail-shell');
     const slot = createElement('div', 'blog-floating-rail-slot');
 
@@ -188,9 +188,24 @@
         params: {},
       },
       blogRailScriptSrc,
-      'data-sitescan-blog-rail'
+      'data-sitescan-blog-rail-' + (side || 'right')
     );
     return wrapper;
+  }
+
+  function buildStickyNavAd() {
+    const bar = createElement('div', 'blog-sticky-nav-ad');
+    const shell = createElement('div', 'blog-sticky-nav-shell');
+    const slot = createElement('div', 'blog-sticky-nav-slot');
+    const fallback = createElement('div', 'blog-sticky-nav-placeholder', 'Sponsored');
+
+    fallback.hidden = true;
+    shell.appendChild(slot);
+    shell.appendChild(fallback);
+    bar.appendChild(shell);
+
+    injectTopBannerAd(slot, fallback);
+    return bar;
   }
 
   function ensureHeadingIds(headings) {
@@ -700,10 +715,30 @@
   }
 
   function addFloatingRailAd() {
-    if (!window.matchMedia('(min-width: 1400px)').matches) return;
-    if (document.querySelector('.blog-floating-rail')) return;
+    if (!window.matchMedia('(min-width: 1280px)').matches) return;
+    if (!document.querySelector('.blog-floating-rail.is-right')) {
+      document.body.appendChild(buildFloatingRailAd('right'));
+    }
+    if (!document.querySelector('.blog-floating-rail.is-left')) {
+      document.body.appendChild(buildFloatingRailAd('left'));
+    }
+  }
 
-    document.body.appendChild(buildFloatingRailAd());
+  function addStickyNavAd() {
+    const header = document.querySelector('header.cine-topbar, header.topbar');
+    if (!header || header.querySelector('.blog-sticky-nav-ad')) return;
+    header.appendChild(buildStickyNavAd());
+  }
+
+  function addBottomBannerAd(article) {
+    if (article.querySelector('.blog-banner-ad[data-ad-slot="bottom"]')) return;
+    const anchor = article.querySelector('.related-guides-card, .publisher-referral-card');
+    const banner = buildTopBannerAd('bottom');
+    if (anchor) {
+      anchor.insertAdjacentElement('beforebegin', banner);
+    } else {
+      article.appendChild(banner);
+    }
   }
 
   function addProgressBar(article) {
@@ -767,6 +802,7 @@
     if (!headings.length) return;
 
     ensureHeadingIds(headings);
+    addStickyNavAd();
     addArticleByline(article);
     addTopStripAd(main);
     addQuickTakeaways(article, headings);
@@ -774,6 +810,7 @@
     addMidBannerAd(article, headings);
     addPublisherReferralCard(article);
     addRelatedGuides(article);
+    addBottomBannerAd(article);
     addFloatingRailAd();
     addProgressBar(article);
 
