@@ -1,7 +1,59 @@
-/* Clean Medium-inspired editorial reading theme (harmonized with blog-interactive.js) */
+/* Clean Medium-inspired editorial reading theme with topic-based color accents */
+:root {
+  --blog-accent: #059669;
+  --blog-accent-soft: #ecfdf5;
+  --blog-accent-text: #065f46;
+  --blog-bg: #fafafa;
+}
+
+body.theme-ai {
+  --blog-accent: #4f46e5;
+  --blog-accent-soft: #eef2ff;
+  --blog-accent-text: #3730a3;
+  --blog-bg: #f8f9ff;
+}
+
+body.theme-search {
+  --blog-accent: #059669;
+  --blog-accent-soft: #ecfdf5;
+  --blog-accent-text: #065f46;
+  --blog-bg: #f7fbf9;
+}
+
+body.theme-mobile {
+  --blog-accent: #0284c7;
+  --blog-accent-soft: #f0f9ff;
+  --blog-accent-text: #075985;
+  --blog-bg: #f7fbff;
+}
+
+body.theme-revenue {
+  --blog-accent: #d97706;
+  --blog-accent-soft: #fffbeb;
+  --blog-accent-text: #92400e;
+  --blog-bg: #fffdf7;
+}
+
 body.blog-editorial-shell {
-  background: #fafafa;
+  background: var(--blog-bg);
   color: #1e293b;
+}
+
+body.blog-editorial-shell .eyebrow {
+  color: var(--blog-accent);
+}
+
+body.blog-editorial-shell .article-progress-bar {
+  background: linear-gradient(90deg, var(--blog-accent) 0%, var(--blog-accent-text) 100%);
+}
+
+body.blog-editorial-shell .blog-takeaways {
+  background: var(--blog-accent-soft);
+  border-left-color: var(--blog-accent);
+}
+
+body.blog-editorial-shell .blog-takeaways-title {
+  color: var(--blog-accent-text);
 }
 
 .blog-editorial-card h1 {
@@ -33,7 +85,7 @@ body.blog-editorial-shell {
 }
 
 .blog-editorial-card a:not(.related-guide):not(.related-guides-all):not(.blog-banner-fallback):not(.button) {
-  color: #059669;
+  color: var(--blog-accent);
   font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
@@ -51,10 +103,10 @@ body.blog-editorial-shell {
 .blog-editorial-callout {
   margin: 26px 0;
   padding: 18px 22px;
-  border-left: 4px solid #059669;
-  background: #ecfdf5;
+  border-left: 4px solid var(--blog-accent);
+  background: var(--blog-accent-soft);
   border-radius: 0 12px 12px 0;
-  color: #065f46;
+  color: var(--blog-accent-text);
   font-size: 1rem;
   line-height: 1.65;
 }
@@ -64,6 +116,7 @@ body.blog-editorial-shell {
   padding: 24px 26px;
   border-radius: 16px;
   background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  border-top: 4px solid var(--blog-accent);
   color: #f8fafc;
 }
 
@@ -80,6 +133,6 @@ body.blog-editorial-shell {
 }
 
 .blog-editorial-cta a {
-  color: #34d399 !important;
+  color: #ffffff !important;
   font-weight: 700;
 }

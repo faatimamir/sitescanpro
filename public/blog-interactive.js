@@ -68,18 +68,26 @@
         bannerScript.setAttribute(dataAttr, 'true');
 
         const finish = function () {
-          revealFallback();
-          observer.disconnect();
+          window.setTimeout(function () {
+            revealFallback();
+          }, 1500);
           resolve();
         };
 
         bannerScript.addEventListener('load', finish, { once: true });
-        bannerScript.addEventListener('error', finish, { once: true });
+        bannerScript.addEventListener('error', function () {
+          revealFallback();
+          observer.disconnect();
+          resolve();
+        }, { once: true });
 
         slot.appendChild(configScript);
         slot.appendChild(bannerScript);
 
-        window.setTimeout(finish, 5000);
+        window.setTimeout(function () {
+          revealFallback();
+          resolve();
+        }, 5000);
       });
     });
   }

@@ -474,6 +474,8 @@ a {
 }
 
 .blog-top-strip-slot {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -517,6 +519,8 @@ a {
 }
 
 .blog-banner-slot {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
