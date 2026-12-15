@@ -344,6 +344,42 @@
     </image:image>
   </url>
   <url>
+    <loc>https://www.sitescanpro.org/resources/movies/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/movies/hunger-games-sunrise-on-the-reaping-prequel-connection-2026/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/movies/spider-man-brand-new-day-review-sequel-timeline-2026/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.sitescanpro.org/resources/movies/toy-story-5-review-sequel-connection-2026/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.sitescanpro.org/og-image.svg</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://www.sitescanpro.org/resources/old-website-stops-getting-traffic/</loc>
     <lastmod>2026-06-20</lastmod>
     <changefreq>weekly</changefreq>

@@ -1,0 +1,652 @@
+/* Standalone Dark Cinema Editorial Design for /resources/movies/ */
+:root {
+  --cine-bg: #09090b;
+  --cine-surface: #121217;
+  --cine-surface-2: #1a1a22;
+  --cine-border: rgba(255, 255, 255, 0.09);
+  --cine-text: #f4f4f5;
+  --cine-muted: #a1a1aa;
+  --cine-accent: #f43f5e;
+  --cine-accent-2: #f59e0b;
+  --cine-accent-soft: rgba(244, 63, 94, 0.14);
+}
+
+body.film-spiderman {
+  --cine-accent: #ef4444;
+  --cine-accent-2: #3b82f6;
+  --cine-accent-soft: rgba(239, 68, 68, 0.14);
+}
+
+body.film-toystory {
+  --cine-accent: #38bdf8;
+  --cine-accent-2: #fbbf24;
+  --cine-accent-soft: rgba(56, 189, 248, 0.14);
+}
+
+body.film-hungergames {
+  --cine-accent: #f97316;
+  --cine-accent-2: #eab308;
+  --cine-accent-soft: rgba(249, 115, 22, 0.15);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background:
+    radial-gradient(circle at 18% 0%, var(--cine-accent-soft), transparent 36%),
+    radial-gradient(circle at 85% 12%, rgba(245, 158, 11, 0.08), transparent 32%),
+    var(--cine-bg);
+  color: var(--cine-text);
+  line-height: 1.75;
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cine-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  backdrop-filter: blur(16px);
+  background: rgba(9, 9, 11, 0.84);
+  border-bottom: 1px solid var(--cine-border);
+}
+
+.cine-topbar-inner {
+  width: min(1160px, calc(100% - 32px));
+  min-height: 70px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cine-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.cine-brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--cine-accent), var(--cine-accent-2));
+  color: #ffffff;
+  font-weight: 900;
+  box-shadow: 0 8px 22px var(--cine-accent-soft);
+}
+
+.cine-brand-sub {
+  color: var(--cine-accent);
+  font-weight: 700;
+}
+
+.cine-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--cine-muted);
+}
+
+.cine-nav a:hover {
+  color: #ffffff;
+}
+
+main.container.hero {
+  width: min(1160px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 28px 0 72px;
+}
+
+.article-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 840px);
+  justify-content: center;
+}
+
+.article-sidebar {
+  display: none;
+}
+
+.cine-article {
+  background: linear-gradient(180deg, rgba(26, 26, 34, 0.85) 0%, var(--cine-surface) 100%);
+  border: 1px solid var(--cine-border);
+  border-radius: 26px;
+  padding: clamp(26px, 4.5vw, 56px);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+}
+
+.cine-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--cine-muted);
+  margin-bottom: 20px;
+}
+
+.cine-breadcrumb a:hover {
+  color: #ffffff;
+}
+
+.cine-hero-panel {
+  padding: 28px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--cine-accent-soft) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  margin-bottom: 26px;
+}
+
+.cine-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--cine-accent-soft);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.cine-article h1 {
+  margin: 0;
+  font-size: clamp(1.95rem, 3.8vw, 2.85rem);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+}
+
+.cine-subtitle {
+  margin: 14px 0 0;
+  font-size: 1.12rem;
+  line-height: 1.65;
+  color: #d4d4d8;
+}
+
+.cine-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 26px 0 30px;
+}
+
+.cine-fact {
+  padding: 15px 16px;
+  border-radius: 16px;
+  background: var(--cine-surface-2);
+  border: 1px solid var(--cine-border);
+}
+
+.cine-fact-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--cine-accent);
+  margin-bottom: 5px;
+}
+
+.cine-fact-val {
+  display: block;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.35;
+}
+
+.cine-article h2 {
+  margin: 44px 0 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--cine-border);
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+.cine-article h3 {
+  margin: 28px 0 10px;
+  font-size: 1.16rem;
+  font-weight: 700;
+  color: #fafafa;
+}
+
+.cine-article p,
+.cine-article li {
+  font-size: 1.06rem;
+  line-height: 1.82;
+  color: #d4d4d8;
+}
+
+.cine-article p {
+  margin: 16px 0 0;
+}
+
+.cine-article ul {
+  margin: 16px 0 0;
+  padding-left: 22px;
+}
+
+.cine-article li + li {
+  margin-top: 10px;
+}
+
+.cine-article strong {
+  color: #ffffff;
+}
+
+.cine-article p a,
+.cine-article li a {
+  color: var(--cine-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+/* Franchise Timeline Track */
+.cine-timeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin: 24px 0 28px;
+}
+
+.cine-step {
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--cine-surface-2);
+  border: 1px solid var(--cine-border);
+}
+
+.cine-step.is-now {
+  background: linear-gradient(135deg, var(--cine-accent-soft) 0%, var(--cine-surface-2) 100%);
+  border-color: var(--cine-accent);
+  box-shadow: 0 10px 30px var(--cine-accent-soft);
+}
+
+.cine-step-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--cine-accent-2);
+  margin-bottom: 6px;
+}
+
+.cine-step-name {
+  display: block;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.cine-step-desc {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--cine-muted);
+}
+
+.cine-verdict {
+  margin: 34px 0;
+  padding: 24px 26px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--cine-accent-soft) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border: 1px solid var(--cine-accent);
+}
+
+.cine-verdict h3 {
+  margin: 0 0 8px;
+  color: #ffffff;
+}
+
+.cine-verdict p {
+  margin: 0;
+  color: #e4e4e7;
+}
+
+/* Interactive Selector Box */
+.cine-selector {
+  margin: 26px 0 34px;
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--cine-surface-2);
+  border: 1px solid var(--cine-border);
+}
+
+.cine-selector label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--cine-accent);
+  margin-bottom: 10px;
+}
+
+.cine-selector select {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--cine-bg);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.cine-preview {
+  margin-top: 16px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--cine-bg);
+  border: 1px solid var(--cine-border);
+}
+
+.cine-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.cine-card {
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--cine-surface-2);
+  border: 1px solid var(--cine-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.cine-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--cine-accent);
+}
+
+.cine-card-meta {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--cine-accent);
+}
+
+.cine-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--cine-accent);
+}
+
+/* Harmonize blog-interactive.js injected elements for Dark Cinema UI */
+.article-progress {
+  position: fixed;
+  top: 70px;
+  left: 0;
+  right: 0;
+  z-index: 25;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.article-progress-bar {
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--cine-accent), var(--cine-accent-2));
+}
+
+.article-byline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 0;
+  color: var(--cine-muted);
+}
+
+.article-byline-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--cine-accent), var(--cine-accent-2));
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.article-byline-copy {
+  display: grid;
+  gap: 2px;
+}
+
+.article-byline-author {
+  color: #ffffff;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.article-byline-meta {
+  color: var(--cine-muted);
+  font-size: 0.84rem;
+}
+
+.blog-takeaways {
+  margin: 28px 0;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: var(--cine-surface-2);
+  border: 1px solid var(--cine-border);
+  border-left: 4px solid var(--cine-accent);
+}
+
+.blog-takeaways-title {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cine-accent);
+}
+
+.blog-takeaways-list {
+  margin: 12px 0 0;
+  padding-left: 20px;
+}
+
+.heading-anchor {
+  margin-left: 8px;
+  color: var(--cine-muted);
+  opacity: 0;
+  font-size: 0.9rem;
+}
+
+h2:hover .heading-anchor,
+h3:hover .heading-anchor {
+  opacity: 1;
+}
+
+/* Dark Cinema Ad Slots */
+.blog-top-strip-ad,
+.blog-banner-ad {
+  margin: 20px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.blog-banner-label {
+  margin: 0 0 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #71717a;
+}
+
+.blog-top-strip-shell,
+.blog-banner-shell {
+  position: relative;
+  width: min(100%, 468px);
+  min-height: 60px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--cine-border);
+  background: var(--cine-surface-2);
+}
+
+.blog-top-strip-slot,
+.blog-banner-slot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 60px;
+}
+
+.blog-top-strip-placeholder,
+.blog-banner-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #71717a;
+}
+
+.blog-floating-rail {
+  position: fixed;
+  top: 120px;
+  right: 18px;
+  z-index: 15;
+  width: 160px;
+}
+
+.blog-floating-rail-shell,
+.blog-floating-rail-slot {
+  width: 160px;
+  min-height: 600px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+/* Related guides & referral cards inside dark theme */
+.publisher-referral-card,
+.related-guides-card {
+  margin-top: 38px;
+  padding: 24px;
+  border-radius: 18px;
+  background: var(--cine-surface-2);
+  border: 1px solid var(--cine-border);
+}
+
+.related-guides-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.related-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--cine-bg);
+  border: 1px solid var(--cine-border);
+}
+
+.related-guide:hover {
+  border-color: var(--cine-accent);
+}
+
+.related-guide-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.related-guide-cta,
+.related-guides-all {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--cine-accent);
+  display: inline-block;
+  margin-top: 12px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.button-primary {
+  background: var(--cine-accent);
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .cine-article {
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+  .cine-hero-panel {
+    padding: 20px 18px;
+  }
+}
