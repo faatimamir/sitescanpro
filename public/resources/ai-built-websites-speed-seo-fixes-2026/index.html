@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Why AI-Built Websites Struggle With Speed and Indexing (And How to Fix Them) | SiteScan Pro</title>
+    <meta
+      name="description"
+      content="Built a site with AI coding tools? Learn why vibe-coded and AI-generated websites often suffer from slow LCP, missing meta tags, and indexing issues—and how to fix them fast."
+    />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://www.sitescanpro.org/resources/ai-built-websites-speed-seo-fixes-2026/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Why AI-Built Websites Struggle With Speed and Indexing (And How to Fix Them)" />
+    <meta
+      property="og:description"
+      content="Common technical SEO and Core Web Vitals mistakes in AI-generated websites—and a quick checklist to fix them."
+    />
+    <meta property="og:url" content="https://www.sitescanpro.org/resources/ai-built-websites-speed-seo-fixes-2026/" />
+    <meta property="og:image" content="https://www.sitescanpro.org/og-image.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Why AI-Built Websites Struggle With Speed and Indexing (And How to Fix Them)" />
+    <meta
+      name="twitter:description"
+      content="Fix slow loading, client-only rendering, and missing SEO tags on AI-built websites."
+    />
+    <meta name="twitter:image" content="https://www.sitescanpro.org/og-image.svg" />
+    <link rel="stylesheet" href="/landing.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Why AI-Built Websites Struggle With Speed and Indexing (And How to Fix Them)",
+        "datePublished": "2026-12-15",
+        "dateModified": "2026-12-15",
+        "author": {
+          "@type": "Organization",
+          "name": "SiteScan Pro"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "SiteScan Pro",
+          "url": "https://www.sitescanpro.org/"
+        },
+        "mainEntityOfPage": "https://www.sitescanpro.org/resources/ai-built-websites-speed-seo-fixes-2026/"
+      }
+    </script>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <a class="brand" href="/"><span class="brand-badge">S</span><span>SiteScan<span class="brand-accent">Pro</span></span></a>
+          <nav class="nav-links">
+            <a href="/">Main Tool</a>
+            <a href="/resources/">Resources</a>
+            <a href="/website-audit-tool/">Website Audit</a>
+          </nav>
+        </div>
+      </header>
+      <main class="container hero">
+        <article class="card panel prose">
+          <div class="breadcrumb">
+            <a href="/">Home</a><span>/</span><a href="/resources/">Resources</a><span>/</span><span>AI-Built Website SEO Fixes</span>
+          </div>
+          <p class="eyebrow">Web Development • December 2026</p>
+          <h1>Why AI-Built Websites Struggle With Speed and Indexing (And How to Fix Them)</h1>
+          <p>
+            In 2026, shipping a full web app or landing page with AI coding assistants takes hours instead of weeks. But once the site goes live, many
+            founders hit the same wall: Google isn't indexing their pages, social shares show blank previews, and mobile load times feel sluggish.
+          </p>
+
+          <h2>1. Client-side-only rendering (empty HTML)</h2>
+          <p>
+            Many AI-generated React or Vite templates ship an empty <code>&lt;div id="root"&gt;&lt;/div&gt;</code>. While Googlebot can render JavaScript,
+            it queues JS rendering separately, which delays indexing—and many AI crawlers and social preview bots don't execute JS at all.
+          </p>
+          <p>
+            <strong>Fix:</strong> Pre-render static marketing and blog pages as real HTML, or include a semantic fallback inside <code>#root</code> so
+            crawlers see your headings, links, and copy immediately.
+          </p>
+
+          <h2>2. Missing canonicals, OG tags, and sitemaps</h2>
+          <p>
+            AI generators often reuse the same <code>&lt;title&gt;</code> and <code>&lt;meta name="description"&gt;</code> across every route, or forget
+            <code>sitemap.xml</code> and <code>robots.txt</code> completely.
+          </p>
+          <p>
+            <strong>Fix:</strong> Give every public page a unique title, description, canonical URL, and Open Graph image, and automate your
+            <code>sitemap.xml</code> generation on every build.
+          </p>
+
+          <h2>3. Oversized bundles and unoptimized images</h2>
+          <p>
+            Importing entire icon libraries, heavy animation packages, or uncompressed PNGs hurts Largest Contentful Paint (LCP) and Interaction to Next
+            Paint (INP) on mobile devices.
+          </p>
+          <ul>
+            <li>Use SVG or WebP for hero graphics and icons.</li>
+            <li>Defer non-critical third-party scripts (analytics, chat widgets, ad scripts).</li>
+            <li>Run a <a href="/">free SiteScan Pro audit</a> right after deploying to catch broken links, missing tags, and slow assets.</li>
+          </ul>
+        </article>
+      </main>
+    </div>
+    <script defer src="/blog-interactive.js"></script>
+  </body>
+</html>
