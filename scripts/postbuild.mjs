@@ -15,9 +15,9 @@ cpSync(publicDir, distDir, {
   force: true,
 });
 
-const faviconTag = '    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />\\n';
+const faviconTag = '    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />\n';
 const adsenseClientId = 'ca-pub-9748832884257953';
-const adsenseScriptTag = `    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClientId}" crossorigin="anonymous"></script>\\n`;
+const adsenseScriptTag = `    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClientId}" crossorigin="anonymous"></script>\n`;
 const inlineBannerContainerId = 'container-3dbfab62c8a04b022a98b2058790f817';
 const inlineBannerScriptUrl = 'https://pl28932747.effectivegatecpm.com/3dbfab62c8a04b022a98b2058790f817/invoke.js';
 const socialBarScriptUrl = 'https://pl28932835.effectivegatecpm.com/03/26/6c/03266cadd5c23f680f43dbd3aa0445f1.js';
@@ -45,7 +45,7 @@ const autoAdSection = `        <section class="section ad-panel">
           </div>
         </section>
 `;
-const socialBarScriptTag = `    <script src="${socialBarScriptUrl}"></script>\\n`;
+const socialBarScriptTag = `    <script src="${socialBarScriptUrl}"></script>\n`;
 const smartLinkMarkup = `        <div class="smartlink-footer">
           <a class="smartlink-chip" href="${smartLinkUrl}" target="_blank" rel="nofollow sponsored noopener noreferrer">Sponsored Offer</a>
         </div>
@@ -114,7 +114,7 @@ if (bingVerification && existsSync(indexHtmlPath)) {
     .replaceAll('>', '&gt;');
 
   if (!indexHtml.includes('name="msvalidate.01"')) {
-    const metaTag = `    <meta name="msvalidate.01" content="${escapedVerification}" />\\n`;
+    const metaTag = `    <meta name="msvalidate.01" content="${escapedVerification}" />\n`;
     writeFileSync(indexHtmlPath, indexHtml.replace('</head>', `${metaTag}</head>`), 'utf8');
   }
 }
