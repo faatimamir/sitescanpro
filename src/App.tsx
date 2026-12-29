@@ -109,6 +109,11 @@ const landingPages = [
 
 const resourcePages = [
   {
+    title: 'Free AI Crawler Checker: GPTBot, ClaudeBot, and PerplexityBot',
+    href: '/ai-crawler-checker/',
+    description: 'Check how robots.txt rules apply to AI crawlers and search bots for a specific page URL.',
+  },
+  {
     title: 'Website Audit Cost Calculator (2026)',
     href: '/resources/website-audit-cost-calculator/',
     description: 'A free calculator for estimating website audit hours and pricing by region, site size, audit depth, platform, and hourly rate.',
