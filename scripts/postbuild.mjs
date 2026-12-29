@@ -16,6 +16,8 @@ cpSync(publicDir, distDir, {
 });
 
 const faviconTag = '    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />\n';
+const adsenseClientId = 'ca-pub-9748832884257953';
+const adsenseScriptTag = `    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClientId}" crossorigin="anonymous"></script>\n`;
 const inlineBannerContainerId = 'container-3dbfab62c8a04b022a98b2058790f817';
 const inlineBannerScriptUrl = 'https://pl28932747.effectivegatecpm.com/3dbfab62c8a04b022a98b2058790f817/invoke.js';
 const socialBarScriptUrl = 'https://pl28932835.effectivegatecpm.com/03/26/6c/03266cadd5c23f680f43dbd3aa0445f1.js';
@@ -75,6 +77,10 @@ for (const filePath of walkFiles(distDir)) {
 
   if (html.includes('</head>') && !html.includes('rel="icon"')) {
     html = html.replace('</head>', `${faviconTag}</head>`);
+  }
+
+  if (html.includes('</head>') && !html.includes(adsenseClientId)) {
+    html = html.replace('</head>', `${adsenseScriptTag}</head>`);
   }
 
   if (html.includes('class="shell"') && html.includes('</main>') && !html.includes(inlineBannerContainerId)) {
