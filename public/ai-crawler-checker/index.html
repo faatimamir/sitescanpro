@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free AI Crawler Checker: Check GPTBot, ClaudeBot & PerplexityBot | SiteScan Pro</title>
+  <meta name="description" content="Check whether GPTBot, ClaudeBot, PerplexityBot, Googlebot, and Bingbot are allowed or blocked by your website's robots.txt file. Free AI crawler checker." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://www.sitescanpro.org/ai-crawler-checker/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Free AI Crawler Checker | SiteScan Pro" />
+  <meta property="og:description" content="Test robots.txt rules for GPTBot, ClaudeBot, PerplexityBot, Googlebot, Bingbot, and Google-Extended." />
+  <meta property="og:url" content="https://www.sitescanpro.org/ai-crawler-checker/" />
+  <meta property="og:image" content="https://www.sitescanpro.org/og-image.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="/landing.css" />
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@graph":[
+      {"@type":"SoftwareApplication","name":"SiteScan Pro AI Crawler Checker","applicationCategory":"DeveloperApplication","operatingSystem":"Any","url":"https://www.sitescanpro.org/ai-crawler-checker/","description":"A free tool that checks how robots.txt rules apply to common AI crawlers and search engine bots for a URL."},
+      {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sitescanpro.org/"},{"@type":"ListItem","position":2,"name":"AI Crawler Checker","item":"https://www.sitescanpro.org/ai-crawler-checker/"}]}
+    ]
+  }
+  </script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar"><div class="topbar-inner">
+      <a class="brand" href="/"><span class="brand-badge">S</span><span>SiteScan<span class="brand-accent">Pro</span></span></a>
+      <nav class="nav-links"><a href="/">Main Tool</a><a href="/technical-seo-checker/">Technical SEO</a><a href="/resources/">SEO Resources</a></nav>
+    </div></header>
+    <main class="container hero">
+      <section class="hero-grid">
+        <article class="card hero-copy">
+          <p class="eyebrow">Free AI crawler checker</p>
+          <h1>Can AI bots <span class="hero-accent">crawl your website?</span></h1>
+          <p>Check how your robots.txt rules apply to GPTBot, ClaudeBot, PerplexityBot, Googlebot, Bingbot, and Google-Extended. Enter a page URL to test the exact path, not only the homepage.</p>
+          <div class="actions"><a class="button button-secondary" href="/technical-seo-checker/">Run a full technical SEO audit</a></div>
+        </article>
+        <aside class="card hero-side"><div class="metric-list">
+          <div class="metric"><strong>AI crawlers</strong><span>Check GPTBot, ClaudeBot, and PerplexityBot rules.</span></div>
+          <div class="metric"><strong>Search crawlers</strong><span>Review Googlebot and Bingbot rules separately.</span></div>
+          <div class="metric"><strong>Path-specific</strong><span>Test a particular URL against the site's robots.txt rules.</span></div>
+        </div></aside>
+      </section>
+
+      <section class="section">
+        <div class="card panel">
+          <p class="eyebrow">Run a check</p>
+          <h2>Check AI bot access for a URL</h2>
+          <form id="crawler-form">
+            <label for="site-url">Website or page URL</label>
+            <div class="crawler-form-row">
+              <input id="site-url" name="url" type="url" placeholder="https://example.com/page/" required maxlength="2048" />
+              <button class="button button-primary" id="check-button" type="submit">Check crawlers</button>
+            </div>
+            <p class="muted">We read the public robots.txt file for the URL's host and evaluate the requested page path. No login is required.</p>
+          </form>
+          <div id="crawler-status" role="status" aria-live="polite"></div>
+          <div id="crawler-results" class="crawler-results" hidden></div>
+        </div>
+      </section>
+
+      <section class="section split">
+        <article class="card panel">
+          <p class="eyebrow">What this checks</p>
+          <h2>Which crawlers are included?</h2>
+          <ul class="list">
+            <li><strong>GPTBot:</strong> OpenAI's web crawler.</li>
+            <li><strong>ClaudeBot:</strong> Anthropic's web crawler.</li>
+            <li><strong>PerplexityBot:</strong> Perplexity's crawler.</li>
+            <li><strong>Googlebot:</strong> Google's Search crawler.</li>
+            <li><strong>Bingbot:</strong> Microsoft's Bing crawler.</li>
+            <li><strong>Google-Extended:</strong> A separate Google control for certain AI uses of content.</li>
+          </ul>
+        </article>
+        <article class="card panel">
+          <p class="eyebrow">Important distinction</p>
+          <h2>Allowed does not mean indexed or cited</h2>
+          <p>A robots.txt result only describes the published crawl rules for the URL you tested. It does not prove that a bot has visited the page, that the server permits every request, or that an AI product will use or cite the content.</p>
+          <p>Google-Extended is not Googlebot and does not control whether a page can appear in Google Search. Check Googlebot separately for Search crawling.</p>
+        </article>
+      </section>
+
+      <section class="section">
+        <div class="card panel">
+          <p class="eyebrow">How to use the results</p>
+          <h2>How to fix blocked AI crawlers</h2>
+          <p>If a crawler is blocked unexpectedly, open your site's robots.txt file and review the matching User-agent, Disallow, and Allow rules. Change only the rules you intend to change, then run this check again.</p>
+          <p>For example, this rule blocks GPTBot from the entire site:</p>
+          <pre><code>User-agent: GPTBot
+Disallow: /</code></pre>
+          <p>Removing or changing a block is a site-owner decision. Some website owners choose to limit AI training crawlers while allowing search crawlers; others allow specific AI search crawlers. Review each provider's current crawler documentation before changing access.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="card panel">
+          <p class="eyebrow">Frequently asked questions</p>
+          <h2>AI crawler checker FAQ</h2>
+          <h3>How do I know if ChatGPT can crawl my website?</h3>
+          <p>Check the GPTBot result for the page URL. The result reflects robots.txt rules only; it does not confirm a successful visit or guarantee that ChatGPT will display your content.</p>
+          <h3>Does blocking GPTBot block ChatGPT search?</h3>
+          <p>Not necessarily. GPTBot and other OpenAI crawlers or user agents can have different purposes. Review OpenAI's current crawler documentation and the user agent relevant to the feature you want to control.</p>
+          <h3>Does Google-Extended control Google indexing?</h3>
+          <p>No. Google-Extended is a separate control for certain AI uses of content. Googlebot controls crawling for Google Search.</p>
+          <h3>Can robots.txt guarantee that a bot cannot access my content?</h3>
+          <p>No. Robots.txt is a voluntary crawler protocol, not an access-control or security mechanism. Use authentication or server-side access controls for private content.</p>
+          <h3>Why does the checker show unknown?</h3>
+          <p>The robots.txt file may redirect, deny access, or return an error. In those cases the tool cannot reliably determine the published rules.</p>
+        </div>
+      </section>
+      <section class="section"><div class="card panel">
+        <h2>Check your wider technical SEO</h2>
+        <p>Robots.txt is one part of crawlability. SiteScan Pro can also help review metadata, canonical tags, sitemap signals, broken links, and page performance.</p>
+        <div class="actions"><a class="button button-primary" href="/">Run a free website audit</a><a class="button button-secondary" href="/resources/">Read SEO guides</a></div>
+      </div></section>
+    </main>
+    <footer class="footer container"><div class="card"><div class="brand" style="justify-content:center;"><span class="brand-badge">S</span><span>SiteScan<span class="brand-accent">Pro</span></span></div><p class="muted">Free website audit and technical SEO tools.</p></div></footer>
+  </div>
+  <style>
+    .crawler-form-row{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:10px}
+    .crawler-form-row input{flex:1;min-width:240px;padding:14px 16px;border:1px solid #d1d5db;border-radius:12px;font:inherit}
+    #crawler-form label{font-weight:700}
+    #crawler-status{margin-top:16px;color:#475569}
+    .crawler-results{margin-top:20px;display:grid;gap:12px}
+    .crawler-result{border:1px solid #e5e7eb;border-radius:14px;padding:16px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+    .crawler-result p{margin:5px 0 0;color:#64748b;font-size:14px}
+    .crawler-result .state{font-weight:800;font-size:13px;text-transform:uppercase}
+    .state.allowed{color:#047857}.state.blocked{color:#b91c1c}.state.unknown{color:#a16207}
+    .crawler-note{font-size:13px;color:#64748b;line-height:1.6}
+    @media(max-width:640px){.crawler-form-row{align-items:stretch}.crawler-form-row .button{width:100%}.crawler-result{grid-template-columns:1fr}}
+  </style>
+  <script>
+    const form = document.getElementById('crawler-form');
+    const input = document.getElementById('site-url');
+    const button = document.getElementById('check-button');
+    const status = document.getElementById('crawler-status');
+    const results = document.getElementById('crawler-results');
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      results.hidden = true;
+      results.innerHTML = '';
+      status.textContent = 'Checking robots.txt rules…';
+      button.disabled = true;
+      button.textContent = 'Checking…';
+      try {
+        const response = await fetch('/api/ai-crawler-check', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({url: input.value.trim()})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'The check could not be completed.');
+        status.textContent = data.message + ' robots.txt: ' + data.robotsUrl + ' (HTTP ' + data.robotsStatus + ').';
+        results.innerHTML = data.results.map((item) => {
+          const state = ['allowed','blocked'].includes(item.status) ? item.status : 'unknown';
+          return '<article class="crawler-result"><div><strong>' + escapeHtml(item.name) + '</strong><p>' + escapeHtml(item.purpose) + '</p><p>' + escapeHtml(item.matchedRule) + '</p></div><span class="state ' + state + '">' + state + '</span></article>';
+        }).join('') + '<p class="crawler-note">These results describe robots.txt directives for this URL path. They do not confirm bot visits, server-level access, indexing, ranking, or AI citations.</p>';
+        results.hidden = false;
+      } catch (error) {
+        status.textContent = error instanceof Error ? error.message : 'The check could not be completed.';
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Check crawlers';
+      }
+    });
+  </script>
+</body>
+</html>
