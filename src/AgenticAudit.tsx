@@ -21,7 +21,7 @@ export default function AgenticAudit({ siteData }: { siteData: SiteData }) {
           ? `Agent assistant unavailable: ${error.message}`
           : 'Agent assistant could not be loaded. Please refresh and try again.';
         window.__SITESCAN_AGENT_BOOT__ = undefined;
-        throw error;
+        return undefined;
       });
     }
   }, [siteData]);
