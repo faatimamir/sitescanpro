@@ -33,7 +33,7 @@ import { isPublisherFundedRouter } from "./engine.js";
 import { trustedHtml } from "./trusted-types.js";
 
 export const AI_MODEL_SETTINGS_LABEL = "AI model settings";
-export const API_KEY_HELP_URL = "https://ai.google.dev/gemini-api/docs/api-key";
+export const API_KEY_HELP_URL = "https://github.com/cognizant-ai-labs/agentic-web#models-and-keys";
 export const API_KEY_PROVIDERS = [
   // First, because sites built with the agentify-website skill use hosted Otari by default.
   // Only hosted Otari keys start with "otk_". A self-hosted Otari's keys start with "tk-"
@@ -1301,6 +1301,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     // A send uses the applied setup.
     if (requireActiveKey) {
       if (engine.mockLLM) return false;
+      if (engine.byokKey && engine.byokKey !== "demo") return !engine.modelOverride || isPlaceholderModel(engine.modelOverride);
       if (engine.modelOverride) return isPlaceholderModel(engine.modelOverride);
       return !everyAgentHasModel;
     }
@@ -1310,7 +1311,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     const nextRouter = byokRouter && isMockRouter(router) ? byokRouter : router;
     if (isMockRouter(nextRouter)) return false;
     if (model) return isPlaceholderModel(model);
-    return !everyAgentHasModel;
+    return true;
   };
   // The Model field is inside the collapsed advanced settings, so open them before focusing it.
   const focusModelField = () => {
@@ -1383,7 +1384,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   // The page cannot tell which provider an unrecognized key is for, so the visitor checks
   // the Provider URL, and enters a model when the site needs one.
   const unrecognizedKeyMessage = () => {
-    const needsModel = !everyAgentHasModel && !modelEl.value.trim();
+    const needsModel = !modelEl.value.trim();
     return "The page can't tell which provider this key is for. Check the Provider URL, "
       + (needsModel ? "enter a model your provider supports in the Model field, " : "")
       + "then select Save and start.";
