@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import SponsoredAdBlock from './SponsoredAdBlock.tsx';
 import { createAnalyticsId, getAnalyticsHostname, trackProductEvent } from './analytics.ts';
 import type { SiteData, TabType } from './types.ts';
+import AgenticAudit from './AgenticAudit.tsx';
 export type { SiteData, TabType } from './types.ts';
 
 const AuditResults = React.lazy(() => import('./AuditResults.tsx'));
@@ -1129,6 +1130,8 @@ export default function App() {
             />
           </React.Suspense>
         )}
+
+        {siteData && !isAnalyzing && <AgenticAudit siteData={siteData} />}
 
         {siteData && !isAnalyzing && (
           <div className="pointer-events-none fixed right-4 top-24 z-20 hidden origin-top rail-ad 2xl:block 3xl:right-8">
