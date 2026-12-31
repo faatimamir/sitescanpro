@@ -7,4 +7,4 @@ This directory contains the browser runtime from the official Open Agentic Web p
 - Vendored upstream commit: `7d00d2bb923befe3646601a513a8fcd0c816bb74`
 - License: Apache-2.0 (see `LICENSE.txt`).
 
-SentinelX uses this runtime without modifying its orchestration or browser execution code. Local agent capabilities are registered in `../site-actions.js`.
+SiteScan Pro uses this runtime without modifying its orchestration or browser execution code. Local agent capabilities are registered in `../site-actions.js`.
