@@ -1,0 +1,62 @@
+{
+  "brand": "SiteScan Pro — AI Website Audit Assistant",
+  "networks": [
+    {
+      "name": "sitescanpro",
+      "front_man": "sitescan_audit_coordinator",
+      "hocon": "./sitescanpro.network.json",
+      "description": "A browser-run audit assistant that uses the current SiteScan Pro scan and read-only tools to explain technical SEO, indexing, performance and link-health findings.",
+      "tags": [
+        "website-audit",
+        "technical-seo",
+        "performance",
+        "indexing",
+        "open-agentic-web"
+      ],
+      "sample_queries": [
+        "Summarize the most important issues in this audit.",
+        "Why might this page not be indexable?",
+        "What should I fix first for mobile performance?"
+      ]
+    }
+  ],
+  "allowed_peers": [],
+  "theme": {
+    "primary": "#059669"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "sitescanpro",
+        "front_man": "sitescan_audit_coordinator",
+        "aliases": [
+          "sitescanpro",
+          "sitescan_audit_coordinator"
+        ],
+        "url": "sitescanpro"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "get_current_audit",
+      "search_audit_findings",
+      "get_performance_details"
+    ]
+  }
+}
