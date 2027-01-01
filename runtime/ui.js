@@ -305,6 +305,12 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-key-providers a{padding:6px 9px;border:1px solid var(--ns-primary,#2563eb);border-radius:6px;color:var(--ns-primary,#2563eb);font-weight:600;text-decoration:none;background:var(--ns-panelbg,#fff)}
 .ns-key-providers small{display:block;color:var(--ns-muted,#777);font-size:10px;font-weight:400;margin-top:2px}
 .ns-in-use{font-size:12px;font-weight:600;color:var(--ns-fg,#333);overflow-wrap:anywhere}
+.ns-provider-overview{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--ns-border,#ddd);border-radius:8px}
+.ns-provider-overview-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ns-provider-overview-head strong{font-size:13px}
+.ns-provider-overview details{border-top:1px solid var(--ns-border,#eee);padding:8px 0 0}
+.ns-provider-overview summary{cursor:pointer;font-size:12px;font-weight:600}
+.ns-provider-overview p{margin:6px 0;color:var(--ns-muted,#666);font-size:12px}
 .ns-start-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ns-start-actions button{align-self:center}
 .ns-or{color:var(--ns-muted,#666)}
@@ -374,6 +380,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const settingsBodyHtml = `
     <div class="ns-settings-body">
       <div class="ns-in-use" id="ns-in-use"></div>
+      <section class="ns-provider-overview"><div class="ns-provider-overview-head"><strong>Connected providers</strong><button id="ns-add-provider" type="button" class="ghost">+ Add provider</button></div><div id="ns-provider-overview-list"></div></section>
       <label>Saved setup <select id="ns-profile"></select></label>
       <label><span>AI provider <span aria-hidden="true">*</span></span>
         <select id="ns-provider" required aria-required="true">
@@ -1102,6 +1109,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   let profileStore = loadByokStore();
   let selectedProfile = getSelectedByokProfile(profileStore);
   const profileEl = root.querySelector("#ns-profile");
+  const providerOverviewEl = root.querySelector("#ns-provider-overview-list");
   const profileNameEl = root.querySelector("#ns-profile-name");
   const routerEl = root.querySelector("#ns-router");
   const keyEl = root.querySelector("#ns-key");
@@ -1185,11 +1193,22 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const profileStorageText = "Saved setups are encrypted and linked to your account. They are available when you sign in on another device.";
 
   const profileLabel = (p) => `${p.name || guessByokProfileName(p)}${p.model ? ` (${p.model})` : ""}`;
+  const refreshProviderOverview = () => {
+    if (!providerOverviewEl) return;
+    if (!profileStore.profiles.length) { providerOverviewEl.textContent = "No saved providers yet. Add a provider below."; return; }
+    providerOverviewEl.innerHTML = trustedHtml(profileStore.profiles.map((p) => {
+      const provider = providerForApiKey(p.key);
+      const name = provider?.name || p.name || guessByokProfileName(p);
+      const masked = p.key ? "••••" + String(p.key).slice(-4) : "Key not available";
+      return `<details><summary>${escapeHtml(name)} · ${escapeHtml(p.model || "Default model")}</summary><p>API key: ${escapeHtml(masked)}</p><p>Model: ${escapeHtml(p.model || "Provider default")}</p><button type="button" class="ghost" data-ns-edit-provider="${escapeHtml(p.id)}">View / edit settings</button></details>`;
+    }).join("")));
+  };
   const refreshProfileOptions = (selectedId = profileStore.selectedId) => {
     profileEl.innerHTML = trustedHtml(`<option value="">Custom / unsaved</option>` +
       profileStore.profiles.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(profileLabel(p))}</option>`).join(""));
     profileEl.value = profileStore.profiles.some((p) => p.id === selectedId) ? selectedId : "";
     deleteProfileBtn.disabled = !profileEl.value;
+    refreshProviderOverview();
   };
   const setProfileHint = (text = profileStorageText, cls = "") => {
     profileHintEl.className = cls ? `ns-hint ${cls}` : "ns-hint";
@@ -1523,6 +1542,19 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     "click",
     OtariConnect.connect.bind(OtariConnect, setProfileHint, "eu"),
   );
+  providerOverviewEl?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-ns-edit-provider]");
+    if (!button) return;
+    profileEl.value = button.dataset.nsEditProvider;
+    profileEl.dispatchEvent(new Event("change", { bubbles: true }));
+    root.querySelector(".ns-settings").open = true;
+  });
+  root.querySelector("#ns-add-provider")?.addEventListener("click", () => {
+    profileEl.value = ""; profileNameEl.value = ""; keyEl.value = ""; providerEl.value = "";
+    modelEl.value = ""; routerEl.value = byokRouter || mockUrl || ""; formProvider = null;
+    populateModelOptions([], ""); deleteProfileBtn.disabled = true;
+    refreshKeyHelp(); refreshHint(); setProfileHint("Choose a provider, enter its API key, then select a model.");
+  });
   profileEl.addEventListener("change", async () => {
     const id = profileEl.value;
     profileStore = selectByokProfile(id);
