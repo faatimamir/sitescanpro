@@ -4,12 +4,12 @@ import { boot } from '../runtime/index.js';
 import { replaceByokStore, setByokUserScope } from '../runtime/byok.js';
 import { supabase, supabaseConfigured } from './lib/supabase';
 
-type Props = { siteData: unknown };
+type Props = { siteData: unknown; scanId: string; auditUrl: string; auditScore: number };
 type Section = 'overview' | 'assistant' | 'profile' | 'keys';
 type Scan = { id: string; scan_id: string; site_url: string; hostname: string; score: number | null; report: any; created_at: string };
 type Conversation = { id: string; title: string; scan_record_id: string; updated_at: string; scan?: Scan };
 
-export default function SiteScanDashboard({ siteData }: Props) {
+export default function SiteScanDashboard({ siteData, scanId, auditUrl, auditScore }: Props) {
   const [user, setUser] = React.useState<any>(null);
   const [authReady, setAuthReady] = React.useState(false);
   const [mode, setMode] = React.useState<'login' | 'signup'>('login');
@@ -36,6 +36,25 @@ export default function SiteScanDashboard({ siteData }: Props) {
   const loadAccountData = React.useCallback(async (account: any) => {
     if (!supabase || !account) return;
     setLoadingHistory(true);
+    // If the visitor ran the current public audit before signing in, attach that
+    // report to their account as soon as they authenticate.
+    if (siteData && scanId && auditUrl) {
+      try {
+        const normalizedUrl = /^https?:\\/\\//i.test(auditUrl) ? auditUrl : `https://${auditUrl}`;
+        const parsedUrl = new URL(normalizedUrl);
+        await supabase.from('sitescan_scans').upsert({
+          user_id: account.id,
+          scan_id: scanId,
+          site_url: parsedUrl.toString(),
+          hostname: parsedUrl.hostname,
+          score: auditScore,
+          status: 'completed',
+          report: siteData,
+        }, { onConflict: 'user_id,scan_id' });
+      } catch (error) {
+        console.warn('Could not attach the current audit to this account:', error);
+      }
+    }
     const [scanResult, conversationResult, profileResult] = await Promise.all([
       supabase.from('sitescan_scans').select('id,scan_id,site_url,hostname,score,report,created_at').eq('user_id', account.id).order('created_at', { ascending: false }).limit(100),
       supabase.from('sitescan_conversations').select('id,title,scan_record_id,updated_at').eq('user_id', account.id).order('updated_at', { ascending: false }).limit(100),
