@@ -108,6 +108,7 @@ type SocialTab = 'og' | 'twitter';
 type PageSpeedReport = NonNullable<SiteData['pageSpeed']['desktop']>;
 type FindingsFilter = 'all' | 'issues' | 'critical' | 'good';
 type FindingSeverity = 'critical' | 'recommended' | 'good';
+type FindingPriority = 'Critical' | 'High' | 'Medium' | 'Low' | 'Healthy';
 type OutreachFit = 'high' | 'medium' | 'low';
 type GuideLink = {
   id: string;
@@ -118,7 +119,11 @@ type GuideLink = {
 type FindingEntry = {
   id: string;
   severity: FindingSeverity;
+  priority: FindingPriority;
   text: string;
+  evidence: string;
+  whyItMatters: string;
+  recommendation: string;
   guides: GuideLink[];
 };
 
@@ -1376,6 +1381,105 @@ function buildAuditReview(data: SiteData, activePageSpeed: PageSpeedReport | nul
   };
 }
 
+function getFindingPriority(text: string, severity: FindingSeverity): FindingPriority {
+  if (severity === 'good') return 'Healthy';
+  if (severity === 'critical') return 'Critical';
+  if (/meta description|robots\\.txt|sitemap|canonical|exactly one h1|www and non-www/i.test(text)) return 'High';
+  if (/alt text|structured data|caching|javascript asset|stylesheet|sampled image|performance still/i.test(text)) return 'Medium';
+  return 'Low';
+}
+
+function getFindingDetails(text: string, data: SiteData, activePageSpeed: PageSpeedReport | null) {
+  const value = text.toLowerCase();
+  const noValue = 'Not reported by this scan';
+  let evidence = `The current scan flagged: ${text}`;
+  let whyItMatters = 'This can affect how people use the page or how search engines and browsers interpret it.';
+  let recommendation = 'Review the related setting, make a targeted change, and run the audit again to confirm the result.';
+
+  if (value.includes('https')) {
+    evidence = `Audited URL: ${data.url}. HTTPS detected: ${data.checks.isHttps ? 'yes' : 'no'}.`;
+    whyItMatters = 'HTTPS protects page traffic and avoids browser security warnings. Redirect consistency also prevents HTTP and HTTPS versions from competing.';
+    recommendation = data.checks.isHttps
+      ? 'Keep the TLS certificate valid, redirect HTTP requests to the HTTPS version, and update internal links and canonical URLs to HTTPS.'
+      : 'Install a valid TLS certificate, serve the page over HTTPS, then redirect the HTTP version to the HTTPS URL.';
+  } else if (value.includes('www and non-www')) {
+    evidence = `Preferred-host alignment check: ${data.checks.hostRedirectAligned === null ? 'not confirmed' : data.checks.hostRedirectAligned ? 'aligned' : 'not aligned'}.`;
+    whyItMatters = 'Two host variants can split canonical signals and create duplicate URL versions.';
+    recommendation = 'Choose one hostname, redirect the alternate hostname to it with a permanent redirect, and use that hostname consistently in canonical URLs and internal links.';
+  } else if (value.includes('noindex')) {
+    evidence = `Indexable: ${data.indexing.isIndexable ? 'yes' : 'no'}; meta robots: ${data.indexing.metaRobots || 'not set'}; X-Robots-Tag: ${data.indexing.xRobotsTag || 'not set'}.`;
+    whyItMatters = 'A noindex directive can keep a page out of search results.';
+    recommendation = 'Confirm that the page is meant to appear in search. If it should be indexed, remove the unintended noindex directive from the meta robots tag or X-Robots-Tag header, then request reindexing in Search Console.';
+  } else if (value.includes('meta description')) {
+    evidence = `Meta description length: ${data.seoQuality.descriptionLength} characters.`;
+    whyItMatters = 'A useful description can help searchers understand the page before they click.';
+    recommendation = 'Write a unique, accurate summary of the page. Keep it readable, describe the main value, and avoid repeating the same description across pages.';
+  } else if (value.includes('robots.txt')) {
+    evidence = `robots.txt found: ${data.checks.hasRobots ? 'yes' : 'no'}; detected content: ${data.checks.robotsContent ? data.checks.robotsContent.slice(0, 180) : noValue}.`;
+    whyItMatters = 'The file gives crawlers guidance about which paths they may request.';
+    recommendation = 'Add a robots.txt file at the site root when you need crawler rules. Check that important public pages and assets are not blocked.';
+  } else if (value.includes('sitemap')) {
+    evidence = `Sitemap detected: ${data.sitemap.detected ? 'yes' : 'no'}; URL: ${data.sitemap.url || noValue}; type: ${data.sitemap.type}.`;
+    whyItMatters = 'A sitemap helps search engines discover the canonical URLs a site wants crawled.';
+    recommendation = 'Generate an XML sitemap containing canonical, indexable URLs, publish it at a stable URL, reference it in robots.txt, and submit it in Search Console.';
+  } else if (value.includes('canonical')) {
+    evidence = `Canonical status: ${data.indexing.canonicalStatus}; canonical URL: ${data.social.canonical || noValue}.`;
+    whyItMatters = 'Canonical tags help search engines identify the preferred version when similar URLs exist.';
+    recommendation = 'Add one valid absolute canonical URL that points to the preferred page version. Check protocol, hostname, redirects, and trailing-slash consistency.';
+  } else if (value.includes('h1')) {
+    evidence = `H1 count: ${data.headings.h1s.length}; detected headings: ${data.headings.h1s.slice(0, 3).join(' · ') || 'none'}.`;
+    whyItMatters = 'A clear primary heading helps visitors understand the page topic and gives search engines a useful page-structure signal.';
+    recommendation = 'Use one descriptive primary H1 that matches the page purpose. Keep other section headings in the H2–H6 hierarchy.';
+  } else if (value.includes('alt text')) {
+    evidence = `Images missing alt text: ${data.stats.imagesWithoutAlt}; total images detected: ${data.stats.imageCount}.`;
+    whyItMatters = 'Meaningful alternative text makes informative images understandable to people using screen readers and when images do not load.';
+    recommendation = 'Add concise, descriptive alt text to informative images. Use an empty alt attribute for purely decorative images rather than repeating nearby text.';
+  } else if (value.includes('structured data')) {
+    evidence = `Schema blocks detected: ${data.indexing.schemaCount}; types: ${data.indexing.schemaTypes.join(', ') || 'none'}.`;
+    whyItMatters = 'Relevant structured data can help search engines interpret supported entities and page details.';
+    recommendation = 'Add only schema types that accurately describe visible page content, then validate the markup and keep it consistent with the page.';
+  } else if (value.includes('caching headers')) {
+    evidence = `Cache-Control: ${data.checks.cacheControl || 'not set'}; Expires: ${data.checks.expiresHeader || 'not set'}; ETag: ${data.checks.etag || 'not set'}.`;
+    whyItMatters = 'Reusable caching can reduce repeat downloads and improve load times for returning visitors.';
+    recommendation = 'Set cache headers appropriate to the resource. Use longer lifetimes for versioned static assets and shorter or revalidated caching for HTML that changes often.';
+  } else if (value.includes('javascript asset') || value.includes('stylesheet')) {
+    const isJs = value.includes('javascript');
+    evidence = isJs
+      ? `Unminified JavaScript assets: ${data.stats.unminifiedJsAssets} of ${data.stats.scriptCount} detected.`
+      : `Unminified stylesheets: ${data.stats.unminifiedCssAssets} of ${data.stats.styleCount} detected.`;
+    whyItMatters = 'Unminified files can add avoidable bytes to the page download.';
+    recommendation = 'Enable production minification in the build pipeline and verify that the deployed HTML references the generated minified bundles.';
+  } else if (value.includes('sampled image')) {
+    evidence = `Sampled images with caching: ${data.stats.sampledImagesWithCaching} of ${data.stats.sampledImagesChecked} checked.`;
+    whyItMatters = 'Images are often among the largest page resources, so reusable caching can reduce repeat transfer costs.';
+    recommendation = 'Serve images with appropriate cache headers, use versioned asset URLs when content changes, and review cache behaviour at the CDN or origin.';
+  } else if (value.includes('checked links are broken')) {
+    const broken = data.linkHealth.samples.find((item) => !(typeof item.status === 'number' && item.status >= 200 && item.status < 400));
+    evidence = `Broken links: ${data.linkHealth.internalBroken} internal and ${data.linkHealth.externalBroken} external. Example: ${broken ? `${getReadableUrl(broken.url)} (status ${broken.status})` : noValue}.`;
+    whyItMatters = 'Broken destinations interrupt visitors and can leave important navigation or references unusable.';
+    recommendation = 'Update links to working destinations, remove links that are no longer needed, or add a relevant redirect for URLs that have moved. Recheck the affected links after the change.';
+  } else if (value.includes('open graph image')) {
+    evidence = `Open Graph image: ${data.social.ogImage || 'not found'}.`;
+    whyItMatters = 'Without an Open Graph image, social previews may use an unrelated or missing thumbnail.';
+    recommendation = 'Add an accessible Open Graph image that represents the page and check the preview using the relevant social sharing debugger.';
+  } else if (value.includes('performance')) {
+    evidence = activePageSpeed
+      ? `Performance score: ${activePageSpeed.performance}/100; LCP: ${activePageSpeed.vitals.lcp}; CLS: ${activePageSpeed.vitals.cls}; TBT: ${activePageSpeed.vitals.tbt}.`
+      : 'A detailed PageSpeed result was not available for this device.';
+    whyItMatters = 'Slow loading and delayed interactions make pages harder to use, especially on mobile connections.';
+    const topOpportunity = activePageSpeed?.opportunities[0];
+    recommendation = topOpportunity
+      ? `Start with the reported opportunity “${topOpportunity.title}”: ${topOpportunity.description}`
+      : 'Review the performance tab for the largest page resources, image delivery, server response time, and blocking scripts. Fix the largest measured bottleneck first.';
+  }
+
+  if (/enabled|present|detected|healthy|strong|aligned|points to this page|no noindex/i.test(text)) {
+    recommendation = 'No immediate fix is needed. Keep this configuration in place and check it again after significant site or deployment changes.';
+  }
+
+  return { evidence, whyItMatters, recommendation };
+}
+
 function getSocialPreviewContent(siteData: SiteData, socialTab: SocialTab) {
   if (socialTab === 'og') {
     return {
@@ -1533,8 +1637,27 @@ function FindingBucket({
             <div key={item.id} className="rounded-2xl bg-white/80 p-3">
               <div className="flex items-start gap-3">
                 {styles.icon}
-                <p className="text-sm leading-relaxed text-gray-700">{item.text}</p>
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1 flex flex-wrap items-center gap-2">
+                    <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide', {
+                      'bg-red-100 text-red-700': item.priority === 'Critical',
+                      'bg-orange-100 text-orange-700': item.priority === 'High',
+                      'bg-amber-100 text-amber-800': item.priority === 'Medium',
+                      'bg-slate-100 text-slate-600': item.priority === 'Low',
+                      'bg-emerald-100 text-emerald-700': item.priority === 'Healthy',
+                    })}>{item.priority}</span>
+                  </div>
+                  <p className="text-sm leading-relaxed text-gray-700">{item.text}</p>
+                </div>
               </div>
+              <details className="mt-3 rounded-xl border border-gray-100 bg-white/80 p-3">
+                <summary className="cursor-pointer text-xs font-semibold text-gray-700">Evidence and recommended action</summary>
+                <div className="mt-3 space-y-3 text-xs leading-relaxed text-gray-600">
+                  <div><p className="font-bold text-gray-800">Evidence from this scan</p><p className="mt-1">{item.evidence}</p></div>
+                  <div><p className="font-bold text-gray-800">Why it matters</p><p className="mt-1">{item.whyItMatters}</p></div>
+                  <div><p className="font-bold text-gray-800">{item.priority === 'Healthy' ? 'Keep it in place' : 'Suggested fix'}</p><p className="mt-1">{item.recommendation}</p></div>
+                </div>
+              </details>
               <GuideLinkRow guides={item.guides} />
             </div>
           ))
@@ -1630,24 +1753,17 @@ export default function AuditResults({
   const brokenLinkSamples = siteData.linkHealth.samples.filter(
     (item) => !(typeof item.status === 'number' && item.status >= 200 && item.status < 400)
   );
-  const criticalFindings: FindingEntry[] = auditReview.critical.map((text, index) => ({
-    id: `critical-${index}`,
-    severity: 'critical',
+  const createFinding = (text: string, index: number, severity: FindingSeverity): FindingEntry => ({
+    id: `${severity}-${index}`,
+    severity,
+    priority: getFindingPriority(text, severity),
     text,
+    ...getFindingDetails(text, siteData, activePageSpeed),
     guides: getGuidesForIssue(text),
-  }));
-  const recommendedFindings: FindingEntry[] = auditReview.recommended.map((text, index) => ({
-    id: `recommended-${index}`,
-    severity: 'recommended',
-    text,
-    guides: getGuidesForIssue(text),
-  }));
-  const goodFindings: FindingEntry[] = auditReview.good.map((text, index) => ({
-    id: `good-${index}`,
-    severity: 'good',
-    text,
-    guides: getGuidesForIssue(text),
-  }));
+  });
+  const criticalFindings: FindingEntry[] = auditReview.critical.map((text, index) => createFinding(text, index, 'critical'));
+  const recommendedFindings: FindingEntry[] = auditReview.recommended.map((text, index) => createFinding(text, index, 'recommended'));
+  const goodFindings: FindingEntry[] = auditReview.good.map((text, index) => createFinding(text, index, 'good'));
   const findings: FindingEntry[] = [...criticalFindings, ...recommendedFindings, ...goodFindings];
   const filteredFindings =
     findingsFilter === 'all'
@@ -2991,13 +3107,25 @@ export default function AuditResults({
       addContentPage();
 
       addSectionTitle('Critical issues', 'High-risk findings that can affect visibility, trust, or core site health.');
-      addIssueCards(auditReview.critical, 'critical', 'No critical issues were detected in this scan.');
+      addIssueCards(
+        criticalFindings.map((item) => `${item.priority}: ${item.text} | Evidence: ${item.evidence} | Why it matters: ${item.whyItMatters} | Suggested fix: ${item.recommendation}`),
+        'critical',
+        'No critical issues were detected in this scan.'
+      );
 
-      addSectionTitle('Recommended next steps', 'Important follow-up items that can tighten quality and improve the next scan.');
-      addIssueCards(auditReview.recommended, 'recommended', 'No recommended follow-up items were detected in this scan.');
+      addSectionTitle('Recommended next steps', 'Each item includes its measured priority, evidence, and a suggested action.');
+      addIssueCards(
+        recommendedFindings.map((item) => `${item.priority}: ${item.text} | Evidence: ${item.evidence} | Why it matters: ${item.whyItMatters} | Suggested fix: ${item.recommendation}`),
+        'recommended',
+        'No recommended follow-up items were detected in this scan.'
+      );
 
       addSectionTitle('Healthy signals', 'What already looks solid and should be protected during future site changes.');
-      addIssueCards(auditReview.good, 'good', 'No healthy signals were highlighted in this scan.');
+      addIssueCards(
+        goodFindings.map((item) => `${item.text} | Evidence: ${item.evidence} | Keep in place: ${item.recommendation}`),
+        'good',
+        'No healthy signals were highlighted in this scan.'
+      );
 
       if (activePageSpeed) {
         addSectionTitle(`${deviceTab === 'desktop' ? 'Desktop' : 'Mobile'} performance snapshot`, 'The most relevant speed and experience metrics for the currently selected device.');
