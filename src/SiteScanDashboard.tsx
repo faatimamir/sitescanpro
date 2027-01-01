@@ -236,6 +236,15 @@ export default function SiteScanDashboard({ siteData, scanId, auditUrl, auditSco
     if (section !== 'assistant') setBooted(false);
   }, [section]);
 
+  React.useEffect(() => {
+    if (section !== 'keys') return;
+    (window as any).__SITESCAN_APPLY_BYOK__ = async () => {
+      setMessage('Provider settings saved and applied.');
+      setBooted(false);
+    };
+    return () => { delete (window as any).__SITESCAN_APPLY_BYOK__; };
+  }, [section]);
+
   const displayNameValue = profileName || user?.user_metadata?.display_name || user?.email?.split('@')[0] || 'there';
   const uniqueSites = new Set(scans.map(scan => scan.hostname)).size;
   const lastScan = scans[0];
