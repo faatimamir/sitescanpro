@@ -202,6 +202,10 @@ export default function SiteScanDashboard({ siteData }: Props) {
     setOpened(false); setMessage('');
   }
 
+  React.useEffect(() => {
+    if (section !== 'assistant') setBooted(false);
+  }, [section]);
+
   const displayNameValue = profileName || user?.user_metadata?.display_name || user?.email?.split('@')[0] || 'there';
   const uniqueSites = new Set(scans.map(scan => scan.hostname)).size;
   const lastScan = scans[0];
