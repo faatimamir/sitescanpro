@@ -371,6 +371,12 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     <div class="ns-settings-body">
       <div class="ns-in-use" id="ns-in-use"></div>
       <label>Saved setup <select id="ns-profile"></select></label>
+      <label><span>AI provider <span aria-hidden="true">*</span></span>
+        <select id="ns-provider" required aria-required="true">
+          <option value="">Select a provider first</option>
+          ${providerButtons().map((provider) => `<option value="${escapeHtml(provider.name)}">${escapeHtml(provider.name)}</option>`).join("")}
+        </select>
+      </label>
       <div class="ns-key-help"${needsByok ? "" : " hidden"}>
         <strong>Don't have an API key?</strong>
         <p>An API key is a private code from an AI provider. It lets this page use that provider for you; it is not your password.</p>
@@ -1096,7 +1102,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const profileEl = root.querySelector("#ns-profile");
   const profileNameEl = root.querySelector("#ns-profile-name");
   const routerEl = root.querySelector("#ns-router");
-  const keyEl = root.querySelector("#ns-key");
+  const keyEl = root.querySelector("#ns-key");\n  const providerEl = root.querySelector("#ns-provider");
   const modelEl = root.querySelector("#ns-model");
   const modelOptionsEl = root.querySelector("#ns-model-options");
   const hintEl = root.querySelector("#ns-router-hint");
@@ -1162,7 +1168,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   keyEl.value = loadTabByokSetup(selectedProfile).key;
   // The provider whose settings the form holds. Another key from the same provider
   // does not fill in that provider's defaults again.
-  let formProvider = providerForApiKey(keyEl.value);
+  let formProvider = providerForApiKey(keyEl.value);\n  if (providerEl && formProvider) providerEl.value = formProvider.name;
   OpenRouterConnect.refreshKeyLink(keyEl, openRouterKeyEl);
   OtariConnect.refreshKeyLink(keyEl, otariKeyEl);
   profileNameEl.value = selectedProfile?.name || "";
@@ -1422,11 +1428,28 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     if (!profileNameEl.value.trim()) profileNameEl.value = guessByokProfileName({ router: routerEl.value, model: modelEl.value });
     refreshHint();
   });
+  providerEl?.addEventListener("change", () => {
+    const provider = API_KEY_PROVIDERS.find((candidate) => candidate.name === providerEl.value);
+    if (!provider) {
+      formProvider = null;
+      routerEl.value = "";
+      modelEl.value = "";
+      profileNameEl.value = "";
+      keyEl.value = "";
+      refreshKeyHelp();
+      refreshHint();
+      return;
+    }
+    const keyProvider = providerForApiKey(keyEl.value.trim());
+    if (keyProvider && keyProvider !== provider) keyEl.value = "";
+    applyProviderDefaults(provider, `${provider.name} selected. Enter an API key for this provider.`);
+    refreshKeyHelp();
+  });
   providerLinks.forEach((link) => {
     link.addEventListener("click", () => {
       const provider = API_KEY_PROVIDERS.find((candidate) => candidate.name === link.dataset.nsProvider);
       if (!provider) return;
-      // A key recognized as another provider's must not be sent to this provider.
+      providerEl.value = provider.name;
       const keyProvider = providerForApiKey(keyEl.value.trim());
       if (keyProvider && keyProvider !== provider) keyEl.value = "";
       refreshKeyHelp();
