@@ -1,7 +1,7 @@
 import React from 'react';
 import { Activity, Bot, KeyRound, LogOut, UserRound, X, Globe, Clock3, Plus, ArrowUpRight, LayoutDashboard, MessageSquare, Search, ChevronRight } from 'lucide-react';
 import { boot } from '../runtime/index.js';
-import { setByokUserScope } from '../runtime/byok.js';
+import { replaceByokStore, setByokUserScope } from '../runtime/byok.js';
 import { supabase, supabaseConfigured } from './lib/supabase';
 
 type Props = { siteData: unknown };
@@ -46,6 +46,31 @@ export default function SiteScanDashboard({ siteData }: Props) {
     setScans(loadedScans);
     setConversations((conversationResult.data || []) as Conversation[]);
     setProfileName(profileResult.data?.display_name || account.user_metadata?.display_name || '');
+
+    // Restore the user's encrypted provider profiles after authentication.
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (token) {
+        const vaultResponse = await fetch('/api/provider-keys', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+        if (vaultResponse.ok) replaceByokStore(await vaultResponse.json());
+        else console.warn('Could not restore saved provider profiles:', await vaultResponse.text());
+      }
+    } catch (vaultError) {
+      console.warn('Could not restore saved provider profiles:', vaultError);
+    }
+    (window as any).__SITESCAN_PERSIST_BYOK__ = async (store: unknown) => {
+      const { data: currentSession } = await supabase.auth.getSession();
+      const accessToken = currentSession.session?.access_token;
+      if (!accessToken) throw new Error('Sign in again to save provider settings.');
+      const response = await fetch('/api/provider-keys', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify(store),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not save provider settings.');
+    };
     setLoadingHistory(false);
   }, []);
 
