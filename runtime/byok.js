@@ -11,7 +11,6 @@ import { normalizeModelName } from "./model.js";
 const STORE_KEY_BASE = "nsweb-byok-profiles-v1";
 const COOKIE_NAME_BASE = "nsweb_byok_profiles_v1";
 let activeUserScope = "guest";
-let memoryStore = emptyStore();
 export function setByokUserScope(scope) {
   const nextScope = String(scope || "guest").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80) || "guest";
   if (nextScope !== activeUserScope) {
@@ -33,6 +32,7 @@ const COOKIE_VALUE_LIMIT = 3800;
 const MAX_PROFILES = 12;
 
 const emptyStore = () => ({ version: VERSION, selectedId: "", updatedAt: "", profiles: [] });
+let memoryStore = emptyStore();
 
 export function loadByokStore() {
   return memoryStore;
