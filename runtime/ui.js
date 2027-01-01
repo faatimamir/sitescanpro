@@ -1102,7 +1102,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const profileEl = root.querySelector("#ns-profile");
   const profileNameEl = root.querySelector("#ns-profile-name");
   const routerEl = root.querySelector("#ns-router");
-  const keyEl = root.querySelector("#ns-key");\n  const providerEl = root.querySelector("#ns-provider");
+  const keyEl = root.querySelector("#ns-key");
+  const providerEl = root.querySelector("#ns-provider");
   const modelEl = root.querySelector("#ns-model");
   const modelOptionsEl = root.querySelector("#ns-model-options");
   const hintEl = root.querySelector("#ns-router-hint");
