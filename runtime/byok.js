@@ -11,9 +11,13 @@ import { normalizeModelName } from "./model.js";
 const STORE_KEY_BASE = "nsweb-byok-profiles-v1";
 const COOKIE_NAME_BASE = "nsweb_byok_profiles_v1";
 let activeUserScope = "guest";
+let memoryStore = emptyStore();
 export function setByokUserScope(scope) {
   const nextScope = String(scope || "guest").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80) || "guest";
-  if (nextScope !== activeUserScope) clearTabByokSetup();
+  if (nextScope !== activeUserScope) {
+    clearTabByokSetup();
+    memoryStore = emptyStore();
+  }
   activeUserScope = nextScope;
 }
 function storeKey() { return `${STORE_KEY_BASE}:${activeUserScope}`; }
@@ -31,9 +35,19 @@ const MAX_PROFILES = 12;
 const emptyStore = () => ({ version: VERSION, selectedId: "", updatedAt: "", profiles: [] });
 
 export function loadByokStore() {
-  const local = readLocalStore();
-  const cookie = readCookieStore();
-  return newerStore(local, cookie) || emptyStore();
+  return memoryStore;
+}
+
+export function replaceByokStore(store) {
+  memoryStore = normalizeStore(store) || emptyStore();
+  return memoryStore;
+}
+
+export async function persistByokStore() {
+  if (typeof window === "undefined") throw new Error("Provider settings can only be saved from the account dashboard.");
+  const persist = window.__SITESCAN_PERSIST_BYOK__;
+  if (typeof persist !== "function") throw new Error("Sign in to save provider settings to your account.");
+  await persist(memoryStore);
 }
 
 export function getSelectedByokProfile(store = loadByokStore()) {
@@ -176,9 +190,7 @@ export function loadTabByokSetup(savedProfile = getSelectedByokProfile()) {
 }
 
 function saveByokStore(store) {
-  const normalized = normalizeStore(store);
-  try { localStorage.setItem(storeKey(), JSON.stringify(normalized)); } catch {}
-  writeCookieStore(normalized);
+  memoryStore = normalizeStore(store) || emptyStore();
 }
 
 function readLocalStore() {
