@@ -182,7 +182,9 @@ export default function SiteScanDashboard({ siteData }: Props) {
           if (visible.length) {
             await supabase.from('sitescan_conversation_messages').insert(visible.map(item => ({ user_id: user.id, conversation_id: selectedConversation.id, role: item.role, content: item.content })));
             const firstUser = visible.find(item => item.role === 'user')?.content || 'New conversation';
-            await supabase.from('sitescan_conversations').update({ title: firstUser.slice(0, 64), updated_at: new Date().toISOString() }).eq('id', selectedConversation.id).eq('user_id', user.id);
+            const nextTitle = firstUser.slice(0, 64);
+            await supabase.from('sitescan_conversations').update({ title: nextTitle, updated_at: new Date().toISOString() }).eq('id', selectedConversation.id).eq('user_id', user.id);
+            setConversations(current => current.map(item => item.id === selectedConversation.id ? { ...item, title: nextTitle, updated_at: new Date().toISOString() } : item));
           }
         };
       }
