@@ -516,6 +516,11 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   }
 
   const msgs = root.querySelector("#ns-msgs");
+  for (const item of (engine.history || []).filter(entry => !entry.internal)) {
+    if (item.role === "user" || item.role === "assistant") {
+      addBubble(msgs, item.role === "assistant" ? "bot" : "user", item.content);
+    }
+  }
   const rows = root.querySelector("#ns-rows");
   const nodesEl = root.querySelector("#ns-nodes");
   const input = root.querySelector("#ns-input");
@@ -678,6 +683,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       if (!clean) currentBot.remove();
       renderPresentation(msgs, result.presentation, runUserTurn, result.turnId);
       renderPrivateNote(msgs, result.privateData);
+      try { window.__SITESCAN_SAVE_CHAT__?.(engine.history); } catch (error) { console.warn("Could not save assistant history.", error); }
       requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
     } catch (err) {
       turnStatusController.clear();
@@ -712,6 +718,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   });
   newChatBtn.addEventListener("click", () => {
     engine.resetHistory();
+    try { window.__SITESCAN_SAVE_CHAT__?.(engine.history); } catch (error) { console.warn("Could not clear saved assistant history.", error); }
     currentBot = null;
     [...msgs.children].forEach((el) => { if (el !== msgs.firstElementChild && el.dataset.welcome !== "true") el.remove(); });
     const welcome = msgs.querySelector('[data-welcome="true"]');
