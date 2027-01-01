@@ -382,6 +382,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
         </select>
       </label>
       <label><span>API key <span aria-hidden="true">*</span></span><input id="ns-key" type="password" autocomplete="off" placeholder="Paste your API key" required aria-required="true"></label>
+      <label><span id="ns-model-label">Model (optional)</span> <select id="ns-model"><option value="">Select a model</option></select></label>
       <div class="ns-openrouter-key" hidden>
         <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Manage this key on OpenRouter <span aria-hidden="true">↗</span></a>
         <div class="ns-hint">See what it spends, set a spending limit, or revoke it.</div>
@@ -403,7 +404,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       <div class="ns-settings-advanced" hidden>
         <div class="ns-settings-advanced-body">
           <label>Setup name (optional) <input id="ns-profile-name" placeholder="Local model, Google AI Studio, Groq"></label>
-          <label><span id="ns-model-label">Model (optional)</span> <select id="ns-model"><option value="">Select a model</option></select></label>
+          
           <label>Provider URL (optional) <input id="ns-router" placeholder="Uses the configured default"></label>
           <div id="ns-router-hint" class="ns-hint"></div>
           <div class="ns-profile-actions">
@@ -1298,7 +1299,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     if (!provider || !router || isMockRouter(router)) return null;
     if (key && isPublisherFundedRouter(manifest, router)) return null;
     try {
-      let url = router.replace(/\\/$/, '') + '/models';
+      let url = router.replace(/\/$/, '') + '/models';
       const headers = {};
       if (provider.name === 'Google AI Studio') {
         if (!key) return null;
@@ -1314,6 +1315,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       const body = await response.json();
       let rows = Array.isArray(body?.data) ? body.data : Array.isArray(body?.models) ? body.models : [];
       if (provider.name === 'Google AI Studio') rows = rows.filter((item) => (item.supportedGenerationMethods || []).includes('generateContent'));
+      if (provider.name === 'OpenAI') rows = rows.filter((item) => /^(gpt-|o[134])/.test(item?.id || '') && !/(image|live|transcribe|audio|embedding|tts|realtime|whisper|moderation|search|computer|cyber|rosalind)/i.test(item?.id || ''));
+      if (provider.name === 'Groq') rows = rows.filter((item) => Number(item?.context_window || 0) > 0 && Number(item?.max_completion_tokens || 0) > 0);
       if (provider.name === 'Otari' || provider.name === OtariConnect.EU_NAME) rows = rows.filter((item) => !item.kind || item.kind === 'chat');
       const models = [...new Set(rows.map((item) => normalizeModelName(item?.id || item?.name)).filter(Boolean))].sort((a,b) => a.localeCompare(b));
       if (models.length) populateModelOptions(models, modelEl.value);
@@ -1327,7 +1330,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     if (!models?.length) { populateModelOptions(fallback, modelEl.value || provider?.model || ''); return; }
     const selected = models.includes(modelEl.value) ? modelEl.value : models.includes(provider.model) ? provider.model : models[0];
     populateModelOptions(models, selected);
-  };  // Restore the selected setup's model after the native select options are populated.
+  };
+  // Restore the selected setup's model after the native select options are populated.
   if (formProvider) {
     const preferredModel = engine.modelOverride || formProvider.model || '';
     populateModelOptions([formProvider.model].filter(Boolean), preferredModel);
