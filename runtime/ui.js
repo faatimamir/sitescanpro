@@ -19,6 +19,7 @@ import {
   saveTabByokSetup,
   selectByokProfile,
   upsertByokProfile,
+  persistByokStore,
 } from "./byok.js";
 import { effectiveModel, isPlaceholderModel, isPublishedModel, normalizeModelName } from "./model.js";
 import { normalizePresentation } from "./cruse.js";
@@ -1473,10 +1474,11 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     "click",
     OtariConnect.connect.bind(OtariConnect, setProfileHint, "eu"),
   );
-  profileEl.addEventListener("change", () => {
+  profileEl.addEventListener("change", async () => {
     const id = profileEl.value;
     profileStore = selectByokProfile(id);
     selectedProfile = getSelectedByokProfile(profileStore);
+    try { await persistByokStore(); } catch (error) { setProfileHint(error instanceof Error ? error.message : "Could not save provider settings.", "warn"); }
     if (selectedProfile) {
       applyProfileToForm(selectedProfile);
       setProfileHint(`Loaded setup "${selectedProfile.name}". Select Save and start to use it for this page.`);
@@ -1487,15 +1489,23 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     refreshProfileOptions(id);
     refreshHint();
   });
-  saveProfileBtn.addEventListener("click", () => {
-    saveCurrentProfile();
+  saveProfileBtn.addEventListener("click", async () => {
+    const saved = saveCurrentProfile();
+    if (!saved) return;
+    try {
+      await persistByokStore();
+      setProfileHint(`Saved setup "${saved.name}" to your account.`);
+    } catch (error) {
+      setProfileHint(error instanceof Error ? error.message : "Could not save provider settings.", "warn");
+    }
   });
-  deleteProfileBtn.addEventListener("click", () => {
+  deleteProfileBtn.addEventListener("click", async () => {
     const id = profileEl.value;
     if (!id) return;
     const oldName = profileStore.profiles.find((p) => p.id === id)?.name || "setup";
     profileStore = deleteByokProfile(id);
     selectedProfile = getSelectedByokProfile(profileStore);
+    try { await persistByokStore(); } catch (error) { setProfileHint(error instanceof Error ? error.message : "Could not update saved provider settings.", "warn"); return; }
     refreshProfileOptions(profileStore.selectedId);
     setProfileHint(`Deleted setup "${oldName}".`);
   });
@@ -1523,6 +1533,13 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     }
     if (!await validateConfiguredModel(false)) return;
     const saved = saveCurrentProfile();
+    if (!saved) return;
+    try {
+      await persistByokStore();
+    } catch (error) {
+      setProfileHint(error instanceof Error ? error.message : "Could not save provider settings to your account.", "warn");
+      return;
+    }
     // Key, router and model stay with this tab in session storage, never in the
     // query string. Boot reads them after the reload, so a setup that another tab
     // or port selects later cannot pair this tab's key with a different router.
