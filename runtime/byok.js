@@ -8,8 +8,14 @@
 
 import { normalizeModelName } from "./model.js";
 
-const STORE_KEY = "nsweb-byok-profiles-v1";
-const COOKIE_NAME = "nsweb_byok_profiles_v1";
+const STORE_KEY_BASE = "nsweb-byok-profiles-v1";
+const COOKIE_NAME_BASE = "nsweb_byok_profiles_v1";
+let activeUserScope = "guest";
+export function setByokUserScope(scope) {
+  activeUserScope = String(scope || "guest").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80) || "guest";
+}
+function storeKey() { return `${STORE_KEY_BASE}:${activeUserScope}`; }
+function cookieName() { return `${COOKIE_NAME_BASE}_${activeUserScope}`; }
 const TAB_KEY_ITEM = "nsweb-byok-tab-key";
 // Older pages and the service's shared-key script keep a key here with no router.
 const LOOSE_KEY_ITEM = "nsweb-byok-key";
