@@ -8,8 +8,19 @@
 
 import { normalizeModelName } from "./model.js";
 
-const STORE_KEY = "nsweb-byok-profiles-v1";
-const COOKIE_NAME = "nsweb_byok_profiles_v1";
+const STORE_KEY_BASE = "nsweb-byok-profiles-v1";
+const COOKIE_NAME_BASE = "nsweb_byok_profiles_v1";
+let activeUserScope = "guest";
+export function setByokUserScope(scope) {
+  const nextScope = String(scope || "guest").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80) || "guest";
+  if (nextScope !== activeUserScope) {
+    clearTabByokSetup();
+    memoryStore = emptyStore();
+  }
+  activeUserScope = nextScope;
+}
+function storeKey() { return `${STORE_KEY_BASE}:${activeUserScope}`; }
+function cookieName() { return `${COOKIE_NAME_BASE}_${activeUserScope}`; }
 const TAB_KEY_ITEM = "nsweb-byok-tab-key";
 // Older pages and the service's shared-key script keep a key here with no router.
 const LOOSE_KEY_ITEM = "nsweb-byok-key";
@@ -21,11 +32,22 @@ const COOKIE_VALUE_LIMIT = 3800;
 const MAX_PROFILES = 12;
 
 const emptyStore = () => ({ version: VERSION, selectedId: "", updatedAt: "", profiles: [] });
+let memoryStore = emptyStore();
 
 export function loadByokStore() {
-  const local = readLocalStore();
-  const cookie = readCookieStore();
-  return newerStore(local, cookie) || emptyStore();
+  return memoryStore;
+}
+
+export function replaceByokStore(store) {
+  memoryStore = normalizeStore(store) || emptyStore();
+  return memoryStore;
+}
+
+export async function persistByokStore() {
+  if (typeof window === "undefined") throw new Error("Provider settings can only be saved from the account dashboard.");
+  const persist = window.__SITESCAN_PERSIST_BYOK__;
+  if (typeof persist !== "function") throw new Error("Sign in to save provider settings to your account.");
+  await persist(memoryStore);
 }
 
 export function getSelectedByokProfile(store = loadByokStore()) {
@@ -168,18 +190,16 @@ export function loadTabByokSetup(savedProfile = getSelectedByokProfile()) {
 }
 
 function saveByokStore(store) {
-  const normalized = normalizeStore(store);
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(normalized)); } catch {}
-  writeCookieStore(normalized);
+  memoryStore = normalizeStore(store) || emptyStore();
 }
 
 function readLocalStore() {
-  try { return normalizeStore(JSON.parse(localStorage.getItem(STORE_KEY) || "null")); } catch { return null; }
+  try { return normalizeStore(JSON.parse(localStorage.getItem(storeKey()) || "null")); } catch { return null; }
 }
 
 function readCookieStore() {
   if (!canUseByokCookie() || typeof document === "undefined") return null;
-  const prefix = `${COOKIE_NAME}=`;
+  const prefix = `${cookieName()}=`;
   const part = document.cookie.split("; ").find((c) => c.startsWith(prefix));
   if (!part) return null;
   try { return normalizeStore(JSON.parse(decodeURIComponent(part.slice(prefix.length)))); } catch { return null; }
@@ -190,9 +210,9 @@ function writeCookieStore(store) {
   const value = encodeURIComponent(JSON.stringify(store));
   const attrs = `Path=/; Max-Age=${COOKIE_MAX_AGE}; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
   if (value.length <= COOKIE_VALUE_LIMIT) {
-    document.cookie = `${COOKIE_NAME}=${value}; ${attrs}`;
+    document.cookie = `${cookieName()}=${value}; ${attrs}`;
   } else {
-    document.cookie = `${COOKIE_NAME}=; Path=/; Max-Age=0; SameSite=Lax`;
+    document.cookie = `${cookieName()}=; Path=/; Max-Age=0; SameSite=Lax`;
   }
 }
 

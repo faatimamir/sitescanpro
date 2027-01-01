@@ -60,6 +60,11 @@ export async function boot(rootSelector = "#app", opts = {}) {
     modelOverride: opts.model ?? tabSetup.model,
     getAuthHeaders: opts.getAuthHeaders,
   });
+  if (Array.isArray(opts.initialHistory)) {
+    engine.history = opts.initialHistory.filter(item =>
+      item && (item.role === "user" || item.role === "assistant") && typeof item.content === "string"
+    );
+  }
   // Select the agent loop: ?runner=langchain drives the LLM via LangChain.js
   // (neuro-san-web owns the loop). 'langgraph' kept as an alias for older links.
   // A saved setup's runner flag is ignored, because the panel has no setting to turn it off.

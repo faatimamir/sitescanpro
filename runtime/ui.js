@@ -19,6 +19,7 @@ import {
   saveTabByokSetup,
   selectByokProfile,
   upsertByokProfile,
+  persistByokStore,
 } from "./byok.js";
 import { effectiveModel, isPlaceholderModel, isPublishedModel, normalizeModelName } from "./model.js";
 import { normalizePresentation } from "./cruse.js";
@@ -515,6 +516,11 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   }
 
   const msgs = root.querySelector("#ns-msgs");
+  for (const item of (engine.history || []).filter(entry => !entry.internal)) {
+    if (item.role === "user" || item.role === "assistant") {
+      addBubble(msgs, item.role === "assistant" ? "bot" : "user", item.content);
+    }
+  }
   const rows = root.querySelector("#ns-rows");
   const nodesEl = root.querySelector("#ns-nodes");
   const input = root.querySelector("#ns-input");
@@ -677,6 +683,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       if (!clean) currentBot.remove();
       renderPresentation(msgs, result.presentation, runUserTurn, result.turnId);
       renderPrivateNote(msgs, result.privateData);
+      try { void Promise.resolve(window.__SITESCAN_SAVE_CHAT__?.(engine.history)).catch(error => console.warn("Could not save assistant history.", error)); } catch (error) { console.warn("Could not save assistant history.", error); }
       requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
     } catch (err) {
       turnStatusController.clear();
@@ -711,6 +718,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   });
   newChatBtn.addEventListener("click", () => {
     engine.resetHistory();
+    try { void Promise.resolve(window.__SITESCAN_SAVE_CHAT__?.(engine.history)).catch(error => console.warn("Could not clear saved assistant history.", error)); } catch (error) { console.warn("Could not clear saved assistant history.", error); }
     currentBot = null;
     [...msgs.children].forEach((el) => { if (el !== msgs.firstElementChild && el.dataset.welcome !== "true") el.remove(); });
     const welcome = msgs.querySelector('[data-welcome="true"]');
@@ -1174,9 +1182,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   OtariConnect.refreshKeyLink(keyEl, otariKeyEl);
   profileNameEl.value = selectedProfile?.name || "";
 
-  const profileStorageText = canUseByokCookie()
-    ? "Saved setups are kept in this browser and mirrored to a local cookie, so they follow nsDeploy across localhost ports."
-    : "Saved setups are kept in this browser for this site.";
+  const profileStorageText = "Saved setups are encrypted and linked to your account. They are available when you sign in on another device.";
 
   const profileLabel = (p) => `${p.name || guessByokProfileName(p)}${p.model ? ` (${p.model})` : ""}`;
   const refreshProfileOptions = (selectedId = profileStore.selectedId) => {
@@ -1473,10 +1479,11 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     "click",
     OtariConnect.connect.bind(OtariConnect, setProfileHint, "eu"),
   );
-  profileEl.addEventListener("change", () => {
+  profileEl.addEventListener("change", async () => {
     const id = profileEl.value;
     profileStore = selectByokProfile(id);
     selectedProfile = getSelectedByokProfile(profileStore);
+    try { await persistByokStore(); } catch (error) { setProfileHint(error instanceof Error ? error.message : "Could not save provider settings.", "warn"); }
     if (selectedProfile) {
       applyProfileToForm(selectedProfile);
       setProfileHint(`Loaded setup "${selectedProfile.name}". Select Save and start to use it for this page.`);
@@ -1487,15 +1494,23 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     refreshProfileOptions(id);
     refreshHint();
   });
-  saveProfileBtn.addEventListener("click", () => {
-    saveCurrentProfile();
+  saveProfileBtn.addEventListener("click", async () => {
+    const saved = saveCurrentProfile();
+    if (!saved) return;
+    try {
+      await persistByokStore();
+      setProfileHint(`Saved setup "${saved.name}" to your account.`);
+    } catch (error) {
+      setProfileHint(error instanceof Error ? error.message : "Could not save provider settings.", "warn");
+    }
   });
-  deleteProfileBtn.addEventListener("click", () => {
+  deleteProfileBtn.addEventListener("click", async () => {
     const id = profileEl.value;
     if (!id) return;
     const oldName = profileStore.profiles.find((p) => p.id === id)?.name || "setup";
     profileStore = deleteByokProfile(id);
     selectedProfile = getSelectedByokProfile(profileStore);
+    try { await persistByokStore(); } catch (error) { setProfileHint(error instanceof Error ? error.message : "Could not update saved provider settings.", "warn"); return; }
     refreshProfileOptions(profileStore.selectedId);
     setProfileHint(`Deleted setup "${oldName}".`);
   });
@@ -1523,6 +1538,13 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     }
     if (!await validateConfiguredModel(false)) return;
     const saved = saveCurrentProfile();
+    if (!saved) return;
+    try {
+      await persistByokStore();
+    } catch (error) {
+      setProfileHint(error instanceof Error ? error.message : "Could not save provider settings to your account.", "warn");
+      return;
+    }
     // Key, router and model stay with this tab in session storage, never in the
     // query string. Boot reads them after the reload, so a setup that another tab
     // or port selects later cannot pair this tab's key with a different router.
