@@ -64,7 +64,7 @@ export const API_KEY_PROVIDERS = [
     name: "Google AI Studio",
     keyUrl: "https://aistudio.google.com/apikey",
     router: "https://generativelanguage.googleapis.com/v1beta/openai",
-    model: "models/gemini-3.8-flash",
+    model: "gemini-3.5-flash-lite",
     // AI Studio now creates "AQ." keys; keys made earlier start with "AIza".
     keyPrefixes: ["AIza", "AQ."],
     accessNote: "Free tier",
@@ -73,7 +73,7 @@ export const API_KEY_PROVIDERS = [
     name: "Groq",
     keyUrl: "https://console.groq.com/keys",
     router: "https://api.groq.com/openai/v1",
-    model: "openai/gpt-oss-120b",
+    model: "openai/gpt-oss-20b",
     keyPrefixes: ["gsk_"],
     accessNote: "Free tier",
   },
@@ -91,7 +91,7 @@ export const API_KEY_PROVIDERS = [
     name: "OpenAI",
     keyUrl: "https://platform.openai.com/api-keys",
     router: "https://api.openai.com/v1",
-    model: "gpt-5.5",
+    model: "gpt-6-luna",
     keyPrefixes: ["sk-proj-", "sk-svcacct-"],
     accessNote: "Billing may be required",
   },
@@ -99,7 +99,7 @@ export const API_KEY_PROVIDERS = [
     name: "Anthropic",
     keyUrl: "https://console.anthropic.com/settings/keys",
     router: "https://api.anthropic.com/v1",
-    model: "claude-sonnet-4-6",
+    model: "claude-haiku-5-5",
     keyPrefixes: ["sk-ant-"],
     accessNote: "Billing may be required",
   },
@@ -305,6 +305,12 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-key-providers a{padding:6px 9px;border:1px solid var(--ns-primary,#2563eb);border-radius:6px;color:var(--ns-primary,#2563eb);font-weight:600;text-decoration:none;background:var(--ns-panelbg,#fff)}
 .ns-key-providers small{display:block;color:var(--ns-muted,#777);font-size:10px;font-weight:400;margin-top:2px}
 .ns-in-use{font-size:12px;font-weight:600;color:var(--ns-fg,#333);overflow-wrap:anywhere}
+.ns-provider-overview{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--ns-border,#ddd);border-radius:8px}
+.ns-provider-overview-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ns-provider-overview-head strong{font-size:13px}
+.ns-provider-overview details{border-top:1px solid var(--ns-border,#eee);padding:8px 0 0}
+.ns-provider-overview summary{cursor:pointer;font-size:12px;font-weight:600}
+.ns-provider-overview p{margin:6px 0;color:var(--ns-muted,#666);font-size:12px}
 .ns-start-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ns-start-actions button{align-self:center}
 .ns-or{color:var(--ns-muted,#666)}
@@ -374,6 +380,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const settingsBodyHtml = `
     <div class="ns-settings-body">
       <div class="ns-in-use" id="ns-in-use"></div>
+      <section class="ns-provider-overview"><div class="ns-provider-overview-head"><strong>Connected providers</strong><button id="ns-add-provider" type="button" class="ghost">+ Add provider</button></div><div id="ns-provider-overview-list"></div></section>
       <label>Saved setup <select id="ns-profile"></select></label>
       <label><span>AI provider <span aria-hidden="true">*</span></span>
         <select id="ns-provider" required aria-required="true">
@@ -382,6 +389,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
         </select>
       </label>
       <label><span>API key <span aria-hidden="true">*</span></span><input id="ns-key" type="password" autocomplete="off" placeholder="Paste your API key" required aria-required="true"></label>
+      <label><span id="ns-model-label">Model (optional)</span> <select id="ns-model"><option value="">Select a model</option></select></label>
       <div class="ns-openrouter-key" hidden>
         <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Manage this key on OpenRouter <span aria-hidden="true">↗</span></a>
         <div class="ns-hint">See what it spends, set a spending limit, or revoke it.</div>
@@ -403,8 +411,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       <div class="ns-settings-advanced" hidden>
         <div class="ns-settings-advanced-body">
           <label>Setup name (optional) <input id="ns-profile-name" placeholder="Local model, Google AI Studio, Groq"></label>
-          <label><span id="ns-model-label">Model (optional)</span> <input id="ns-model" list="ns-model-options" placeholder="Uses this site's model"></label>
-          <datalist id="ns-model-options"></datalist>
+          
           <label>Provider URL (optional) <input id="ns-router" placeholder="Uses the configured default"></label>
           <div id="ns-router-hint" class="ns-hint"></div>
           <div class="ns-profile-actions">
@@ -1102,12 +1109,13 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   let profileStore = loadByokStore();
   let selectedProfile = getSelectedByokProfile(profileStore);
   const profileEl = root.querySelector("#ns-profile");
+  const providerOverviewEl = root.querySelector("#ns-provider-overview-list");
   const profileNameEl = root.querySelector("#ns-profile-name");
   const routerEl = root.querySelector("#ns-router");
   const keyEl = root.querySelector("#ns-key");
   const providerEl = root.querySelector("#ns-provider");
   const modelEl = root.querySelector("#ns-model");
-  const modelOptionsEl = root.querySelector("#ns-model-options");
+  const modelOptionsEl = modelEl;
   const hintEl = root.querySelector("#ns-router-hint");
   const profileHintEl = root.querySelector("#ns-profile-hint");
   const saveProfileBtn = root.querySelector("#ns-save-profile");
@@ -1185,11 +1193,22 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const profileStorageText = "Saved setups are encrypted and linked to your account. They are available when you sign in on another device.";
 
   const profileLabel = (p) => `${p.name || guessByokProfileName(p)}${p.model ? ` (${p.model})` : ""}`;
+  const refreshProviderOverview = () => {
+    if (!providerOverviewEl) return;
+    if (!profileStore.profiles.length) { providerOverviewEl.textContent = "No saved providers yet. Add a provider below."; return; }
+    providerOverviewEl.innerHTML = trustedHtml(profileStore.profiles.map((p) => {
+      const provider = providerForApiKey(p.key);
+      const name = provider?.name || p.name || guessByokProfileName(p);
+      const masked = p.key ? "••••" + String(p.key).slice(-4) : "Key not available";
+      return `<details><summary>${escapeHtml(name)} · ${escapeHtml(p.model || "Default model")}</summary><p>API key: ${escapeHtml(masked)}</p><p>Model: ${escapeHtml(p.model || "Provider default")}</p><button type="button" class="ghost" data-ns-edit-provider="${escapeHtml(p.id)}">View / edit settings</button></details>`;
+    }).join(""));
+  };
   const refreshProfileOptions = (selectedId = profileStore.selectedId) => {
     profileEl.innerHTML = trustedHtml(`<option value="">Custom / unsaved</option>` +
       profileStore.profiles.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(profileLabel(p))}</option>`).join(""));
     profileEl.value = profileStore.profiles.some((p) => p.id === selectedId) ? selectedId : "";
     deleteProfileBtn.disabled = !profileEl.value;
+    refreshProviderOverview();
   };
   const setProfileHint = (text = profileStorageText, cls = "") => {
     profileHintEl.className = cls ? `ns-hint ${cls}` : "ns-hint";
@@ -1203,6 +1222,11 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     refreshKeyHelp();
     modelEl.value = profile.model || "";
     routerEl.value = resolveByokRouter(profile.router || "");
+    if (formProvider) {
+      providerEl.value = formProvider.name;
+      populateModelOptions([formProvider.model, profile.model].filter(Boolean), profile.model || formProvider.model || "");
+      void refreshProviderModels(formProvider, keyEl.value.trim());
+    }
     refreshHint();
   };
   const currentProfileDraft = (id) => {
@@ -1278,35 +1302,73 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     modelEl.value = provider.model;
     profileNameEl.value = provider.name;
     profileEl.value = "";
+    populateModelOptions(provider.model ? [provider.model] : [], provider.model || "");
     if (message) setProfileHint(message);
     refreshHint();
+    void refreshProviderModels(provider, keyEl.value.trim());
   };
-  const fetchAvailableModels = async (router, key) => {
-    if (!router || isMockRouter(router)) return null;
-    // The model check must not send a visitor's key to the router this site pays for.
+  const staticProviderModels = (provider) => {
+    if (!provider) return [];
+    if (provider.name === 'OpenAI') return ['gpt-6.3-astra', 'gpt-6.2-sol', 'gpt-6.1-terra', 'gpt-6-luna'];
+    if (provider.name === 'Anthropic') return ['claude-fable-5-2', 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'];
+    if (provider.name === 'Google AI Studio') return ['gemini-helium', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-4-hydrogen', 'gemini-4-argon', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+    if (provider.name === 'Groq') return ['openai/gpt-oss-20b', 'openai/gpt-oss-120b', 'llama-3.1-8b-instant', 'llama-3.3-70b-versatile'];
+    return provider.model ? [provider.model] : [];
+  };
+  const populateModelOptions = (models, selected = modelEl.value) => {
+    const unique = [...new Set((models || []).map((item) => normalizeModelName(item)).filter(Boolean))];
+    modelOptionsEl.replaceChildren();
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = unique.length ? 'Choose a model' : 'Model discovery unavailable';
+    modelOptionsEl.appendChild(placeholder);
+    for (const id of unique) { const option = document.createElement('option'); option.value = id; option.textContent = id; modelOptionsEl.appendChild(option); }
+    if (selected && !unique.includes(selected)) { const option = document.createElement('option'); option.value = selected; option.textContent = selected + ' (saved)'; modelOptionsEl.appendChild(option); }
+    modelEl.value = selected || '';
+  };
+  const fetchAvailableModels = async (provider, router, key) => {
+    if (!provider || !router || isMockRouter(router)) return null;
     if (key && isPublisherFundedRouter(manifest, router)) return null;
     try {
-      const response = await fetch(`${router.replace(/\/$/, "")}/models`, {
-        cache: "no-store",
-        headers: key ? { Authorization: `Bearer ${key}` } : {},
-      });
+      let url = router.replace(/\/$/, '') + '/models';
+      const headers = {};
+      if (provider.name === 'Google AI Studio') {
+        if (!key) return null;
+        url = 'https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key);
+      } else if (provider.name === 'Anthropic') {
+        if (!key) return null;
+        headers['x-api-key'] = key;
+        headers['anthropic-version'] = '2026-10-21';
+      } else if (key) headers.Authorization = 'Bearer ' + key;
+      if (provider.name === OpenRouterConnect.NAME) url += '?output_modalities=text&supported_parameters=tools&limit=100';
+      const response = await fetch(url, { cache: 'no-store', headers });
       if (!response.ok) return null;
       const body = await response.json();
-      const models = (Array.isArray(body?.data) ? body.data : [])
-        .map((item) => normalizeModelName(item?.id))
-        .filter(Boolean);
-      modelOptionsEl.replaceChildren();
-      for (const id of models) {
-        const option = document.createElement("option");
-        option.value = id;
-        modelOptionsEl.appendChild(option);
-      }
+      let rows = Array.isArray(body?.data) ? body.data : Array.isArray(body?.models) ? body.models : [];
+      if (provider.name === 'Google AI Studio') rows = rows.filter((item) => (item.supportedGenerationMethods || []).includes('generateContent'));
+      if (provider.name === 'OpenAI') rows = rows.filter((item) => /^(gpt-|o[134])/.test(item?.id || '') && !/(image|live|transcribe|audio|embedding|tts|realtime|whisper|moderation|search|computer|cyber|rosalind)/i.test(item?.id || ''));
+      if (provider.name === 'Groq') rows = rows.filter((item) => Number(item?.context_window || 0) > 0 && Number(item?.max_completion_tokens || 0) > 0);
+      if (provider.name === OtariConnect.NAME || provider.name === OtariConnect.EU_NAME) rows = rows.filter((item) => !item.type || item.type === 'chat');
+      const models = [...new Set(rows.map((item) => normalizeModelName((item?.id || item?.name || '').replace(/^models\//, ''))).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+      if (models.length) populateModelOptions(models, modelEl.value);
       return models;
-    } catch {
-      // Not every OpenAI-compatible provider publishes a model catalog.
-      return null;
-    }
+    } catch { return null; }
   };
+  const refreshProviderModels = async (provider, key = keyEl.value.trim()) => {
+    const fallback = staticProviderModels(provider);
+    populateModelOptions(fallback, modelEl.value || provider?.model || '');
+    const models = await fetchAvailableModels(provider, provider?.router || routerEl.value.trim(), key);
+    if (!models?.length) { populateModelOptions(fallback, modelEl.value || provider?.model || ''); return; }
+    const selected = models.includes(modelEl.value) ? modelEl.value : models.includes(provider.model) ? provider.model : models[0];
+    populateModelOptions(models, selected);
+  };
+  // Restore the selected setup's model after the native select options are populated.
+  if (formProvider) {
+    const preferredModel = engine.modelOverride || formProvider.model || '';
+    populateModelOptions([formProvider.model].filter(Boolean), preferredModel);
+    void refreshProviderModels(formProvider, keyEl.value.trim());
+  }
+
   // True when a turn would send a real router an empty model or the mock
   // placeholder, which the runtime refuses. A chosen model is what every agent
   // sends; without one, each agent's own model counts.
@@ -1373,7 +1435,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       routerEl.value = router;
       refreshHint();
     }
-    const availableModels = await fetchAvailableModels(router, key);
+    const availableModels = await fetchAvailableModels(formProvider, router, key);
     if (!availableModels?.length || isPublishedModel(model, availableModels)) return true;
 
     const shown = availableModels.slice(0, 6);
@@ -1428,7 +1490,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     refreshHint();
   });
   routerEl.addEventListener("input", refreshHint);
-  modelEl.addEventListener("input", () => {
+  keyEl.addEventListener("change", () => { if (formProvider) void refreshProviderModels(formProvider, keyEl.value.trim()); });
+  modelEl.addEventListener("change", () => {
     const normalized = normalizeModelName(modelEl.value);
     if (normalized !== modelEl.value.trim() && normalized) modelEl.value = normalized;
     if (modelEl.value.trim() && byokRouter && isMockRouter(routerEl.value.trim())) routerEl.value = byokRouter;
@@ -1479,6 +1542,19 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     "click",
     OtariConnect.connect.bind(OtariConnect, setProfileHint, "eu"),
   );
+  providerOverviewEl?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-ns-edit-provider]");
+    if (!button) return;
+    profileEl.value = button.dataset.nsEditProvider;
+    profileEl.dispatchEvent(new Event("change", { bubbles: true }));
+    root.querySelector(".ns-settings").open = true;
+  });
+  root.querySelector("#ns-add-provider")?.addEventListener("click", () => {
+    profileEl.value = ""; profileNameEl.value = ""; keyEl.value = ""; providerEl.value = "";
+    modelEl.value = ""; routerEl.value = byokRouter || mockUrl || ""; formProvider = null;
+    populateModelOptions([], ""); deleteProfileBtn.disabled = true;
+    refreshKeyHelp(); refreshHint(); setProfileHint("Choose a provider, enter its API key, then select a model.");
+  });
   profileEl.addEventListener("change", async () => {
     const id = profileEl.value;
     profileStore = selectByokProfile(id);
