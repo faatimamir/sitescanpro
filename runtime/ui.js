@@ -417,6 +417,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
         <p class="ns-settings-step"><span>3</span><span><strong>Select a model</strong><small>Choose a recommended model. The list updates for the selected provider.</small></span></p>
         <label><span id="ns-model-label">Model</span><select id="ns-model"><option value="">Select a model</option></select></label>
         <div class="ns-start-actions">
+          <button id="ns-test-provider" type="button" class="ghost">Test connection</button>
           <button id="ns-apply">Save and apply</button>
           ${canConnectOtari ? `<span class="ns-or">or</span><button id="ns-connect-otari" type="button">Connect Otari US</button><button id="ns-connect-otari-eu" type="button">Connect Otari EU</button>` : ""}
           ${canConnect ? `<span class="ns-or">or</span><button id="ns-connect-openrouter" type="button">Connect OpenRouter</button>` : ""}
@@ -1501,6 +1502,36 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   });
   routerEl.addEventListener("input", refreshHint);
   keyEl.addEventListener("change", () => { if (formProvider) void refreshProviderModels(formProvider, keyEl.value.trim()); });
+  root.querySelector("#ns-test-provider")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    const provider = API_KEY_PROVIDERS.find((candidate) => candidate.name === providerEl.value) || formProvider;
+    const key = keyEl.value.trim();
+    if (!provider || !key) {
+      setProfileHint("Choose a provider and enter its API key before testing the connection.", "warn");
+      (!provider ? providerEl : keyEl).focus();
+      return;
+    }
+    button.disabled = true;
+    const originalLabel = button.textContent;
+    button.textContent = "Testing…";
+    setProfileHint(`Checking ${provider.name}…`);
+    try {
+      const models = await fetchAvailableModels(provider, provider.router || routerEl.value.trim(), key);
+      if (models?.length) {
+        setProfileHint(`Connection verified. ${provider.name} returned ${models.length} available models.`);
+      } else {
+        setProfileHint(
+          `SiteScan Pro could not verify ${provider.name} from this browser. The provider may block model discovery requests, so this does not automatically mean the key is invalid. You can still save it and test with a short assistant message.`,
+          "warn",
+        );
+      }
+    } catch (error) {
+      setProfileHint(error instanceof Error ? error.message : "The provider connection could not be checked.", "warn");
+    } finally {
+      button.disabled = false;
+      button.textContent = originalLabel;
+    }
+  });
   modelEl.addEventListener("change", () => {
     const normalized = normalizeModelName(modelEl.value);
     if (normalized !== modelEl.value.trim() && normalized) modelEl.value = normalized;
