@@ -321,6 +321,8 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-provider-overview-head strong{font-size:13px}
 .ns-provider-overview details{border-top:1px solid var(--ns-border,#eee);padding:8px 0 0}
 .ns-provider-overview summary{cursor:pointer;font-size:12px;font-weight:600}
+.ns-provider-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ns-provider-actions button{padding:5px 9px;font-size:11px}
 .ns-provider-overview p{margin:6px 0;color:var(--ns-muted,#666);font-size:12px}
 .ns-start-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ns-start-actions button{align-self:center}
@@ -1211,7 +1213,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       const provider = providerForApiKey(p.key);
       const name = provider?.name || p.name || guessByokProfileName(p);
       const masked = p.key ? "••••" + String(p.key).slice(-4) : "Key not available";
-      return `<details><summary>${escapeHtml(name)} · ${escapeHtml(p.model || "Default model")}</summary><p>API key: ${escapeHtml(masked)}</p><p>Model: ${escapeHtml(p.model || "Provider default")}</p><button type="button" class="ghost" data-ns-edit-provider="${escapeHtml(p.id)}">View / edit settings</button></details>`;
+      return `<details><summary>${escapeHtml(name)} · ${escapeHtml(p.model || "Default model")}</summary><p>API key: ${escapeHtml(masked)}</p><p>Model: ${escapeHtml(p.model || "Provider default")}</p><div class="ns-provider-actions"><button type="button" class="ghost" data-ns-edit-provider="${escapeHtml(p.id)}">Edit</button><button type="button" class="ghost" data-ns-remove-provider="${escapeHtml(p.id)}">Remove</button></div></details>`;
     }).join(""));
   };
   const refreshProfileOptions = (selectedId = profileStore.selectedId) => {
@@ -1516,17 +1518,53 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     button.textContent = "Testing…";
     setProfileHint(`Checking ${provider.name}…`);
     try {
-      const models = await fetchAvailableModels(provider, provider.router || routerEl.value.trim(), key);
-      if (models?.length) {
-        setProfileHint(`Connection verified. ${provider.name} returned ${models.length} available models.`);
+      let url = (provider.router || routerEl.value.trim()).replace(/\/$/, "") + "/models";
+      const headers = {};
+      if (provider.name === "Google AI Studio") {
+        url = "https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(key);
+      } else if (provider.name === "Anthropic") {
+        url += "?limit=1000";
+        headers["x-api-key"] = key;
+        headers["anthropic-version"] = "2026-10-21";
       } else {
-        setProfileHint(
-          `SiteScan Pro could not verify ${provider.name} from this browser. The provider may block model discovery requests, so this does not automatically mean the key is invalid. You can still save it and test with a short assistant message.`,
-          "warn",
-        );
+        headers.Authorization = "Bearer " + key;
+        if (provider.name === OpenRouterConnect.NAME) {
+          url += "?output_modalities=text&supported_parameters=tools&limit=100";
+        }
       }
-    } catch (error) {
-      setProfileHint(error instanceof Error ? error.message : "The provider connection could not be checked.", "warn");
+      const response = await fetch(url, { cache: "no-store", headers });
+      if (response.status === 401) {
+        setProfileHint(`${provider.name} rejected this API key (HTTP 401). Check the key and create a new one if needed.`, "warn");
+        return;
+      }
+      if (response.status === 403) {
+        setProfileHint(`${provider.name} denied access (HTTP 403). Check the key's permissions, project access and provider billing requirements.`, "warn");
+        return;
+      }
+      if (response.status === 429) {
+        setProfileHint(`${provider.name} accepted the request endpoint but rate-limited it (HTTP 429). Try again later.`, "warn");
+        return;
+      }
+      if (!response.ok) {
+        setProfileHint(`${provider.name} returned HTTP ${response.status}. Check the provider status and API access before saving.`, "warn");
+        return;
+      }
+      const body = await response.json();
+      const rows = Array.isArray(body?.data) ? body.data : Array.isArray(body?.models) ? body.models : [];
+      const usableRows = provider.name === "Google AI Studio"
+        ? rows.filter((item) => (item.supportedGenerationMethods || []).includes("generateContent"))
+        : rows;
+      setProfileHint(
+        usableRows.length
+          ? `Connection verified. ${provider.name} returned ${usableRows.length} available models.`
+          : `The provider endpoint responded successfully, but its model list was empty or used an unsupported format. You can still save and test the selected model in the assistant.`,
+        usableRows.length ? "" : "warn",
+      );
+    } catch {
+      setProfileHint(
+        `SiteScan Pro could not reach ${provider.name} from this browser. Browser CORS rules, network restrictions or a temporary provider outage can block this check; this result does not prove the API key is invalid. You can still save it and test with a short assistant message.`,
+        "warn",
+      );
     } finally {
       button.disabled = false;
       button.textContent = originalLabel;
@@ -1584,9 +1622,18 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     OtariConnect.connect.bind(OtariConnect, setProfileHint, "eu"),
   );
   providerOverviewEl?.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-ns-edit-provider]");
-    if (!button) return;
-    profileEl.value = button.dataset.nsEditProvider;
+    const removeButton = event.target.closest("[data-ns-remove-provider]");
+    if (removeButton) {
+      const id = removeButton.dataset.nsRemoveProvider;
+      if (!profileStore.profiles.some((profile) => profile.id === id)) return;
+      profileEl.value = id;
+      deleteProfileBtn.disabled = false;
+      deleteProfileBtn.click();
+      return;
+    }
+    const editButton = event.target.closest("[data-ns-edit-provider]");
+    if (!editButton) return;
+    profileEl.value = editButton.dataset.nsEditProvider;
     profileEl.dispatchEvent(new Event("change", { bubbles: true }));
     root.querySelector(".ns-settings").open = true;
   });
