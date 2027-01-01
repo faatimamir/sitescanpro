@@ -185,6 +185,7 @@ export default function SiteScanDashboard({ siteData }: Props) {
           originUrl: window.location.origin,
           initialHistory: [...contextHistory, ...((messageRows || []) as any[])],
         });
+        root.querySelector<HTMLButtonElement>('#ns-newchat')?.setAttribute('hidden', 'true');
         if (!cancelled) setBooted(true);
       } catch (error) {
         const status = root.querySelector<HTMLElement>('[data-sitescan-status]');
