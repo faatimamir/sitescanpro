@@ -198,7 +198,11 @@ export class Engine {
 
   // Load the prebuilt LangChain.js AgentRunner bundle and use it as the loop.
   async enableLangChain() {
-    const mod = await import("./generated/agent-runner.bundle.js");
+    // Keep this optional runner bundle out of Vite's static dependency graph.
+        // Static SiteScan Pro deployments use the built-in manual runner and do not ship
+        // the optional LangChain bundle; only non-static deployments request it at runtime.
+        const runnerBundleUrl = new URL("./generated/agent-runner.bundle.js", `${location.origin}/runtime/engine.js`).href;
+        const mod = await import(/* @vite-ignore */ runnerBundleUrl);
     this.agentRunner = mod.runAgentLangChain || mod.default;
     return this.agentRunner;
   }
