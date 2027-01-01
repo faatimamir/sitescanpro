@@ -1203,7 +1203,11 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     refreshKeyHelp();
     modelEl.value = profile.model || "";
     routerEl.value = resolveByokRouter(profile.router || "");
-    if (formProvider) { providerEl.value = formProvider.name; void refreshProviderModels(formProvider, keyEl.value.trim()); }
+    if (formProvider) {
+      providerEl.value = formProvider.name;
+      populateModelOptions([formProvider.model, profile.model].filter(Boolean), profile.model || formProvider.model || "");
+      void refreshProviderModels(formProvider, keyEl.value.trim());
+    }
     refreshHint();
   };
   const currentProfileDraft = (id) => {
@@ -1460,7 +1464,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   });
   routerEl.addEventListener("input", refreshHint);
   keyEl.addEventListener("change", () => { if (formProvider) void refreshProviderModels(formProvider, keyEl.value.trim()); });
-  modelEl.addEventListener("input", () => {
+  modelEl.addEventListener("change", () => {
     const normalized = normalizeModelName(modelEl.value);
     if (normalized !== modelEl.value.trim() && normalized) modelEl.value = normalized;
     if (modelEl.value.trim() && byokRouter && isMockRouter(routerEl.value.trim())) routerEl.value = byokRouter;
