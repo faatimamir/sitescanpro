@@ -156,36 +156,42 @@ export default function SiteScanDashboard({ siteData }: Props) {
   }
 
   React.useEffect(() => {
-    if (!supabase || !user || section !== 'assistant' || !selectedScan || !selectedConversation || booted || !rootRef.current) return;
+    if (!supabase || !user || !['assistant', 'keys'].includes(section) || booted || !rootRef.current) return;
+    if (section === 'assistant' && (!selectedScan || !selectedConversation)) return;
     let cancelled = false;
     const mount = async () => {
       const root = rootRef.current;
       if (!root) return;
-      const { data: messageRows } = await supabase.from('sitescan_conversation_messages').select('role,content').eq('conversation_id', selectedConversation.id).eq('user_id', user.id).order('created_at', { ascending: true });
-      const reportContext = JSON.stringify({
-        website: selectedScan.site_url,
-        scannedAt: selectedScan.created_at,
-        auditReport: selectedScan.report,
-      });
-      const contextHistory = [
-        { role: 'user', content: 'The following is the selected SiteScan Pro website audit. Use it as the source of truth when answering questions about this website. Do not invent audit findings.\n' + reportContext, internal: true },
-        { role: 'assistant', content: 'I have loaded this website audit and will base my answers on its findings.', internal: true },
-      ];
-      (window as any).__SITESCAN_SAVE_CHAT__ = async (history: Array<{role:string;content:string}>) => {
-        const visible = history.filter(item => !item.internal && (item.role === 'user' || item.role === 'assistant'));
-        await supabase.from('sitescan_conversation_messages').delete().eq('conversation_id', selectedConversation.id).eq('user_id', user.id);
-        if (visible.length) {
-          await supabase.from('sitescan_conversation_messages').insert(visible.map(item => ({ user_id: user.id, conversation_id: selectedConversation.id, role: item.role, content: item.content })));
-          const firstUser = visible.find(item => item.role === 'user')?.content || 'New conversation';
-          await supabase.from('sitescan_conversations').update({ title: firstUser.slice(0, 64), updated_at: new Date().toISOString() }).eq('id', selectedConversation.id).eq('user_id', user.id);
-        }
-      };
+      const isAssistant = section === 'assistant';
+      let initialHistory: any[] = [];
+      if (isAssistant && selectedScan && selectedConversation) {
+        const { data: messageRows } = await supabase.from('sitescan_conversation_messages').select('role,content').eq('conversation_id', selectedConversation.id).eq('user_id', user.id).order('created_at', { ascending: true });
+        const reportContext = JSON.stringify({
+          website: selectedScan.site_url,
+          scannedAt: selectedScan.created_at,
+          auditReport: selectedScan.report,
+        });
+        initialHistory = [
+          { role: 'user', content: 'The following is the selected SiteScan Pro website audit. Use it as the source of truth when answering questions about this website. Do not invent audit findings.\n' + reportContext, internal: true },
+          { role: 'assistant', content: 'I have loaded this website audit and will base my answers on its findings.', internal: true },
+          ...((messageRows || []) as any[]),
+        ];
+        (window as any).__SITESCAN_SAVE_CHAT__ = async (history: Array<{role:string;content:string}>) => {
+          const visible = history.filter(item => !item.internal && (item.role === 'user' || item.role === 'assistant'));
+          await supabase.from('sitescan_conversation_messages').delete().eq('conversation_id', selectedConversation.id).eq('user_id', user.id);
+          if (visible.length) {
+            await supabase.from('sitescan_conversation_messages').insert(visible.map(item => ({ user_id: user.id, conversation_id: selectedConversation.id, role: item.role, content: item.content })));
+            const firstUser = visible.find(item => item.role === 'user')?.content || 'New conversation';
+            await supabase.from('sitescan_conversations').update({ title: firstUser.slice(0, 64), updated_at: new Date().toISOString() }).eq('id', selectedConversation.id).eq('user_id', user.id);
+          }
+        };
+      }
       try {
         await boot(root, {
           originUrl: window.location.origin,
-          initialHistory: [...contextHistory, ...((messageRows || []) as any[])],
+          initialHistory,
         });
-        root.querySelector<HTMLButtonElement>('#ns-newchat')?.setAttribute('hidden', 'true');
+        if (isAssistant) root.querySelector<HTMLButtonElement>('#ns-newchat')?.setAttribute('hidden', 'true');
         if (!cancelled) setBooted(true);
       } catch (error) {
         const status = root.querySelector<HTMLElement>('[data-sitescan-status]');
@@ -276,7 +282,7 @@ export default function SiteScanDashboard({ siteData }: Props) {
                       </section>
                     </div>}
                     {section==='profile' && <div className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-6"><h3 className="font-semibold text-slate-900">Profile</h3><form onSubmit={saveProfile} className="mt-5 space-y-4"><label className="block text-sm font-medium text-slate-600">Display name<input value={profileName} onChange={e=>setProfileName(e.target.value)} className={fieldClass}/></label><label className="block text-sm font-medium text-slate-600">Email address<input disabled value={user.email||''} className={fieldClass+' bg-slate-50 text-slate-500'}/></label><button disabled={busy} className="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white">Save profile</button></form><form onSubmit={updatePassword} className="mt-8 space-y-4 border-t border-slate-100 pt-6"><h4 className="font-semibold text-slate-900">Change password</h4><label className="block text-sm font-medium text-slate-600">New password<input type="password" minLength={8} required value={passwordNext} onChange={e=>setPasswordNext(e.target.value)} className={fieldClass}/></label><label className="block text-sm font-medium text-slate-600">Confirm password<input type="password" minLength={8} required value={passwordConfirm} onChange={e=>setPasswordConfirm(e.target.value)} className={fieldClass}/></label><button disabled={busy} className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white">Update password</button></form></div>}
-                    {section==='keys' && <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-5"><h3 className="font-semibold text-slate-900">Provider keys</h3><p className="mt-1 text-sm text-slate-500">Your provider setup is managed by the AI assistant's settings panel and is linked to your account.</p><div className="mt-5" data-ns-slot="settings"></div><p className="mt-3 text-xs text-slate-500">API keys are encrypted before they are stored. You can use the same setup when you sign in on another device.</p></div>}
+                    {section==='keys' && <div className="mx-auto max-w-3xl"><div className="mb-4"><h3 className="font-semibold text-slate-900">Provider key settings</h3><p className="mt-1 text-sm text-slate-500">Manage the AI provider and API key used by your assistant. Saved setups are encrypted and sync with your account.</p></div><div ref={rootRef} className="rounded-2xl border border-slate-200 bg-white p-5"><p data-sitescan-status className="text-xs text-slate-500">Loading provider settings…</p><div className="hidden" data-ns-slot="chat"></div><div className="min-h-[180px]" data-ns-slot="settings"></div><div className="hidden" data-ns-slot="header"></div><div className="hidden" data-ns-slot="agents"></div></div></div>}
                     {message && <p role="status" className="mt-4 text-sm text-slate-600">{message}</p>}
                   </div>
                 </main>
