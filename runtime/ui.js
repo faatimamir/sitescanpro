@@ -354,9 +354,16 @@ const KIND_TAG = {
 };
 
 export function mountApp(root, { engine, trace, manifest, connect = null }) {
+  // Re-mounting is used when a signed-in user applies a new provider key without
+  // leaving the dashboard. Replace the runtime stylesheet instead of duplicating it.
+  document.querySelectorAll('style[data-ns-runtime-style="true"]').forEach((previous) => previous.remove());
   const style = document.createElement("style");
+  style.dataset.nsRuntimeStyle = "true";
   style.textContent = BASE_CSS;
   document.head.appendChild(style);
+  // Composed dashboard shells keep their layout slots outside the runtime. Remove
+  // only runtime overlays left by the previous mount before inserting the new ones.
+  root.querySelectorAll("#ns-modal").forEach((previous) => previous.remove());
 
   const theme = manifest?.theme || {};
   if (theme.primary) root.style.setProperty("--ns-primary", theme.primary);
