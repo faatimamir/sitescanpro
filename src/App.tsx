@@ -1155,7 +1155,7 @@ export default function App() {
           </React.Suspense>
         )}
 
-        {siteData && !isAnalyzing && <AgenticAudit siteData={siteData} />}
+        {siteData && !isAnalyzing && <AgenticAudit siteData={siteData} scanId={scanId} auditUrl={url} auditScore={calculateScore(siteData)} />}
 
         {siteData && !isAnalyzing && (
           <div className="pointer-events-none fixed right-4 top-24 z-20 hidden origin-top rail-ad 2xl:block 3xl:right-8">
