@@ -1201,7 +1201,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       const name = provider?.name || p.name || guessByokProfileName(p);
       const masked = p.key ? "••••" + String(p.key).slice(-4) : "Key not available";
       return `<details><summary>${escapeHtml(name)} · ${escapeHtml(p.model || "Default model")}</summary><p>API key: ${escapeHtml(masked)}</p><p>Model: ${escapeHtml(p.model || "Provider default")}</p><button type="button" class="ghost" data-ns-edit-provider="${escapeHtml(p.id)}">View / edit settings</button></details>`;
-    }).join("")));
+    }).join(""));
   };
   const refreshProfileOptions = (selectedId = profileStore.selectedId) => {
     profileEl.innerHTML = trustedHtml(`<option value="">Custom / unsaved</option>` +
