@@ -1162,6 +1162,11 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   // does not fill in that provider's defaults again.
   let formProvider = providerForApiKey(keyEl.value);
   if (providerEl && formProvider) providerEl.value = formProvider.name;
+  // Existing setups may have a recognized provider key but no saved model override.
+  // Restore that provider's default model so visitors never need to enter it manually.
+  if (formProvider && (!modelEl.value.trim() || isPlaceholderModel(modelEl.value))) {
+    modelEl.value = formProvider.model;
+  }
   OpenRouterConnect.refreshKeyLink(keyEl, openRouterKeyEl);
   OtariConnect.refreshKeyLink(keyEl, otariKeyEl);
   profileNameEl.value = selectedProfile?.name || "";
