@@ -297,6 +297,17 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-settings-body button{padding:6px 12px;background:var(--ns-primary,#2563eb);color:#fff;border:0;border-radius:6px;cursor:pointer;align-self:flex-start}
 .ns-settings-body button.ghost{background:transparent;color:var(--ns-muted,#666);border:1px solid var(--ns-border,#ccc)}
 .ns-profile-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ns-settings-simple .ns-provider-overview{padding:14px;background:var(--ns-panelbg,#f8fafc);border-color:var(--ns-border,#e2e8f0)}
+.ns-settings-simple .ns-settings-form{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.ns-settings-step{display:flex;align-items:center;gap:10px;margin:8px 0 0}
+.ns-settings-step>span:first-child{display:grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:50%;background:var(--ns-primary,#2563eb);color:#fff;font-size:12px;font-weight:700}
+.ns-settings-step strong,.ns-settings-step small{display:block}
+.ns-settings-step strong{font-size:13px}
+.ns-settings-step small{margin-top:2px;color:var(--ns-muted,#777);font-size:11px}
+.ns-settings-simple .ns-key-providers{display:flex;flex-wrap:wrap;gap:6px}
+.ns-settings-simple .ns-start-actions{margin-top:8px}
+.ns-settings-simple #ns-apply{min-width:145px}
+.ns-settings-simple #ns-profile-hint{margin-top:10px}
 .ns-key-help{padding:10px;border:1px solid color-mix(in srgb,var(--ns-primary,#2563eb) 30%,var(--ns-border,#ccc));border-radius:8px;background:color-mix(in srgb,var(--ns-primary,#2563eb) 6%,var(--ns-panelbg,#fff));display:flex;flex-direction:column;gap:6px}
 .ns-key-help[hidden]{display:none}
 .ns-key-help p{margin:0;line-height:1.45}
@@ -378,50 +389,49 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
         <a href="${escapeHtml(provider.keyUrl)}" target="_blank" rel="noopener noreferrer" data-ns-provider="${escapeHtml(provider.name)}" data-router="${escapeHtml(provider.router)}" data-model="${escapeHtml(provider.model)}">${escapeHtml(provider.name)} <span aria-hidden="true">↗</span><small>${escapeHtml(provider.accessNote)}</small></a>`;
   }
   const settingsBodyHtml = `
-    <div class="ns-settings-body">
+    <div class="ns-settings-body ns-settings-simple">
       <div class="ns-in-use" id="ns-in-use"></div>
-      <section class="ns-provider-overview"><div class="ns-provider-overview-head"><strong>Connected providers</strong><button id="ns-add-provider" type="button" class="ghost">+ Add provider</button></div><div id="ns-provider-overview-list"></div></section>
-      <label>Saved setup <select id="ns-profile"></select></label>
-      <label><span>AI provider <span aria-hidden="true">*</span></span>
-        <select id="ns-provider" required aria-required="true">
-          <option value="">Select a provider first</option>
-          ${providerButtons().map((provider) => `<option value="${escapeHtml(provider.name)}">${escapeHtml(provider.name)}</option>`).join("")}
-        </select>
-      </label>
-      <label><span>API key <span aria-hidden="true">*</span></span><input id="ns-key" type="password" autocomplete="off" placeholder="Paste your API key" required aria-required="true"></label>
-      <label><span id="ns-model-label">Model (optional)</span> <select id="ns-model"><option value="">Select a model</option></select></label>
-      <div class="ns-openrouter-key" hidden>
-        <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Manage this key on OpenRouter <span aria-hidden="true">↗</span></a>
-        <div class="ns-hint">See what it spends, set a spending limit, or revoke it.</div>
-      </div>
-      <div class="ns-otari-key" hidden>
-        <a href="${OtariConnect.KEYS_PAGE_URL}" target="_blank" rel="noopener noreferrer">Manage this key on Otari <span aria-hidden="true">↗</span></a>
-        <div class="ns-hint">See what it spends, or revoke it.</div>
-      </div>
-      <div class="ns-start-actions">
-        <button id="ns-apply">Save and start</button>
-        ${canConnectOtari ? `<span class="ns-or">or</span>
-        <button id="ns-connect-otari" type="button">Connect with Otari (US)</button>
-        <button id="ns-connect-otari-eu" type="button">Connect with Otari (EU)</button>` : ""}
-        ${canConnect ? `<span class="ns-or">or</span>
-        <button id="ns-connect-openrouter" type="button">Connect with OpenRouter</button>` : ""}
-      </div>
-      ${canConnectOtari ? `<div class="ns-hint">Connect with Otari: pick the region your Otari account is in, sign in to otari.ai and approve a key for this site, with nothing to copy. You choose its spending limit and when it expires.</div>` : ""}
-      ${canConnect ? `<div class="ns-hint">Connect with OpenRouter: sign in and approve a key for this site, with nothing to copy. It uses a free model, which has a daily limit.</div>` : ""}
-      <div class="ns-settings-advanced" hidden>
-        <div class="ns-settings-advanced-body">
-          <label>Setup name (optional) <input id="ns-profile-name" placeholder="Local model, Google AI Studio, Groq"></label>
-          
-          <label>Provider URL (optional) <input id="ns-router" placeholder="Uses the configured default"></label>
-          <div id="ns-router-hint" class="ns-hint"></div>
-          <div class="ns-profile-actions">
-            <button id="ns-save-profile" class="ghost">Save setup</button>
-            <button id="ns-delete-profile" class="ghost">Delete setup</button>
-          </div>
+      <section class="ns-provider-overview">
+        <div class="ns-provider-overview-head"><strong>Saved providers</strong><button id="ns-add-provider" type="button" class="ghost">+ Add provider</button></div>
+        <div id="ns-provider-overview-list"></div>
+      </section>
+      <div class="ns-settings-form">
+        <p class="ns-settings-step"><span>1</span><span><strong>Choose a provider</strong><small>Select the service that issued your API key.</small></span></p>
+        <label><span>AI provider <span aria-hidden="true">*</span></span>
+          <select id="ns-provider" required aria-required="true">
+            <option value="">Select a provider</option>
+            ${providerButtons().map((provider) => `<option value="${escapeHtml(provider.name)}">${escapeHtml(provider.name)}</option>`).join("")}
+          </select>
+        </label>
+        <p class="ns-settings-step"><span>2</span><span><strong>Add your API key</strong><small>Your key is encrypted and saved to your account.</small></span></p>
+        <label><span>API key <span aria-hidden="true">*</span></span><input id="ns-key" type="password" autocomplete="off" placeholder="Paste your API key" required aria-required="true"></label>
+        <div class="ns-key-providers">${providerLinksHtml}</div>
+        <div class="ns-openrouter-key" hidden>
+          <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Manage this key on OpenRouter ↗</a>
+          <div class="ns-hint">View usage, set a spending limit, or revoke the key.</div>
         </div>
+        <div class="ns-otari-key" hidden>
+          <a href="${OtariConnect.KEYS_PAGE_URL}" target="_blank" rel="noopener noreferrer">Manage this key on Otari ↗</a>
+          <div class="ns-hint">View usage or revoke the key.</div>
+        </div>
+        <p class="ns-settings-step"><span>3</span><span><strong>Select a model</strong><small>Choose a recommended model. The list updates for the selected provider.</small></span></p>
+        <label><span id="ns-model-label">Model</span><select id="ns-model"><option value="">Select a model</option></select></label>
+        <div class="ns-start-actions">
+          <button id="ns-apply">Save and apply</button>
+          ${canConnectOtari ? `<span class="ns-or">or</span><button id="ns-connect-otari" type="button">Connect Otari US</button><button id="ns-connect-otari-eu" type="button">Connect Otari EU</button>` : ""}
+          ${canConnect ? `<span class="ns-or">or</span><button id="ns-connect-openrouter" type="button">Connect OpenRouter</button>` : ""}
+        </div>
+        ${canConnectOtari || canConnect ? `<p class="ns-hint">You can connect an account instead of pasting a key. You'll approve access on the provider's website.</p>` : ""}
       </div>
-      <div id="ns-profile-hint" class="ns-hint">
+      <select id="ns-profile" hidden aria-hidden="true"></select>
+      <div class="ns-settings-advanced" hidden>
+        <input id="ns-profile-name" />
+        <input id="ns-router" />
+        <div id="ns-router-hint" class="ns-hint"></div>
+        <button id="ns-save-profile" type="button">Save setup</button>
+        <button id="ns-delete-profile" type="button">Delete setup</button>
       </div>
+      <div id="ns-profile-hint" class="ns-hint" role="status" aria-live="polite"></div>
     </div>`;
   const settingsHtml = `
     <details class="ns-settings"${needsByok ? " open" : ""}>
@@ -1626,8 +1636,12 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     // or port selects later cannot pair this tab's key with a different router.
     saveTabByokSetup(saved);
     const qs = p.toString();
-    // Rewrite the (key-free) query string, then reload so the applied setup takes effect.
     try { history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch {}
+    if (typeof window.__SITESCAN_APPLY_BYOK__ === "function") {
+      setProfileHint(`Saved setup "${saved.name}". Applying it to your workspace…`);
+      await window.__SITESCAN_APPLY_BYOK__();
+      return;
+    }
     if (saved) setProfileHint(`Saved setup "${saved.name}". Reloading...`);
     location.reload();
   });
