@@ -12,7 +12,9 @@ const STORE_KEY_BASE = "nsweb-byok-profiles-v1";
 const COOKIE_NAME_BASE = "nsweb_byok_profiles_v1";
 let activeUserScope = "guest";
 export function setByokUserScope(scope) {
-  activeUserScope = String(scope || "guest").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80) || "guest";
+  const nextScope = String(scope || "guest").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80) || "guest";
+  if (nextScope !== activeUserScope) clearTabByokSetup();
+  activeUserScope = nextScope;
 }
 function storeKey() { return `${STORE_KEY_BASE}:${activeUserScope}`; }
 function cookieName() { return `${COOKIE_NAME_BASE}_${activeUserScope}`; }
