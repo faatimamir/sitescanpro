@@ -344,6 +344,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const net = engine.top?.network;
   const title = manifest?.networks?.[0]?.description || net?.name || "Agent network";
   const needsByok = !engine.mockLLM && !engine.publisherFundedLLM && (!engine.byokKey || engine.byokKey === "demo");
+  // Gate the chat until the visitor has completed provider setup. The state is
+  // recalculated on boot, so a saved key reveals the chat after the reload.
   // The Connect buttons need an https page (or this computer's own address) in its own tab.
   const canConnect = OpenRouterConnect.isAvailable();
   const canConnectOtari = OtariConnect.isAvailable();
