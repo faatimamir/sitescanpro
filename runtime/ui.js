@@ -91,7 +91,7 @@ export const API_KEY_PROVIDERS = [
     name: "OpenAI",
     keyUrl: "https://platform.openai.com/api-keys",
     router: "https://api.openai.com/v1",
-    model: "gpt-5.5",
+    model: "gpt-6-luna",
     keyPrefixes: ["sk-proj-", "sk-svcacct-"],
     accessNote: "Billing may be required",
   },
