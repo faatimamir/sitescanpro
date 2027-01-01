@@ -1202,6 +1202,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     refreshKeyHelp();
     modelEl.value = profile.model || "";
     routerEl.value = resolveByokRouter(profile.router || "");
+    if (formProvider) { providerEl.value = formProvider.name; void refreshProviderModels(formProvider, keyEl.value.trim()); }
     refreshHint();
   };
   const currentProfileDraft = (id) => {
@@ -1326,7 +1327,13 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     if (!models?.length) { populateModelOptions(fallback, modelEl.value || provider?.model || ''); return; }
     const selected = models.includes(modelEl.value) ? modelEl.value : models.includes(provider.model) ? provider.model : models[0];
     populateModelOptions(models, selected);
-  };
+  };  // Restore the selected setup's model after the native select options are populated.
+  if (formProvider) {
+    const preferredModel = engine.modelOverride || formProvider.model || '';
+    populateModelOptions([formProvider.model].filter(Boolean), preferredModel);
+    void refreshProviderModels(formProvider, keyEl.value.trim());
+  }
+
   // True when a turn would send a real router an empty model or the mock
   // placeholder, which the runtime refuses. A chosen model is what every agent
   // sends; without one, each agent's own model counts.
@@ -1448,6 +1455,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     refreshHint();
   });
   routerEl.addEventListener("input", refreshHint);
+  keyEl.addEventListener("change", () => { if (formProvider) void refreshProviderModels(formProvider, keyEl.value.trim()); });
   modelEl.addEventListener("input", () => {
     const normalized = normalizeModelName(modelEl.value);
     if (normalized !== modelEl.value.trim() && normalized) modelEl.value = normalized;
