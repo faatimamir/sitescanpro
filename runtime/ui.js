@@ -1349,7 +1349,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       if (provider.name === 'OpenAI') rows = rows.filter((item) => /^(gpt-|o[134])/.test(item?.id || '') && !/(image|live|transcribe|audio|embedding|tts|realtime|whisper|moderation|search|computer|cyber|rosalind)/i.test(item?.id || ''));
       if (provider.name === 'Groq') rows = rows.filter((item) => Number(item?.context_window || 0) > 0 && Number(item?.max_completion_tokens || 0) > 0);
       if (provider.name === 'Otari' || provider.name === OtariConnect.EU_NAME) rows = rows.filter((item) => !item.kind || item.kind === 'chat');
-      const models = [...new Set(rows.map((item) => normalizeModelName(item?.id || item?.name)).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+      const models = [...new Set(rows.map((item) => normalizeModelName((item?.id || item?.name || '').replace(/^models\\//, ''))).filter(Boolean))].sort((a,b) => a.localeCompare(b));
       if (models.length) populateModelOptions(models, modelEl.value);
       return models;
     } catch { return null; }
