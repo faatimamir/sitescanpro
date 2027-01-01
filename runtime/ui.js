@@ -1338,7 +1338,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       } else if (provider.name === 'Anthropic') {
         if (!key) return null;
         headers['x-api-key'] = key;
-        headers['anthropic-version'] = '2023-06-01';
+        headers['anthropic-version'] = '2026-10-21';
       } else if (key) headers.Authorization = 'Bearer ' + key;
       if (provider.name === OpenRouterConnect.NAME) url += '?output_modalities=text&supported_parameters=tools&limit=100';
       const response = await fetch(url, { cache: 'no-store', headers });
