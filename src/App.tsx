@@ -5,6 +5,7 @@ import SponsoredAdBlock from './SponsoredAdBlock.tsx';
 import { createAnalyticsId, getAnalyticsHostname, trackProductEvent } from './analytics.ts';
 import type { SiteData, TabType } from './types.ts';
 import AgenticAudit from './AgenticAudit.tsx';
+import { supabase } from './lib/supabase';
 export type { SiteData, TabType } from './types.ts';
 
 const AuditResults = React.lazy(() => import('./AuditResults.tsx'));
@@ -891,6 +892,29 @@ export default function App() {
           : data;
 
       setSiteData(nextData);
+
+      // Save this audit to the signed-in user's private history. Public scans remain
+      // available without an account and are not blocked if history saving fails.
+      if (supabase) {
+        void supabase.auth.getSession().then(async ({ data: sessionData }) => {
+          const user = sessionData.session?.user;
+          if (!user) return;
+          const reportUrl = String((nextData as any).url || formattedUrl);
+          const hostname = getAnalyticsHostname(reportUrl);
+          const score = Number((nextData as any).score ?? (nextData as any).overallScore ?? NaN);
+          const { error: saveError } = await supabase.from('sitescan_scans').upsert({
+            user_id: user.id,
+            scan_id: currentScanId,
+            site_url: reportUrl,
+            hostname,
+            score: Number.isFinite(score) ? score : null,
+            status: 'completed',
+            report: nextData,
+          }, { onConflict: 'user_id,scan_id' });
+          if (saveError) console.error('Could not save this audit to account history:', saveError.message);
+        }).catch((saveError) => console.error('Could not save this audit to account history:', saveError));
+      }
+
       trackProductEvent('scan_completed', {
         scan_id: currentScanId,
         scan_host: scanHostname,
