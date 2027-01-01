@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, Bot, KeyRound, LogOut, UserRound, X, Globe, Clock3, Plus, ArrowUpRight, LayoutDashboard, MessageSquare, Search, ChevronRight } from 'lucide-react';
+import { Activity, Bot, KeyRound, LogOut, UserRound, X, Globe, Clock3, Plus, ArrowUpRight, LayoutDashboard, MessageSquare, Search, ChevronRight, CheckCircle2 } from 'lucide-react';
 import { boot } from '../runtime/index.js';
 import { replaceByokStore, setByokUserScope } from '../runtime/byok.js';
 import { supabase, supabaseConfigured } from './lib/supabase';
@@ -19,6 +19,7 @@ export default function SiteScanDashboard({ siteData, scanId, auditUrl, auditSco
   const [displayName, setDisplayName] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   const [message, setMessage] = React.useState('');
+  const [accountCreated, setAccountCreated] = React.useState(false);
   const [opened, setOpened] = React.useState(false);
   const [scans, setScans] = React.useState<Scan[]>([]);
   const [conversations, setConversations] = React.useState<Conversation[]>([]);
@@ -124,10 +125,12 @@ export default function SiteScanDashboard({ siteData, scanId, auditUrl, auditSco
       if (mode === 'signup') {
         const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { display_name: displayName.trim() } } });
         if (error) throw error;
-        if (!data.session) setMessage('Check your email to confirm your account, then sign in.');
-        else if (data.user) {
+        if (!data.session || !data.user) {
+          setMessage('Account creation is waiting for email confirmation. Disable email confirmations in Supabase Auth settings to enable instant sign-up.');
+        } else {
           await supabase.from('sitescan_profiles').upsert({ user_id: data.user.id, display_name: displayName.trim() || null });
-          setUser(data.user); setSection('overview');
+          setUser(data.user); setSection('overview'); setAccountCreated(true);
+          window.setTimeout(() => setAccountCreated(false), 2600);
         }
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
@@ -240,10 +243,11 @@ export default function SiteScanDashboard({ siteData, scanId, auditUrl, auditSco
   return (
     <>
       <button type="button" onClick={() => { setOpened(true); setMessage(''); }} className="sitescan-chat-launcher" aria-label="Open SiteScan Pro account">
-        <LayoutDashboard size={18}/> My dashboard
+        <LayoutDashboard size={18}/> {user ? "My dashboard" : "Sign in / Create account"}
       </button>
       {opened && (
         <div className="fixed inset-0 z-[120] bg-slate-950/50 p-0 sm:p-4" role="dialog" aria-modal="true" aria-label="SiteScan Pro account dashboard">
+          {accountCreated && <div className="fixed left-1/2 top-6 z-[150] -translate-x-1/2 rounded-xl border border-emerald-200 bg-white px-5 py-4 shadow-xl" role="status"><div className="flex items-center gap-3"><CheckCircle2 className="text-emerald-600" size={22}/><div><p className="font-semibold text-slate-900">Account created</p><p className="text-sm text-slate-500">Your SiteScan Pro workspace is ready.</p></div></div></div>}
           <div className="mx-auto flex h-full max-w-[1500px] overflow-hidden bg-[#f6f8f7] shadow-2xl sm:rounded-2xl">
             {!authReady ? <div className="m-auto text-sm text-slate-500">Loading account…</div> : !user ? (
               <div className="relative flex w-full items-center justify-center bg-slate-50 px-5 py-12">
