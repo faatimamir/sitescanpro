@@ -2,7 +2,7 @@ import React from 'react';
 import { Bot } from 'lucide-react';
 import SiteScanDashboard from './SiteScanDashboard';
 
-export default function AgenticAudit({ siteData }: { siteData: unknown }) {
+export default function AgenticAudit({ siteData, scanId, auditUrl, auditScore }: { siteData: unknown; scanId: string; auditUrl: string; auditScore: number }) {
   return (
     <>
       <style>{`
@@ -16,7 +16,7 @@ export default function AgenticAudit({ siteData }: { siteData: unknown }) {
         #sitescan-agent-app .ns-settings-body input,#sitescan-agent-app .ns-settings-body select{box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border:1px solid #d8e2dd;border-radius:10px;background:#fff;color:#0f172a;font:inherit;font-size:14px}
         @media(max-width:600px){.sitescan-chat-launcher{right:14px;bottom:14px;padding:12px 16px}}
       `}</style>
-      <SiteScanDashboard siteData={siteData} />
+      <SiteScanDashboard siteData={siteData} scanId={scanId} auditUrl={auditUrl} auditScore={auditScore} />
     </>
   );
 }
