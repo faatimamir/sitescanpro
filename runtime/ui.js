@@ -64,7 +64,7 @@ export const API_KEY_PROVIDERS = [
     name: "Google AI Studio",
     keyUrl: "https://aistudio.google.com/apikey",
     router: "https://generativelanguage.googleapis.com/v1beta/openai",
-    model: "models/gemini-3.8-flash",
+    model: "gemini-3.5-flash-lite",
     // AI Studio now creates "AQ." keys; keys made earlier start with "AIza".
     keyPrefixes: ["AIza", "AQ."],
     accessNote: "Free tier",
@@ -73,7 +73,7 @@ export const API_KEY_PROVIDERS = [
     name: "Groq",
     keyUrl: "https://console.groq.com/keys",
     router: "https://api.groq.com/openai/v1",
-    model: "openai/gpt-oss-120b",
+    model: "openai/gpt-oss-20b",
     keyPrefixes: ["gsk_"],
     accessNote: "Free tier",
   },
@@ -99,7 +99,7 @@ export const API_KEY_PROVIDERS = [
     name: "Anthropic",
     keyUrl: "https://console.anthropic.com/settings/keys",
     router: "https://api.anthropic.com/v1",
-    model: "claude-sonnet-4-6",
+    model: "claude-haiku-5-5",
     keyPrefixes: ["sk-ant-"],
     accessNote: "Billing may be required",
   },
@@ -403,8 +403,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       <div class="ns-settings-advanced" hidden>
         <div class="ns-settings-advanced-body">
           <label>Setup name (optional) <input id="ns-profile-name" placeholder="Local model, Google AI Studio, Groq"></label>
-          <label><span id="ns-model-label">Model (optional)</span> <input id="ns-model" list="ns-model-options" placeholder="Uses this site's model"></label>
-          <datalist id="ns-model-options"></datalist>
+          <label><span id="ns-model-label">Model (optional)</span> <select id="ns-model"><option value="">Select a model</option></select></label>
           <label>Provider URL (optional) <input id="ns-router" placeholder="Uses the configured default"></label>
           <div id="ns-router-hint" class="ns-hint"></div>
           <div class="ns-profile-actions">
@@ -1107,7 +1106,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const keyEl = root.querySelector("#ns-key");
   const providerEl = root.querySelector("#ns-provider");
   const modelEl = root.querySelector("#ns-model");
-  const modelOptionsEl = root.querySelector("#ns-model-options");
+  const modelOptionsEl = modelEl;
   const hintEl = root.querySelector("#ns-router-hint");
   const profileHintEl = root.querySelector("#ns-profile-hint");
   const saveProfileBtn = root.querySelector("#ns-save-profile");
@@ -1278,34 +1277,55 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     modelEl.value = provider.model;
     profileNameEl.value = provider.name;
     profileEl.value = "";
+    populateModelOptions(provider.model ? [provider.model] : [], provider.model || "");
     if (message) setProfileHint(message);
     refreshHint();
+    void refreshProviderModels(provider, keyEl.value.trim());
   };
-  const fetchAvailableModels = async (router, key) => {
-    if (!router || isMockRouter(router)) return null;
-    // The model check must not send a visitor's key to the router this site pays for.
+  const populateModelOptions = (models, selected = modelEl.value) => {
+    const unique = [...new Set((models || []).map((item) => normalizeModelName(item)).filter(Boolean))];
+    modelOptionsEl.replaceChildren();
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = unique.length ? 'Choose a model' : 'Model discovery unavailable';
+    modelOptionsEl.appendChild(placeholder);
+    for (const id of unique) { const option = document.createElement('option'); option.value = id; option.textContent = id; modelOptionsEl.appendChild(option); }
+    if (selected && !unique.includes(selected)) { const option = document.createElement('option'); option.value = selected; option.textContent = selected + ' (saved)'; modelOptionsEl.appendChild(option); }
+    modelEl.value = selected || '';
+  };
+  const fetchAvailableModels = async (provider, router, key) => {
+    if (!provider || !router || isMockRouter(router)) return null;
     if (key && isPublisherFundedRouter(manifest, router)) return null;
     try {
-      const response = await fetch(`${router.replace(/\/$/, "")}/models`, {
-        cache: "no-store",
-        headers: key ? { Authorization: `Bearer ${key}` } : {},
-      });
+      let url = router.replace(/\\/$/, '') + '/models';
+      const headers = {};
+      if (provider.name === 'Google AI Studio') {
+        if (!key) return null;
+        url = 'https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key);
+      } else if (provider.name === 'Anthropic') {
+        if (!key) return null;
+        headers['x-api-key'] = key;
+        headers['anthropic-version'] = '2023-06-01';
+      } else if (key) headers.Authorization = 'Bearer ' + key;
+      if (provider.name === OpenRouterConnect.NAME) url += '?output_modalities=text&supported_parameters=tools&limit=100';
+      const response = await fetch(url, { cache: 'no-store', headers });
       if (!response.ok) return null;
       const body = await response.json();
-      const models = (Array.isArray(body?.data) ? body.data : [])
-        .map((item) => normalizeModelName(item?.id))
-        .filter(Boolean);
-      modelOptionsEl.replaceChildren();
-      for (const id of models) {
-        const option = document.createElement("option");
-        option.value = id;
-        modelOptionsEl.appendChild(option);
-      }
+      let rows = Array.isArray(body?.data) ? body.data : Array.isArray(body?.models) ? body.models : [];
+      if (provider.name === 'Google AI Studio') rows = rows.filter((item) => (item.supportedGenerationMethods || []).includes('generateContent'));
+      if (provider.name === 'Otari' || provider.name === OtariConnect.EU_NAME) rows = rows.filter((item) => !item.kind || item.kind === 'chat');
+      const models = [...new Set(rows.map((item) => normalizeModelName(item?.id || item?.name)).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+      if (models.length) populateModelOptions(models, modelEl.value);
       return models;
-    } catch {
-      // Not every OpenAI-compatible provider publishes a model catalog.
-      return null;
-    }
+    } catch { return null; }
+  };
+  const refreshProviderModels = async (provider, key = keyEl.value.trim()) => {
+    const fallback = provider?.model ? [provider.model] : [];
+    populateModelOptions(fallback, modelEl.value || provider?.model || '');
+    const models = await fetchAvailableModels(provider, provider?.router || routerEl.value.trim(), key);
+    if (!models?.length) { populateModelOptions(fallback, modelEl.value || provider?.model || ''); return; }
+    const selected = models.includes(modelEl.value) ? modelEl.value : models.includes(provider.model) ? provider.model : models[0];
+    populateModelOptions(models, selected);
   };
   // True when a turn would send a real router an empty model or the mock
   // placeholder, which the runtime refuses. A chosen model is what every agent
@@ -1373,7 +1393,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       routerEl.value = router;
       refreshHint();
     }
-    const availableModels = await fetchAvailableModels(router, key);
+    const availableModels = await fetchAvailableModels(formProvider, router, key);
     if (!availableModels?.length || isPublishedModel(model, availableModels)) return true;
 
     const shown = availableModels.slice(0, 6);
