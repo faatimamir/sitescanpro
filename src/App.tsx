@@ -901,13 +901,13 @@ export default function App() {
           if (!user) return;
           const reportUrl = String((nextData as any).url || formattedUrl);
           const hostname = getAnalyticsHostname(reportUrl);
-          const score = Number((nextData as any).score ?? (nextData as any).overallScore ?? NaN);
+          const score = calculateScore(nextData);
           const { error: saveError } = await supabase.from('sitescan_scans').upsert({
             user_id: user.id,
             scan_id: currentScanId,
             site_url: reportUrl,
             hostname,
-            score: Number.isFinite(score) ? score : null,
+            score,
             status: 'completed',
             report: nextData,
           }, { onConflict: 'user_id,scan_id' });
