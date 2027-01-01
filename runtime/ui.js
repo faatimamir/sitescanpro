@@ -1169,7 +1169,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   keyEl.value = loadTabByokSetup(selectedProfile).key;
   // The provider whose settings the form holds. Another key from the same provider
   // does not fill in that provider's defaults again.
-  let formProvider = providerForApiKey(keyEl.value);\n  if (providerEl && formProvider) providerEl.value = formProvider.name;
+  let formProvider = providerForApiKey(keyEl.value);
+  if (providerEl && formProvider) providerEl.value = formProvider.name;
   OpenRouterConnect.refreshKeyLink(keyEl, openRouterKeyEl);
   OtariConnect.refreshKeyLink(keyEl, otariKeyEl);
   profileNameEl.value = selectedProfile?.name || "";
