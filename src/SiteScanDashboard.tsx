@@ -247,7 +247,26 @@ export default function SiteScanDashboard({ siteData, scanId, auditUrl, auditSco
 
   const displayNameValue = profileName || user?.user_metadata?.display_name || user?.email?.split('@')[0] || 'there';
   const uniqueSites = new Set(scans.map(scan => scan.hostname)).size;
-  const lastScan = scans[0];
+  const latestComparableScan = scans.find(scan => scans.some(other => other.hostname === scan.hostname && other.id !== scan.id));
+  const previousComparableScan = latestComparableScan
+    ? scans.find(scan => scan.hostname === latestComparableScan.hostname && scan.id !== latestComparableScan.id)
+    : null;
+  const scoreChange = latestComparableScan && previousComparableScan
+    && latestComparableScan.score !== null && previousComparableScan.score !== null
+    ? latestComparableScan.score - previousComparableScan.score
+    : null;
+
+  function sendAssistantPrompt(prompt: string) {
+    const root = rootRef.current;
+    const input = root?.querySelector<HTMLInputElement>('#ns-input');
+    const sendButton = root?.querySelector<HTMLButtonElement>('#ns-send');
+    if (!input || !sendButton) {
+      setMessage('The assistant is still loading. Try again in a moment.');
+      return;
+    }
+    input.value = prompt;
+    sendButton.click();
+  }
 
   return (
     <>
@@ -299,6 +318,23 @@ export default function SiteScanDashboard({ siteData, scanId, auditUrl, auditSco
                     {section==='overview' && <div className="mx-auto max-w-6xl space-y-7">
                       <div className="overflow-hidden rounded-3xl bg-gradient-to-r from-[#102b24] to-[#176b50] p-7 text-white sm:p-9"><p className="text-sm text-emerald-100">Your website health workspace</p><h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Welcome back, {displayNameValue}</h1><p className="mt-3 max-w-xl text-sm leading-6 text-emerald-50">Your audits and AI conversations are kept together here. Pick up where you left off or run a new website scan.</p><button onClick={()=>setOpened(false)} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-emerald-900 hover:bg-emerald-50">Run a new audit <ArrowUpRight size={16}/></button></div>
                       <div className="grid gap-4 sm:grid-cols-3"><StatCard label="Total audits" value={scans.length} icon={<Activity size={19}/>} hint="Completed scans saved to your account"/><StatCard label="Websites scanned" value={uniqueSites} icon={<Globe size={19}/>} hint="Unique domains in your history"/><StatCard label="AI conversations" value={conversations.length} icon={<MessageSquare size={19}/>} hint="Saved audit discussions"/></div>
+                      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Audit progress</p>
+                            <h3 className="mt-1 font-semibold text-slate-900">{latestComparableScan ? latestComparableScan.hostname : 'Track changes across scans'}</h3>
+                            <p className="mt-1 text-sm text-slate-500">Compare the latest saved score with the previous scan for the same website.</p>
+                          </div>
+                          {scoreChange !== null && <span className={`rounded-full px-3 py-1.5 text-sm font-semibold ${scoreChange > 0 ? 'bg-emerald-50 text-emerald-700' : scoreChange < 0 ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-600'}`}>{scoreChange > 0 ? '+' : ''}{scoreChange} points</span>}
+                        </div>
+                        {latestComparableScan && previousComparableScan ? (
+                          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                            <div className="rounded-xl bg-slate-50 p-4"><p className="text-xs text-slate-500">Previous scan</p><p className="mt-1 text-2xl font-bold text-slate-800">{previousComparableScan.score ?? '—'}<span className="ml-1 text-sm font-medium text-slate-400">/100</span></p><p className="mt-1 text-xs text-slate-400">{formatDate(previousComparableScan.created_at)}</p></div>
+                            <div className="rounded-xl bg-slate-50 p-4"><p className="text-xs text-slate-500">Latest scan</p><p className="mt-1 text-2xl font-bold text-slate-800">{latestComparableScan.score ?? '—'}<span className="ml-1 text-sm font-medium text-slate-400">/100</span></p><p className="mt-1 text-xs text-slate-400">{formatDate(latestComparableScan.created_at)}</p></div>
+                          </div>
+                        ) : <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Run another scan for a website already in your history to see whether its overall score has improved or dropped.</p>}
+                        <p className="mt-3 text-xs text-slate-400">This comparison uses the overall score saved with each scan.</p>
+                      </section>
                       <div className="grid gap-6 xl:grid-cols-[1.4fr_.9fr]">
                         <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"><div className="mb-5 flex items-center justify-between"><div><h3 className="font-semibold text-slate-900">Recent audits</h3><p className="mt-1 text-sm text-slate-500">Your latest website reports</p></div><button onClick={()=>setSection('assistant')} className="text-sm font-semibold text-emerald-700 hover:underline">Open AI assistant</button></div>
                           {loadingHistory ? <p className="py-8 text-center text-sm text-slate-400">Loading your history…</p> : scans.length===0 ? <div className="rounded-xl bg-slate-50 px-5 py-10 text-center"><Search className="mx-auto text-slate-300" size={28}/><p className="mt-3 font-medium text-slate-700">No saved audits yet</p><p className="mt-1 text-sm text-slate-500">Run a website audit while signed in and it will appear here.</p></div> : <div className="divide-y divide-slate-100">{scans.slice(0,6).map(scan=><div key={scan.id} className="flex items-center justify-between gap-3 py-4"><div className="min-w-0"><p className="truncate font-semibold text-slate-800">{scan.hostname}</p><p className="mt-1 truncate text-xs text-slate-500">{scan.site_url}</p><p className="mt-1 text-xs text-slate-400">{formatDate(scan.created_at)}</p></div><button onClick={()=>void createConversation(scan)} className="shrink-0 rounded-lg border border-emerald-100 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">Ask AI</button></div>)}</div>}
@@ -313,7 +349,19 @@ export default function SiteScanDashboard({ siteData, scanId, auditUrl, auditSco
                       </aside>
                       <section className="flex min-h-[500px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
                         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 px-5 py-4"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">AI assistant</p><h3 className="mt-1 truncate font-semibold text-slate-900">{selectedScan?.hostname || 'Select a website audit'}</h3><p className="mt-1 truncate text-xs text-slate-500">{selectedScan ? selectedScan.site_url+' · '+formatDate(selectedScan.created_at) : 'Choose an audit to load its report into the assistant.'}</p></div><div className="w-full max-w-sm"><label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Choose audit</label><select className={fieldClass} value={selectedScan?.id||''} onChange={e=>{const scan=scans.find(s=>s.id===e.target.value);setSelectedScan(scan||null);setSelectedConversation(null);setBooted(false);}}><option value="">Choose an audit…</option>{scans.map(scan=><option key={scan.id} value={scan.id}>{scan.hostname} · {formatDate(scan.created_at)}</option>)}</select></div></div>
-                        {selectedConversation&&selectedScan?<div className="min-h-0 flex-1 overflow-auto p-4"><div ref={rootRef} className="flex min-h-[420px] flex-col gap-3"><p data-sitescan-status className="text-xs text-slate-500">{booted?'Assistant ready.':'Loading audit context and conversation…'}</p><div className="min-h-0 flex-1" data-ns-slot="chat"></div><div className="hidden" data-ns-slot="settings"></div><div className="hidden" data-ns-slot="header"></div><div className="hidden" data-ns-slot="agents"></div></div></div>:<div className="m-auto max-w-md px-6 py-16 text-center"><div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-700"><Bot size={26}/></div><h3 className="mt-4 text-lg font-semibold text-slate-900">Choose an audit to get started</h3><p className="mt-2 text-sm leading-6 text-slate-500">Select an audit from the control above. The assistant will use that report as context, and conversations will be saved separately.</p></div>}
+                        {selectedConversation&&selectedScan?<div className="min-h-0 flex-1 overflow-auto p-4">
+                          <div className="mb-4 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3">
+                            <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">Suggested questions</p><p className="text-xs text-slate-500">Based on the selected audit</p></div>
+                            <div className="flex flex-wrap gap-2">
+                              {[
+                                'What are the three most important issues I should fix first?',
+                                'Give me a step-by-step SEO improvement plan for this website.',
+                                'Explain the performance problems and how to fix them.',
+                                'Summarize this audit for a non-technical website owner.',
+                              ].map(prompt => <button key={prompt} type="button" disabled={!booted} onClick={()=>sendAssistantPrompt(prompt)} className="rounded-lg border border-emerald-200 bg-white px-3 py-2 text-left text-xs font-medium text-emerald-800 hover:bg-emerald-100 disabled:cursor-wait disabled:opacity-50">{prompt}</button>)}
+                            </div>
+                          </div>
+                          <div ref={rootRef} className="flex min-h-[420px] flex-col gap-3"><p data-sitescan-status className="text-xs text-slate-500">{booted?'Assistant ready.':'Loading audit context and conversation…'}</p><div className="min-h-0 flex-1" data-ns-slot="chat"></div><div className="hidden" data-ns-slot="settings"></div><div className="hidden" data-ns-slot="header"></div><div className="hidden" data-ns-slot="agents"></div></div></div>:<div className="m-auto max-w-md px-6 py-16 text-center"><div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-700"><Bot size={26}/></div><h3 className="mt-4 text-lg font-semibold text-slate-900">Choose an audit to get started</h3><p className="mt-2 text-sm leading-6 text-slate-500">Select an audit from the control above. The assistant will use that report as context, and conversations will be saved separately.</p></div>}
                       </section>
                     </div>}
                     {section==='profile' && <div className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-6"><h3 className="font-semibold text-slate-900">Profile</h3><form onSubmit={saveProfile} className="mt-5 space-y-4"><label className="block text-sm font-medium text-slate-600">Display name<input value={profileName} onChange={e=>setProfileName(e.target.value)} className={fieldClass}/></label><label className="block text-sm font-medium text-slate-600">Email address<input disabled value={user.email||''} className={fieldClass+' bg-slate-50 text-slate-500'}/></label><button disabled={busy} className="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white">Save profile</button></form><form onSubmit={updatePassword} className="mt-8 space-y-4 border-t border-slate-100 pt-6"><h4 className="font-semibold text-slate-900">Change password</h4><label className="block text-sm font-medium text-slate-600">New password<input type="password" minLength={8} required value={passwordNext} onChange={e=>setPasswordNext(e.target.value)} className={fieldClass}/></label><label className="block text-sm font-medium text-slate-600">Confirm password<input type="password" minLength={8} required value={passwordConfirm} onChange={e=>setPasswordConfirm(e.target.value)} className={fieldClass}/></label><button disabled={busy} className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white">Update password</button></form></div>}
