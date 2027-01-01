@@ -370,8 +370,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const canConnectOtari = OtariConnect.isAvailable();
   const connectNames = [canConnectOtari && "Connect with Otari (US or EU)", canConnect && "Connect with OpenRouter"].filter(Boolean).join(" or ");
   const setupMessage = connectNames
-    ? `To start, connect an AI provider. In ⚙ ${AI_MODEL_SETTINGS_LABEL}, select ${connectNames}. Or choose a provider, create a key on its site, paste it into the API key field and select Save and start. Your key is saved in this browser.`
-    : `To start, add an AI provider key. In ⚙ ${AI_MODEL_SETTINGS_LABEL}, choose a provider, create a key on its site, and paste it into the API key field. Then select Save and start. Your key is saved in this browser.`;
+    ? `To start, connect an AI provider. In ⚙ ${AI_MODEL_SETTINGS_LABEL}, select ${connectNames}. Or choose a provider, create a key on its site, paste it into the API key field and select Save and apply. Your key is saved in this browser.`
+    : `To start, add an AI provider key. In ⚙ ${AI_MODEL_SETTINGS_LABEL}, choose a provider, create a key on its site, and paste it into the API key field. Then select Save and apply. Your key is saved in this browser.`;
   const chatSlot = root.querySelector('[data-ns-slot="chat"]');
   const agentsSlot = root.querySelector('[data-ns-slot="agents"]');
   const activitySlot = root.querySelector('[data-ns-slot="activity"]');
@@ -1410,7 +1410,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     const choice = modelOptionsEl.options.length
       ? "Pick a suggested model in the Model field, or enter another model your provider supports"
       : "Enter a model your provider supports in the Model field";
-    return `This site needs a model name before it can answer with your key. ${choice}, then select Save and start.`;
+    return `This site needs a model name before it can answer with your key. ${choice}, then select Save and apply.`;
   };
   validateConfiguredModel = async (requireActiveKey = true) => {
     let router = routerEl.value.trim();
@@ -1419,7 +1419,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     modelEl.value = model;
     if (requireActiveKey && !engine.mockLLM && !engine.publisherFundedLLM && (!engine.byokKey || engine.byokKey === "demo")) {
       const message = key
-        ? "Your API key is ready. Select Save and start before sending a request."
+        ? "Your API key is ready. Select Save and apply before sending a request."
         : setupMessage;
       setProfileHint(message, "warn");
       root.querySelector(".ns-settings").open = true;
@@ -1431,7 +1431,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       // A usable model typed but not applied yet only needs Apply.
       const unapplied = requireActiveKey && !!model && !isPlaceholderModel(model);
       const message = unapplied
-        ? "Your model is ready. Select Save and start before sending a request."
+        ? "Your model is ready. Select Save and apply before sending a request."
         : modelSetupMessage();
       setProfileHint(message, "warn");
       root.querySelector(".ns-settings").open = true;
@@ -1473,7 +1473,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     const needsModel = !modelEl.value.trim();
     return "The page can't tell which provider this key is for. Check the Provider URL, "
       + (needsModel ? "enter a model your provider supports in the Model field, " : "")
-      + "then select Save and start.";
+      + "then select Save and apply.";
   };
   // A key from a newly detected provider fills in that provider's settings, so editing
   // the key keeps a model or router the visitor chose. Any other key entered against
@@ -1603,7 +1603,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     try { await persistByokStore(); } catch (error) { setProfileHint(error instanceof Error ? error.message : "Could not save provider settings.", "warn"); }
     if (selectedProfile) {
       applyProfileToForm(selectedProfile);
-      setProfileHint(`Loaded setup "${selectedProfile.name}". Select Save and start to use it for this page.`);
+      setProfileHint(`Loaded setup "${selectedProfile.name}". Select Save and apply to use it for this page.`);
     } else {
       profileNameEl.value = "";
       setProfileHint();
