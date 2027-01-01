@@ -1288,6 +1288,14 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     refreshHint();
     void refreshProviderModels(provider, keyEl.value.trim());
   };
+  const staticProviderModels = (provider) => {
+    if (!provider) return [];
+    if (provider.name === 'OpenAI') return ['gpt-6.3-astra', 'gpt-6.2-sol', 'gpt-6.1-terra', 'gpt-6-luna'];
+    if (provider.name === 'Anthropic') return ['claude-fable-5-2', 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'];
+    if (provider.name === 'Google AI Studio') return ['gemini-helium', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-4-hydrogen', 'gemini-4-argon', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+    if (provider.name === 'Groq') return ['openai/gpt-oss-20b', 'openai/gpt-oss-120b', 'llama-3.1-8b-instant', 'llama-3.3-70b-versatile'];
+    return provider.model ? [provider.model] : [];
+  };
   const populateModelOptions = (models, selected = modelEl.value) => {
     const unique = [...new Set((models || []).map((item) => normalizeModelName(item)).filter(Boolean))];
     modelOptionsEl.replaceChildren();
@@ -1328,7 +1336,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     } catch { return null; }
   };
   const refreshProviderModels = async (provider, key = keyEl.value.trim()) => {
-    const fallback = provider?.model ? [provider.model] : [];
+    const fallback = staticProviderModels(provider);
     populateModelOptions(fallback, modelEl.value || provider?.model || '');
     const models = await fetchAvailableModels(provider, provider?.router || routerEl.value.trim(), key);
     if (!models?.length) { populateModelOptions(fallback, modelEl.value || provider?.model || ''); return; }
