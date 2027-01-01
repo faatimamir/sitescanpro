@@ -1632,7 +1632,10 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     const removeButton = event.target.closest("[data-ns-remove-provider]");
     if (removeButton) {
       const id = removeButton.dataset.nsRemoveProvider;
-      if (!profileStore.profiles.some((profile) => profile.id === id)) return;
+      const savedProvider = profileStore.profiles.find((profile) => profile.id === id);
+      if (!savedProvider) return;
+      const providerName = providerForApiKey(savedProvider.key)?.name || savedProvider.name || "this provider";
+      if (!window.confirm(`Remove the saved settings for ${providerName}? This deletes the saved copy from your account.`)) return;
       profileEl.value = id;
       deleteProfileBtn.disabled = false;
       deleteProfileBtn.click();
