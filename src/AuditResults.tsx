@@ -1384,7 +1384,7 @@ function buildAuditReview(data: SiteData, activePageSpeed: PageSpeedReport | nul
 function getFindingPriority(text: string, severity: FindingSeverity): FindingPriority {
   if (severity === 'good') return 'Healthy';
   if (severity === 'critical') return 'Critical';
-  if (/meta description|robots\\.txt|sitemap|canonical|exactly one h1|www and non-www/i.test(text)) return 'High';
+  if (/meta description|robots\.txt|sitemap|canonical|exactly one h1|www and non-www/i.test(text)) return 'High';
   if (/alt text|structured data|caching|javascript asset|stylesheet|sampled image|performance still/i.test(text)) return 'Medium';
   return 'Low';
 }
@@ -1396,12 +1396,20 @@ function getFindingDetails(text: string, data: SiteData, activePageSpeed: PageSp
   let whyItMatters = 'This can affect how people use the page or how search engines and browsers interpret it.';
   let recommendation = 'Review the related setting, make a targeted change, and run the audit again to confirm the result.';
 
-  if (value.includes('https')) {
+  if (value.includes('http does not appear to redirect')) {
+    evidence = 'The HTTP-to-HTTPS redirect check did not confirm a redirect to the secure URL.';
+    whyItMatters = 'Visitors and crawlers may reach separate HTTP and HTTPS versions of the same page.';
+    recommendation = 'Configure a permanent server-side redirect from HTTP to the matching HTTPS URL, then update internal links and canonical URLs.';
+  } else if (value.includes('http requests appear to redirect')) {
+    evidence = 'The HTTP-to-HTTPS redirect check confirmed that HTTP requests redirect to HTTPS.';
+    whyItMatters = 'A consistent redirect keeps visitors and crawlers on the secure page version.';
+    recommendation = 'Keep the redirect in place and verify that it remains active after hosting or routing changes.';
+  } else if (value.includes('https')) {
     evidence = `Audited URL: ${data.url}. HTTPS detected: ${data.checks.isHttps ? 'yes' : 'no'}.`;
-    whyItMatters = 'HTTPS protects page traffic and avoids browser security warnings. Redirect consistency also prevents HTTP and HTTPS versions from competing.';
+    whyItMatters = 'HTTPS protects page traffic and avoids browser security warnings.';
     recommendation = data.checks.isHttps
-      ? 'Keep the TLS certificate valid, redirect HTTP requests to the HTTPS version, and update internal links and canonical URLs to HTTPS.'
-      : 'Install a valid TLS certificate, serve the page over HTTPS, then redirect the HTTP version to the HTTPS URL.';
+      ? 'Keep the TLS certificate valid and use HTTPS consistently in canonical URLs and internal links.'
+      : 'Install a valid TLS certificate and serve the page over HTTPS.';
   } else if (value.includes('www and non-www')) {
     evidence = `Preferred-host alignment check: ${data.checks.hostRedirectAligned === null ? 'not confirmed' : data.checks.hostRedirectAligned ? 'aligned' : 'not aligned'}.`;
     whyItMatters = 'Two host variants can split canonical signals and create duplicate URL versions.';
@@ -1473,7 +1481,7 @@ function getFindingDetails(text: string, data: SiteData, activePageSpeed: PageSp
       : 'Review the performance tab for the largest page resources, image delivery, server response time, and blocking scripts. Fix the largest measured bottleneck first.';
   }
 
-  if (/enabled|present|detected|healthy|strong|aligned|points to this page|no noindex/i.test(text)) {
+  if (/^(https is enabled|http requests appear to redirect|www and non-www host versions appear aligned|no noindex signal|meta description is present|robots\\.txt is present|sitemap was detected|canonical points to this page|single h1 detected|all images include alt text|structured data detected|caching headers were detected|javascript asset names look production-ready|stylesheet asset names look production-ready|sampled image assets appear cache-friendly|checked links look healthy|open graph image detected|performance score is strong)/i.test(text)) {
     recommendation = 'No immediate fix is needed. Keep this configuration in place and check it again after significant site or deployment changes.';
   }
 
@@ -2712,7 +2720,7 @@ export default function AuditResults({
         }
 
         items.forEach((item, index) => {
-          const lines = wrapPdfLines(item, contentWidth - 68, { maxLines: 6 });
+          const lines = wrapPdfLines(item, contentWidth - 68, { maxLines: 8 });
           const height = Math.max(64, 28 + lines.length * 12);
           ensureSpace(height + 10);
           const toneFill = getToneFill(tone);
