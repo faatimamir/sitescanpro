@@ -237,9 +237,8 @@ export default function SiteScanDashboard({ siteData, scanId, auditUrl, auditSco
   }, [section]);
 
   React.useEffect(() => {
-    if (section !== 'keys') return;
     (window as any).__SITESCAN_APPLY_BYOK__ = async () => {
-      setMessage('Provider settings saved and applied.');
+      setMessage(section === 'keys' ? 'Provider settings saved and applied.' : '');
       setBooted(false);
     };
     return () => { delete (window as any).__SITESCAN_APPLY_BYOK__; };
