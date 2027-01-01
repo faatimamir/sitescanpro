@@ -1175,9 +1175,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   OtariConnect.refreshKeyLink(keyEl, otariKeyEl);
   profileNameEl.value = selectedProfile?.name || "";
 
-  const profileStorageText = canUseByokCookie()
-    ? "Saved setups are kept in this browser and mirrored to a local cookie, so they follow nsDeploy across localhost ports."
-    : "Saved setups are kept in this browser for this site.";
+  const profileStorageText = "Saved setups are encrypted and linked to your account. They are available when you sign in on another device.";
 
   const profileLabel = (p) => `${p.name || guessByokProfileName(p)}${p.model ? ` (${p.model})` : ""}`;
   const refreshProfileOptions = (selectedId = profileStore.selectedId) => {
