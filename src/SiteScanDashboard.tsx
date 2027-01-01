@@ -40,7 +40,7 @@ export default function SiteScanDashboard({ siteData, scanId, auditUrl, auditSco
     // report to their account as soon as they authenticate.
     if (siteData && scanId && auditUrl) {
       try {
-        const normalizedUrl = /^https?:\\/\\//i.test(auditUrl) ? auditUrl : `https://${auditUrl}`;
+        const normalizedUrl = /^https?:\/\//i.test(auditUrl) ? auditUrl : `https://${auditUrl}`;
         const parsedUrl = new URL(normalizedUrl);
         await supabase.from('sitescan_scans').upsert({
           user_id: account.id,
