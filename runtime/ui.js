@@ -1140,7 +1140,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   // profiles make them reusable across agent networks.
   let profileStore = loadByokStore();
   let selectedProfile = getSelectedByokProfile(profileStore);
-  let activeChatProfileId = selectedProfile?.id || "";
+  let activeChatProfileId = sessionStorage.getItem("ns-sitescan-chat-profile-id") || selectedProfile?.id || "";
   const profileEl = root.querySelector("#ns-profile");
   const providerOverviewEl = root.querySelector("#ns-provider-overview-list");
   const defaultProviderEl = root.querySelector("#ns-default-provider");
@@ -1707,6 +1707,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     const profile = profileStore.profiles.find((item) => item.id === chatModelEl.value);
     if (!profile) return;
     activeChatProfileId = profile.id;
+    sessionStorage.setItem("ns-sitescan-chat-profile-id", profile.id);
     saveTabByokSetup(profile);
     setProfileHint(`Switching this chat to ${profile.name || guessByokProfileName(profile)} · ${profile.model || "provider default"}…`);
     if (typeof window.__SITESCAN_APPLY_BYOK__ === "function") await window.__SITESCAN_APPLY_BYOK__();
@@ -1749,6 +1750,19 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     profileStore = deleteByokProfile(id);
     selectedProfile = getSelectedByokProfile(profileStore);
     try { await persistByokStore(); } catch (error) { setProfileHint(error instanceof Error ? error.message : "Could not update saved provider settings.", "warn"); return; }
+    if (activeChatProfileId === id) {
+      activeChatProfileId = profileStore.selectedId || profileStore.profiles[0]?.id || "";
+      if (activeChatProfileId) {
+        const nextChatProfile = profileStore.profiles.find((profile) => profile.id === activeChatProfileId);
+        if (nextChatProfile) {
+          sessionStorage.setItem("ns-sitescan-chat-profile-id", activeChatProfileId);
+          saveTabByokSetup(nextChatProfile);
+        }
+      } else {
+        sessionStorage.removeItem("ns-sitescan-chat-profile-id");
+        saveTabByokSetup(null);
+      }
+    }
     refreshProfileOptions(profileStore.selectedId);
     setProfileHint(`Deleted setup "${oldName}".`);
   });
