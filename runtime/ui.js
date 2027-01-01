@@ -323,6 +323,16 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-provider-overview summary{cursor:pointer;font-size:12px;font-weight:600}
 .ns-provider-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .ns-provider-actions button{padding:5px 9px;font-size:11px}
+.ns-default-provider{display:flex;flex-direction:column;gap:5px;margin-top:8px;color:var(--ns-fg,#333);font-size:12px;font-weight:600}
+.ns-default-provider small{font-size:11px;font-weight:400;color:var(--ns-muted,#777)}
+.ns-default-provider select,.ns-chat-model{min-width:0;padding:7px 9px;border:1px solid var(--ns-border,#ccc);border-radius:8px;background:var(--ns-panelbg,#fff);color:var(--ns-fg,#333);font:inherit}
+.ns-default-tag{margin-left:6px;padding:2px 6px;border-radius:10px;background:#dcfce7;color:#166534;font-size:10px}
+.ns-default-note{align-self:center;color:var(--ns-muted,#777);font-size:11px}
+.ns-provider-actions .ns-danger{color:#b91c1c;border-color:#fecaca}
+.ns-chat-model{max-width:220px;font-size:12px}
+.ns-chat-model[hidden]{display:none}
+@media(max-width:520px){.ns-chat-model{flex:1 1 100%;max-width:none;order:3}.ns-inputbar #ns-send{order:2}}
+
 .ns-provider-overview p{margin:6px 0;color:var(--ns-muted,#666);font-size:12px}
 .ns-start-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ns-start-actions button{align-self:center}
@@ -403,6 +413,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       <section class="ns-provider-overview">
         <div class="ns-provider-overview-head"><strong>Saved providers</strong><button id="ns-add-provider" type="button" class="ghost">+ Add provider</button></div>
         <div id="ns-provider-overview-list"></div>
+        <label class="ns-default-provider"><span>Default provider</span><select id="ns-default-provider"><option value="">No default provider</option></select><small>Used automatically when a new chat starts.</small></label>
       </section>
       <div class="ns-settings-form">
         <p class="ns-settings-step"><span>1</span><span><strong>Choose a provider</strong><small>Select the service that issued your API key.</small></span></p>
@@ -469,6 +480,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       ${settingsSlot ? "" : settingsHtml}
       <div class="ns-inputbar" data-turn-active="false">
         <input id="ns-input" class="ns-input" placeholder="Type a request…" />
+        <select id="ns-chat-model" class="ns-chat-model" aria-label="Choose AI provider and model" title="Choose the model for this chat" hidden><option value="">Default model</option></select>
         <button id="ns-send" class="ns-send">Send</button>
         <button id="ns-newchat" title="Clear conversation history" style="background:transparent;color:var(--ns-muted,#888);border:1px solid var(--ns-border,#ccc)">New chat</button>
       </div>
@@ -1128,8 +1140,11 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   // profiles make them reusable across agent networks.
   let profileStore = loadByokStore();
   let selectedProfile = getSelectedByokProfile(profileStore);
+  let activeChatProfileId = selectedProfile?.id || "";
   const profileEl = root.querySelector("#ns-profile");
   const providerOverviewEl = root.querySelector("#ns-provider-overview-list");
+  const defaultProviderEl = root.querySelector("#ns-default-provider");
+  const chatModelEl = root.querySelector("#ns-chat-model");
   const profileNameEl = root.querySelector("#ns-profile-name");
   const routerEl = root.querySelector("#ns-router");
   const keyEl = root.querySelector("#ns-key");
@@ -1215,13 +1230,31 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const profileLabel = (p) => `${p.name || guessByokProfileName(p)}${p.model ? ` (${p.model})` : ""}`;
   const refreshProviderOverview = () => {
     if (!providerOverviewEl) return;
-    if (!profileStore.profiles.length) { providerOverviewEl.textContent = "No saved providers yet. Add a provider below."; return; }
-    providerOverviewEl.innerHTML = trustedHtml(profileStore.profiles.map((p) => {
+    if (!profileStore.profiles.length) { providerOverviewEl.textContent = "No connected providers yet. Add a provider to get started."; }
+    else providerOverviewEl.innerHTML = trustedHtml(profileStore.profiles.map((p) => {
       const provider = providerForApiKey(p.key);
       const name = provider?.name || p.name || guessByokProfileName(p);
       const masked = p.key ? "••••" + String(p.key).slice(-4) : "Key not available";
-      return `<details><summary>${escapeHtml(name)} · ${escapeHtml(p.model || "Default model")}</summary><p>API key: ${escapeHtml(masked)}</p><p>Model: ${escapeHtml(p.model || "Provider default")}</p><div class="ns-provider-actions"><button type="button" class="ghost" data-ns-edit-provider="${escapeHtml(p.id)}">Edit</button><button type="button" class="ghost" data-ns-remove-provider="${escapeHtml(p.id)}">Remove</button></div></details>`;
+      const isDefault = profileStore.selectedId === p.id;
+      return `<details><summary>${escapeHtml(name)} · ${escapeHtml(p.model || "Default model")} ${isDefault ? '<span class="ns-default-tag">Default</span>' : ''}</summary><p>API key: ${escapeHtml(masked)}</p><p>Model: ${escapeHtml(p.model || "Provider default")}</p><div class="ns-provider-actions">${isDefault ? '<span class="ns-default-note">Used for new chats</span>' : `<button type="button" class="ghost" data-ns-set-default="${escapeHtml(p.id)}">Make default</button>`}<button type="button" class="ghost" data-ns-edit-provider="${escapeHtml(p.id)}">Edit</button><button type="button" class="ghost ns-danger" data-ns-remove-provider="${escapeHtml(p.id)}">Remove</button></div></details>`;
     }).join(""));
+    if (defaultProviderEl) {
+      defaultProviderEl.innerHTML = trustedHtml('<option value="">Choose a default provider</option>' + profileStore.profiles.map((p) => {
+        const provider = providerForApiKey(p.key);
+        return `<option value="${escapeHtml(p.id)}">${escapeHtml(provider?.name || p.name || guessByokProfileName(p))} · ${escapeHtml(p.model || "Default model")}</option>`;
+      }).join(""));
+      defaultProviderEl.value = profileStore.selectedId || "";
+      defaultProviderEl.disabled = profileStore.profiles.length < 2;
+    }
+    if (chatModelEl) {
+      chatModelEl.innerHTML = trustedHtml(profileStore.profiles.map((p) => {
+        const provider = providerForApiKey(p.key);
+        return `<option value="${escapeHtml(p.id)}">${escapeHtml(provider?.name || p.name || guessByokProfileName(p))} · ${escapeHtml(p.model || "Default model")}</option>`;
+      }).join(""));
+      chatModelEl.hidden = profileStore.profiles.length < 2;
+      if (profileStore.profiles.some((p) => p.id === activeChatProfileId)) chatModelEl.value = activeChatProfileId;
+      else { activeChatProfileId = profileStore.selectedId || profileStore.profiles[0]?.id || ""; chatModelEl.value = activeChatProfileId; }
+    }
   };
   const refreshProfileOptions = (selectedId = profileStore.selectedId) => {
     profileEl.innerHTML = trustedHtml(`<option value="">Custom / unsaved</option>` +
@@ -1273,7 +1306,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       keyEl.focus();
       return null;
     }
-    const res = upsertByokProfile(draft, { select: true });
+    const res = upsertByokProfile(draft, { select: !profileStore.selectedId });
     if (!res.profile) return null;
     profileStore = res.store;
     selectedProfile = res.profile;
@@ -1641,11 +1674,43 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       deleteProfileBtn.click();
       return;
     }
+    const defaultButton = event.target.closest("[data-ns-set-default]");
+    if (defaultButton) {
+      const id = defaultButton.dataset.nsSetDefault;
+      profileStore = selectByokProfile(id);
+      selectedProfile = getSelectedByokProfile(profileStore);
+      void persistByokStore().then(() => {
+        refreshProfileOptions(id);
+        setProfileHint("Default provider updated. New chats will use this provider.");
+      }).catch((error) => setProfileHint(error instanceof Error ? error.message : "Could not update the default provider.", "warn"));
+      return;
+    }
     const editButton = event.target.closest("[data-ns-edit-provider]");
     if (!editButton) return;
     profileEl.value = editButton.dataset.nsEditProvider;
     profileEl.dispatchEvent(new Event("change", { bubbles: true }));
     root.querySelector(".ns-settings").open = true;
+  });
+  defaultProviderEl?.addEventListener("change", async () => {
+    const id = defaultProviderEl.value;
+    profileStore = selectByokProfile(id);
+    selectedProfile = getSelectedByokProfile(profileStore);
+    try {
+      await persistByokStore();
+      refreshProfileOptions(id);
+      setProfileHint(id ? "Default provider updated for new chats." : "No default provider selected.");
+    } catch (error) {
+      setProfileHint(error instanceof Error ? error.message : "Could not save the default provider.", "warn");
+    }
+  });
+  chatModelEl?.addEventListener("change", async () => {
+    const profile = profileStore.profiles.find((item) => item.id === chatModelEl.value);
+    if (!profile) return;
+    activeChatProfileId = profile.id;
+    saveTabByokSetup(profile);
+    setProfileHint(`Switching this chat to ${profile.name || guessByokProfileName(profile)} · ${profile.model || "provider default"}…`);
+    if (typeof window.__SITESCAN_APPLY_BYOK__ === "function") await window.__SITESCAN_APPLY_BYOK__();
+    else location.reload();
   });
   root.querySelector("#ns-add-provider")?.addEventListener("click", () => {
     profileEl.value = ""; profileNameEl.value = ""; keyEl.value = ""; providerEl.value = "";
@@ -1655,8 +1720,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   });
   profileEl.addEventListener("change", async () => {
     const id = profileEl.value;
-    profileStore = selectByokProfile(id);
-    selectedProfile = getSelectedByokProfile(profileStore);
+    selectedProfile = profileStore.profiles.find((profile) => profile.id === id) || null;
     try { await persistByokStore(); } catch (error) { setProfileHint(error instanceof Error ? error.message : "Could not save provider settings.", "warn"); }
     if (selectedProfile) {
       applyProfileToForm(selectedProfile);
