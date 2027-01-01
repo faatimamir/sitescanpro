@@ -11,7 +11,7 @@ function json(res: any, status: number, payload: unknown) {
 function getConfig() {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
   const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-  const encryptionHex = process.env.PROVIDER_ENCRYPTION_KEY || '';
+  const encryptionHex = process.env.SITESCAN_PROVIDER_ENCRYPTION_KEY || process.env.PROVIDER_ENCRYPTION_KEY || '';
   if (!url || !publishableKey || !/^[a-f0-9]{64}$/i.test(encryptionHex)) {
     throw new Error('Provider credential storage is not configured.');
   }
