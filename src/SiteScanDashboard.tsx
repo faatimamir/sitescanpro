@@ -25,6 +25,10 @@ export default function SiteScanDashboard({ siteData }: Props) {
   const rootRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
+    (window as any).__SITESCAN_AUDIT__ = siteData;
+  }, [siteData]);
+
+  React.useEffect(() => {
     if (!supabase) { setAuthReady(true); return; }
     supabase.auth.getSession().then(({ data }) => {
       setUser(data.session?.user ?? null);
